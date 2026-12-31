@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildingTitle } from '@/components/BuildingCard';
+import { CreateGroupGuide } from '@/components/CreateGroupGuide';
 import { BackLink, Button, Chip, Field, Notice, Screen, T } from '@/components/ui';
 import { ApiError, api } from '@/data/api';
 import { parseInvite } from '@/data/invite';
@@ -120,21 +121,11 @@ export default function JoinScreen() {
       </View>
 
       {creating ? (
-        <>
-          <Notice tone="amber">
-            اعمل جروب على واتساب باسم العمارة، وشغّل «موافقة الأدمن على الأعضاء الجدد» من إعداداته، وبعدين الصق لينك الدعوة هنا.
-          </Notice>
-          <Field
-            label="لينك دعوة جروب الواتساب"
-            ltr
-            value={inviteLink}
-            onChangeText={setInviteLink}
-            placeholder="chat.whatsapp.com/…"
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-          />
-        </>
+        <CreateGroupGuide
+          groupName={`جيران ${buildingTitle(building)}`}
+          inviteLink={inviteLink}
+          onChangeInviteLink={setInviteLink}
+        />
       ) : null}
 
       <View style={{ gap: 6 }}>
