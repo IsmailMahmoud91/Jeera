@@ -5,12 +5,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildingTitle } from '@/components/BuildingCard';
 import { BackLink, Button, Chip, Field, Notice, Screen, T } from '@/components/ui';
-import { api } from '@/data/api';
+import { ApiError, api } from '@/data/api';
+import { parseInvite } from '@/data/invite';
 import { ROLES, UNIT_TYPES, proofLabelFor } from '@/data/types';
 import type { Building, Role, UnitType } from '@/data/types';
 import { colors, radius } from '@/theme';
-
-const isWhatsAppInvite = (link: string) => /^(https?:\/\/)?chat\.whatsapp\.com\/[A-Za-z0-9]{10,}/.test(link.trim());
 
 /** Join an existing group, or create the first one when the building has none. */
 export default function JoinScreen() {
@@ -26,16 +25,26 @@ export default function JoinScreen() {
 
   useEffect(() => {
     let alive = true;
-    api.getBuilding(id).then((b) => alive && setBuilding(b));
+    api
+      .getBuilding(id)
+      .then((b) => alive && setBuilding(b))
+      .catch(() => alive && setError('ما قدرناش نجيب بيانات العمارة. اتأكد من النت.'));
     return () => {
       alive = false;
     };
   }, [id]);
 
-  if (!building) return <Screen>{null}</Screen>;
+  if (!building) {
+    return (
+      <Screen>
+        <BackLink />
+        {error ? <T color={colors.danger}>{error}</T> : null}
+      </Screen>
+    );
+  }
 
   const creating = building.members === 0;
-  const linkOk = !creating || isWhatsAppInvite(inviteLink);
+  const linkOk = !creating || parseInvite(inviteLink) !== null;
   const ready = unit.trim() !== '' && proofUri !== null && linkOk;
 
   const missing = !linkOk
@@ -68,11 +77,15 @@ export default function JoinScreen() {
         unit: unit.trim(),
         role,
         proofUri,
-        inviteLink: creating ? inviteLink.trim() : undefined,
+        inviteLink: creating ? (parseInvite(inviteLink) ?? undefined) : undefined,
       });
       router.replace({ pathname: '/status/[id]', params: { id: request.id } });
-    } catch {
-      setError('الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.');
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.code === 'duplicate'
+          ? 'عندك طلب للعمارة دي بالفعل. هتلاقيه في «جروباتي».'
+          : 'الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.',
+      );
       setBusy(false);
     }
   };

@@ -26,16 +26,22 @@ function tagFor(r: JoinRequest) {
 export default function Groups() {
   const session = useSession();
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [staff, setStaff] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       (async () => {
-        const requests = await api.listMyRequests();
+        const requests = await api.listMyRequests().catch(() => []);
         const withBuildings = await Promise.all(
-          requests.map(async (request) => ({ request, building: await api.getBuilding(request.buildingId) })),
+          requests.map(async (request) => ({
+            request,
+            building: await api.getBuilding(request.buildingId).catch(() => null),
+          })),
         );
         if (alive) setRows(withBuildings);
+        const isStaff = await api.isStaff().catch(() => false);
+        if (alive) setStaff(isStaff);
       })();
       return () => {
         alive = false;
@@ -59,7 +65,12 @@ export default function Groups() {
           return (
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/status/[id]', params: { id: item.request.id } })}
+              onPress={() =>
+                // An approved "create" request means this person runs the building's group.
+                item.request.mode === 'create' && item.request.status === 'approved'
+                  ? router.push({ pathname: '/admin/[id]', params: { id: item.request.buildingId } })
+                  : router.push({ pathname: '/status/[id]', params: { id: item.request.id } })
+              }
               style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
             >
               <View style={styles.row}>
@@ -88,15 +99,19 @@ export default function Groups() {
           ) : undefined
         }
         ListFooterComponent={
-          <Button
-            label="تسجيل الخروج"
-            variant="secondary"
-            onPress={() => {
-              session.signOut();
-              router.replace('/login');
-            }}
-            style={{ marginTop: 12 }}
-          />
+          <View style={{ gap: 10, marginTop: 12 }}>
+            {staff ? (
+              <Button label="مراجعة الجروبات الجديدة" onPress={() => router.push('/staff-review')} />
+            ) : null}
+            <Button
+              label="تسجيل الخروج"
+              variant="secondary"
+              onPress={async () => {
+                await session.signOut();
+                router.replace('/login');
+              }}
+            />
+          </View>
         }
       />
     </SafeAreaView>

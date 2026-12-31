@@ -19,13 +19,25 @@ export default function Search() {
   const [area, setArea] = useState<Area | undefined>();
   const [results, setResults] = useState<Building[] | null>(null);
   const [tick, setTick] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   // Re-run when coming back to the tab, so a building the user just added shows up.
   useFocusEffect(useCallback(() => setTick((t) => t + 1), []));
 
   useEffect(() => {
     let alive = true;
-    api.searchBuildings(query, { kind, area }).then((found) => alive && setResults(found));
+    api
+      .searchBuildings(query, { kind, area })
+      .then((found) => {
+        if (!alive) return;
+        setResults(found);
+        setFailed(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setResults([]);
+        setFailed(true);
+      });
     return () => {
       alive = false;
     };
@@ -85,7 +97,7 @@ export default function Search() {
                 ))}
               </View>
             </View>
-            {results ? (
+            {results && !failed ? (
               <T weight="semi" size={13} color={colors.muted}>
                 {`${toArabicDigits(results.length)} نتيجة`}
               </T>
@@ -102,12 +114,18 @@ export default function Search() {
           results ? (
             <View style={styles.empty}>
               <T weight="semi" center>
-                مش لاقيين حاجة بالاسم ده
+                {failed ? 'ما قدرناش نجيب العماير' : 'مش لاقيين حاجة بالاسم ده'}
               </T>
               <T size={13} color={colors.muted} center>
-                جرّب اسم تاني أو غيّر الفلتر. ولو عمارتك مش موجودة، ضيفها.
+                {failed
+                  ? 'اتأكد من النت وجرّب تاني.'
+                  : 'جرّب اسم تاني أو غيّر الفلتر. ولو عمارتك مش موجودة، ضيفها.'}
               </T>
-              <Button label="امسح الفلاتر" variant="secondary" onPress={clear} />
+              <Button
+                label={failed ? 'جرّب تاني' : 'امسح الفلاتر'}
+                variant="secondary"
+                onPress={failed ? () => setTick((t) => t + 1) : clear}
+              />
             </View>
           ) : undefined
         }

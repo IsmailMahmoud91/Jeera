@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
-import { Button, Screen, T } from '@/components/ui';
+import { Button, Notice, Screen, T } from '@/components/ui';
+import { ApiError, api } from '@/data/api';
 import { useSession } from '@/state/session';
 import { colors, fonts, radius } from '@/theme';
 
@@ -12,15 +13,48 @@ const isValidPhone = (digits: string) => /^1[0125]\d{8}$/.test(digits);
 
 export default function Login() {
   const session = useSession();
+  const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [phone, setPhone] = useState('');
-  const digits = phone.replace(/\D/g, '').replace(/^0/, '');
-  const valid = isValidPhone(digits);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO(backend): send an SMS code here and verify it before signing in.
-  const submit = () => {
-    if (!valid) return;
-    session.signIn(`+20${digits}`);
-    router.replace('/search');
+  const digits = phone.replace(/\D/g, '').replace(/^0/, '');
+  const e164 = `+20${digits}`;
+  const phoneOk = isValidPhone(digits);
+  const codeOk = /^\d{6}$/.test(code);
+
+  const sendCode = async () => {
+    if (!phoneOk || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.requestOtp(e164);
+      setCode('');
+      setStep('code');
+    } catch {
+      setError('الكود ما اتبعتش. اتأكد من الرقم والنت وجرّب تاني.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async () => {
+    if (!codeOk || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.verifyOtp(e164, code);
+      session.finishOnboarding();
+      router.replace('/search');
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.code === 'invalid_code'
+          ? 'الكود غلط أو انتهى. جرّب تاني أو اطلب كود جديد.'
+          : 'ما قدرناش نأكد الكود. اتأكد من النت وجرّب تاني.',
+      );
+      setBusy(false);
+    }
   };
 
   return (
@@ -29,33 +63,86 @@ export default function Login() {
         <Logo size={64} />
       </View>
       <T weight="bold" size={28}>
-        أهلاً بيك في جيرة
+        {step === 'phone' ? 'أهلاً بيك في جيرة' : 'اكتب كود التأكيد'}
       </T>
-      <T color={colors.muted}>ادخل برقم موبايلك، وهنبعتلك كود تأكيد في رسالة.</T>
-      <View style={{ gap: 6 }}>
-        <T weight="semi" size={13}>
-          رقم الموبايل
-        </T>
-        <View style={styles.row}>
-          <View style={styles.code}>
-            <T weight="semi" size={16} center style={{ writingDirection: 'ltr' }}>
-              +20
-            </T>
+      <T color={colors.muted}>
+        {step === 'phone' ? 'ادخل برقم موبايلك، وهنبعتلك كود تأكيد في رسالة.' : `بعتنا كود من ٦ أرقام على ${e164}`}
+      </T>
+
+      {step === 'phone' ? (
+        <View style={{ gap: 6 }}>
+          <T weight="semi" size={13}>
+            رقم الموبايل
+          </T>
+          <View style={styles.row}>
+            <View style={styles.code}>
+              <T weight="semi" size={16} center style={{ writingDirection: 'ltr' }}>
+                +20
+              </T>
+            </View>
+            <TextInput
+              accessibilityLabel="رقم الموبايل"
+              keyboardType="phone-pad"
+              value={phone}
+              onChangeText={setPhone}
+              onSubmitEditing={sendCode}
+              placeholder="10 0000 0000"
+              placeholderTextColor={colors.muted}
+              maxLength={13}
+              style={styles.input}
+            />
           </View>
+        </View>
+      ) : (
+        <View style={{ gap: 6 }}>
+          <T weight="semi" size={13}>
+            كود التأكيد
+          </T>
           <TextInput
-            accessibilityLabel="رقم الموبايل"
-            keyboardType="phone-pad"
-            value={phone}
-            onChangeText={setPhone}
-            onSubmitEditing={submit}
-            placeholder="10 0000 0000"
+            accessibilityLabel="كود التأكيد"
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete="sms-otp"
+            autoFocus
+            value={code}
+            onChangeText={(next) => setCode(next.replace(/\D/g, '').slice(0, 6))}
+            onSubmitEditing={verify}
+            placeholder="000000"
             placeholderTextColor={colors.muted}
-            maxLength={13}
-            style={styles.input}
+            maxLength={6}
+            style={[styles.input, styles.otp]}
           />
         </View>
-      </View>
-      <Button label="ادخل" onPress={submit} disabled={!valid} />
+      )}
+
+      {api.mode === 'mock' && step === 'code' ? (
+        <Notice tone="amber">وضع التجربة: مفيش رسايل بتتبعت. اكتب أي ٦ أرقام.</Notice>
+      ) : null}
+      {error ? (
+        <T size={13} color={colors.danger}>
+          {error}
+        </T>
+      ) : null}
+
+      {step === 'phone' ? (
+        <Button label="ابعتلي الكود" onPress={sendCode} disabled={!phoneOk || busy} />
+      ) : (
+        <>
+          <Button label="ادخل" onPress={verify} disabled={!codeOk || busy} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setStep('phone');
+              setError(null);
+            }}
+            style={styles.link}
+          >
+            <T weight="semi" size={14} color={colors.primary} center>
+              غيّر الرقم
+            </T>
+          </Pressable>
+        </>
+      )}
     </Screen>
   );
 }
@@ -88,4 +175,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'ltr',
   },
+  otp: { flex: 0, textAlign: 'center', fontSize: 22, letterSpacing: 8, fontFamily: fonts.semi },
+  link: { minHeight: 44, justifyContent: 'center' },
 });

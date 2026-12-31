@@ -21,7 +21,10 @@ export default function BuildingScreen() {
 
   useEffect(() => {
     let alive = true;
-    api.getBuilding(id).then((b) => alive && setBuilding(b));
+    api
+      .getBuilding(id)
+      .then((b) => alive && setBuilding(b))
+      .catch(() => alive && setBuilding(null));
     return () => {
       alive = false;
     };
@@ -33,8 +36,9 @@ export default function BuildingScreen() {
       <Screen>
         <BackLink label="رجوع للسيرش" />
         <T weight="bold" size={22}>
-          العمارة دي مش موجودة
+          ما قدرناش نفتح العمارة دي
         </T>
+        <T color={colors.muted}>ممكن تكون اتشالت، أو النت مقطوع. ارجع وجرّب تاني.</T>
       </Screen>
     );
   }

@@ -2,16 +2,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { api } from '@/data/api';
+
 interface Session {
+  /** False until the saved session has been read. Do not route before this. */
   ready: boolean;
   onboarded: boolean;
+  /** E.164 phone of the signed-in user, or null. */
   phone: string | null;
   finishOnboarding(): void;
-  signIn(phone: string): void;
-  signOut(): void;
+  signOut(): Promise<void>;
 }
 
-const KEY = 'jeera.session.v1';
+const K_ONBOARDED = 'jeera.onboarded.v1';
 const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -21,44 +24,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (!alive || !raw) return;
-        const saved = JSON.parse(raw) as { onboarded?: boolean; phone?: string | null };
-        setOnboarded(Boolean(saved.onboarded));
-        setPhone(saved.phone ?? null);
-      })
-      .catch(() => undefined)
-      .finally(() => alive && setReady(true));
+    Promise.all([
+      AsyncStorage.getItem(K_ONBOARDED).catch(() => null),
+      api.getSessionPhone().catch(() => null),
+    ]).then(([seen, savedPhone]) => {
+      if (!alive) return;
+      // Someone who is signed in has necessarily been through onboarding.
+      setOnboarded(seen === '1' || savedPhone !== null);
+      setPhone(savedPhone);
+      setReady(true);
+    });
+    const unsubscribe = api.onAuthChange((next) => alive && setPhone(next));
     return () => {
       alive = false;
+      unsubscribe();
     };
   }, []);
 
-  const persist = useCallback((next: { onboarded: boolean; phone: string | null }) => {
-    AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => undefined);
+  const finishOnboarding = useCallback(() => {
+    setOnboarded(true);
+    AsyncStorage.setItem(K_ONBOARDED, '1').catch(() => undefined);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await api.signOut();
+    setPhone(null);
   }, []);
 
   const value = useMemo<Session>(
-    () => ({
-      ready,
-      onboarded,
-      phone,
-      finishOnboarding() {
-        setOnboarded(true);
-        persist({ onboarded: true, phone });
-      },
-      signIn(next) {
-        setOnboarded(true);
-        setPhone(next);
-        persist({ onboarded: true, phone: next });
-      },
-      signOut() {
-        setPhone(null);
-        persist({ onboarded, phone: null });
-      },
-    }),
-    [ready, onboarded, phone, persist],
+    () => ({ ready, onboarded, phone, finishOnboarding, signOut }),
+    [ready, onboarded, phone, finishOnboarding, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

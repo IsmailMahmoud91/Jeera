@@ -63,10 +63,20 @@ export default function StatusScreen() {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
-      const next = await api.getRequest(id);
+      const next = await api.getRequest(id).catch(() => undefined);
       if (!alive) return;
+      // A failed check (no network) is not an answer: keep what we have and try again.
+      if (next === undefined) {
+        timer = setTimeout(load, POLL_MS * 2);
+        return;
+      }
       setRequest(next);
-      if (next) api.getBuilding(next.buildingId).then((b) => alive && setBuilding(b));
+      if (next) {
+        api
+          .getBuilding(next.buildingId)
+          .then((b) => alive && setBuilding(b))
+          .catch(() => undefined);
+      }
       // Keep checking only while the admin has not answered yet.
       if (next?.status === 'pending') timer = setTimeout(load, POLL_MS);
     };
@@ -103,7 +113,7 @@ export default function StatusScreen() {
 
   const openGroup = async () => {
     setLinkError(false);
-    const link = await api.getInviteLink(request.id);
+    const link = await api.getInviteLink(request.id).catch(() => null);
     if (!link) return setLinkError(true);
     const url = link.startsWith('http') ? link : `https://${link}`;
     Linking.openURL(url).catch(() => setLinkError(true));
