@@ -49,7 +49,7 @@ export default function JoinScreen() {
   const ready = unit.trim() !== '' && proofUri !== null && linkOk;
 
   const missing = !linkOk
-    ? 'حط لينك دعوة واتساب صحيح (chat.whatsapp.com/…)'
+    ? 'حط رابط دعوة واتساب صحيح (chat.whatsapp.com/…)'
     : unit.trim() === ''
       ? 'اكتب رقم الوحدة'
       : proofUri === null
@@ -84,7 +84,7 @@ export default function JoinScreen() {
     } catch (e) {
       setError(
         e instanceof ApiError && e.code === 'duplicate'
-          ? 'عندك طلب للعمارة دي بالفعل. هتلاقيه في «جروباتي».'
+          ? 'عندك طلب للعمارة دي بالفعل. هتلاقيه في «مجموعاتي».'
           : 'الطلب ما اتبعتش. اتأكد من النت وجرّب تاني.',
       );
       setBusy(false);
@@ -106,14 +106,14 @@ export default function JoinScreen() {
               {error}
             </T>
           ) : null}
-          <Button label={creating ? 'انشر الجروب' : 'ابعت الطلب'} onPress={submit} disabled={!ready || busy} />
+          <Button label={creating ? 'انشر المجموعة' : 'ابعت الطلب'} onPress={submit} disabled={!ready || busy} />
         </>
       }
     >
       <BackLink />
       <View style={{ gap: 6 }}>
         <T weight="bold" size={26}>
-          {creating ? 'ابدأ جروب جديد' : 'طلب انضمام'}
+          {creating ? 'ابدأ مجموعة جديدة' : 'طلب انضمام'}
         </T>
         <T size={14} color={colors.muted}>
           {buildingTitle(building)}
@@ -172,7 +172,7 @@ export default function JoinScreen() {
         </Pressable>
       </View>
 
-      <Notice>غطّي السعر والرقم القومي قبل الرفع. الصورة بيشوفها الأدمن بس، وبتتمسح بعد المراجعة.</Notice>
+      <Notice>غطّي السعر والرقم القومي قبل الرفع. الصورة بيشوفها المشرف بس، وبتتمسح بعد المراجعة.</Notice>
     </Screen>
   );
 }

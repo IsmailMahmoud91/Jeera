@@ -259,7 +259,7 @@ begin
       -- Anyone else who tried to start the same group is told to join instead.
       update public.join_requests
         set status = 'rejected', decided_at = now(), decided_by = auth.uid(),
-            reject_reason = 'اتعمل جروب للعمارة دي خلاص. ابعت طلب انضمام.'
+            reject_reason = 'اتعملت مجموعة للعمارة دي خلاص. ابعت طلب انضمام.'
         where building_id = r.building_id and mode = 'create'
           and status = 'pending' and id <> r.id;
     else

@@ -23,7 +23,7 @@ export default function AdminScreen() {
 
   return (
     <ReviewList
-      title="لوحة الأدمن"
+      title="لوحة المشرف"
       subtitle={building ? buildingTitle(building) : undefined}
       emptyText={
         api.mode === 'mock'

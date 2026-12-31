@@ -7,9 +7,9 @@ const load = () => api.listPendingNewGroups();
 export default function StaffReview() {
   return (
     <ReviewList
-      title="مراجعة الجروبات الجديدة"
-      subtitle="اتأكد من الإثبات ومن إن اللينك لجروب العمارة فعلاً."
-      emptyText="مفيش جروبات جديدة مستنية مراجعة."
+      title="مراجعة المجموعات الجديدة"
+      subtitle="اتأكد من الإثبات ومن إن الرابط لمجموعة العمارة فعلاً."
+      emptyText="مفيش مجموعات جديدة مستنية مراجعة."
       load={load}
     />
   );

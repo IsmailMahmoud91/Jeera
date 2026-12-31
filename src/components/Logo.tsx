@@ -19,11 +19,13 @@ export function Facade({
   lit,
   size = 60,
   ground = colors.bg,
+  unlit = colors.window,
   label,
 }: {
   lit: number;
   size?: number;
   ground?: string;
+  unlit?: string;
   /** Read by screen readers. Omit when the text beside it says the same thing. */
   label?: string;
 }) {
@@ -46,14 +48,22 @@ export function Facade({
           width={14}
           height={14}
           rx={3}
-          fill={on.has(i) ? colors.primary : colors.window}
+          fill={on.has(i) ? colors.light : unlit}
         />
       ))}
     </Svg>
   );
 }
 
-/** Jeera mark: two neighbouring windows lit in a building at dusk. */
-export function Logo({ size = 64, ground = colors.surface }: { size?: number; ground?: string }) {
-  return <Facade lit={2} size={size} ground={ground} label="شعار جيرة" />;
+/** Jeera mark: two neighbouring windows lit in an indigo building. */
+export function Logo({ size = 64 }: { size?: number }) {
+  return (
+    <Facade
+      lit={2}
+      size={size}
+      ground={colors.primary}
+      unlit={colors.windowOnPrimary}
+      label="شعار جيرة"
+    />
+  );
 }

@@ -11,8 +11,8 @@ import type { Building } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
 const SCOPE: Record<Building['kind'], string> = {
-  compound: 'الجروب ده لملاك وسكان العمارة دي بس: متابعة التنفيذ ومعاد الاستلام.',
-  standalone: 'الجروب ده للعمارة دي بس: متابعة البنا والتشطيب، وبعد السكن الصيانة واتحاد الملاك.',
+  compound: 'المجموعة دي لملاك وسكان العمارة دي بس: متابعة التنفيذ ومعاد الاستلام.',
+  standalone: 'المجموعة دي للعمارة دي بس: متابعة البنا والتشطيب، وبعد السكن الصيانة واتحاد الملاك.',
 };
 
 export default function BuildingScreen() {
@@ -34,7 +34,7 @@ export default function BuildingScreen() {
   if (building === null) {
     return (
       <Screen>
-        <BackLink label="رجوع للسيرش" />
+        <BackLink label="رجوع للبحث" />
         <T weight="bold" size={22}>
           ما قدرناش نفتح العمارة دي
         </T>
@@ -50,7 +50,7 @@ export default function BuildingScreen() {
 
   return (
     <Screen scroll style={{ gap: 16 }}>
-      <BackLink label="رجوع للسيرش" />
+      <BackLink label="رجوع للبحث" />
       <View style={{ gap: 8 }}>
         <View style={styles.head}>
           <Facade lit={litWindows(building.members)} size={72} ground={colors.surface} />
@@ -79,18 +79,18 @@ export default function BuildingScreen() {
       </View>
       <View style={styles.group}>
         <T weight="semi" size={18} color={colors.onPrimary}>
-          {hasGroup ? `${toArabicDigits(building.members)} جار منوّرين في الجروب` : 'العمارة لسه ضلمة'}
+          {hasGroup ? `${toArabicDigits(building.members)} جار منوّرين في المجموعة` : 'العمارة لسه ضلمة'}
         </T>
         <T size={15} color={colors.onPrimary}>
           {SCOPE[building.kind]}
         </T>
         <Button
           variant="onPrimary"
-          label={hasGroup ? 'اطلب الانضمام' : 'ابدأ الجروب وابقى الأدمن'}
+          label={hasGroup ? 'اطلب الانضمام' : 'ابدأ المجموعة وابقى المشرف'}
           onPress={() => router.push({ pathname: '/join/[id]', params: { id: building.id } })}
         />
         <T size={14} color={colors.onPrimary}>
-          {hasGroup ? 'اللينك بيظهر لك بعد ما الأدمن يوافق.' : 'أول واحد يعمل الجروب بيبقى الأدمن.'}
+          {hasGroup ? 'الرابط بيظهر لك بعد ما المشرف يوافق.' : 'أول واحد يعمل المجموعة بيبقى المشرف.'}
         </T>
       </View>
     </Screen>

@@ -15,12 +15,12 @@ const STEPS = [
   },
   {
     title: 'أثبت إنك من العمارة',
-    text: 'ارفع صورة العقد أو إيصال، والأدمن يراجعها. كده الجروب يفضل للجيران بس.',
+    text: 'ارفع صورة العقد أو إيصال، والمشرف يراجعها. كده المجموعة تفضل للجيران بس.',
     cta: 'التالي',
   },
   {
-    title: 'ادخل جروب جيرانك',
-    text: 'بعد الموافقة يظهر لك لينك الواتساب. ولو مفيش جروب، اعمله انت وابقى الأدمن.',
+    title: 'ادخل مجموعة جيرانك',
+    text: 'بعد الموافقة يظهر لك رابط الواتساب. ولو مفيش مجموعة، اعملها انت وابقى المشرف.',
     cta: 'يلا نبدأ',
   },
 ] as const;
@@ -32,8 +32,8 @@ function Art({ step }: { step: number }) {
         <Rect x={24} y={80} width={56} height={120} rx={8} fill={colors.paper} />
         <Rect x={92} y={44} width={56} height={156} rx={8} fill={colors.primary} />
         <Rect x={160} y={100} width={56} height={100} rx={8} fill={colors.paper} />
-        <Circle cx={168} cy={76} r={30} fill={colors.bg} stroke={colors.onPrimary} strokeWidth={6} />
-        <Path d="M190 98 L212 120" stroke={colors.onPrimary} strokeWidth={8} strokeLinecap="round" />
+        <Circle cx={168} cy={76} r={30} fill={colors.bg} stroke={colors.ink} strokeWidth={6} />
+        <Path d="M190 98 L212 120" stroke={colors.ink} strokeWidth={8} strokeLinecap="round" />
       </Svg>
     );
   }
@@ -41,9 +41,9 @@ function Art({ step }: { step: number }) {
     return (
       <Svg width={220} height={200} viewBox="0 0 240 220" fill="none">
         <Rect x={56} y={24} width={128} height={172} rx={14} fill={colors.paper} />
-        <Rect x={76} y={50} width={88} height={10} rx={5} fill="#B4AED6" />
-        <Rect x={76} y={74} width={64} height={10} rx={5} fill="#B4AED6" />
-        <Rect x={76} y={98} width={88} height={10} rx={5} fill={colors.onPrimary} />
+        <Rect x={76} y={50} width={88} height={10} rx={5} fill={colors.window} />
+        <Rect x={76} y={74} width={64} height={10} rx={5} fill={colors.window} />
+        <Rect x={76} y={98} width={88} height={10} rx={5} fill={colors.ink} />
         <Circle cx={170} cy={168} r={34} fill={colors.primary} />
         <Path
           d="M155 168 l11 11 l20 -22"

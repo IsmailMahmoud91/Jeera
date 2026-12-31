@@ -21,13 +21,13 @@ export default function RootLayout() {
     BalooBhaijaan2_800ExtraBold,
   });
 
-  // Hold a plain dusk screen (same as the splash) until the fonts are in.
+  // Hold a plain lavender screen (same as the splash) until the fonts are in.
   if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
     <SafeAreaProvider>
       <SessionProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       </SessionProvider>
     </SafeAreaProvider>

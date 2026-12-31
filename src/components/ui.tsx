@@ -84,7 +84,7 @@ export function Button({
     secondary: { bg: colors.surface, fg: colors.ink, border: colors.borderStrong },
     danger: { bg: colors.surface, fg: colors.danger, border: colors.borderStrong },
     onPrimary: { bg: colors.onPrimary, fg: colors.primary, border: colors.onPrimary },
-    accent: { bg: colors.accent, fg: colors.onPrimary, border: colors.accent },
+    accent: { bg: colors.accent, fg: colors.ink, border: colors.accent },
   }[variant];
   return (
     <Pressable
@@ -141,7 +141,7 @@ export function Tag({ label, tone }: { label: string; tone: 'amber' | 'mint' | '
   const palette = {
     amber: { bg: colors.amberBg, fg: colors.amberFg },
     mint: { bg: colors.mint, fg: colors.ink },
-    ink: { bg: colors.accent, fg: colors.onPrimary },
+    ink: { bg: colors.primary, fg: colors.onPrimary },
     danger: { bg: colors.dangerBg, fg: colors.danger },
   }[tone];
   return (
@@ -202,7 +202,7 @@ export function Notice({ children, tone = 'mint' }: { children: string; tone?: '
   const amber = tone === 'amber';
   return (
     <View style={[styles.notice, { backgroundColor: amber ? colors.amberBg : colors.mint }]}>
-      <T size={14} color={amber ? '#FFE9BD' : colors.ink}>
+      <T size={14} color={amber ? colors.amberFg : colors.ink}>
         {children}
       </T>
     </View>

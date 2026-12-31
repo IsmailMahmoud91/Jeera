@@ -59,7 +59,7 @@ export default function Splash() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Animated.View
         style={{
           opacity: pop,

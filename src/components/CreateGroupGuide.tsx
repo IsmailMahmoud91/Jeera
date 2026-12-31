@@ -45,7 +45,7 @@ export function CreateGroupGuide({
     try {
       await Linking.openURL('whatsapp://');
     } catch {
-      setNote('ما قدرناش نفتح واتساب. افتحه بنفسك وارجع هنا بعد ما تعمل الجروب.');
+      setNote('ما قدرناش نفتح واتساب. افتحه بنفسك وارجع هنا بعد ما تعمل المجموعة.');
     }
   };
 
@@ -56,7 +56,7 @@ export function CreateGroupGuide({
         onChangeInviteLink(text);
         setNote(null);
       } else {
-        setNote('اللي منسوخ عندك مش لينك دعوة واتساب. انسخ اللينك من الجروب الأول.');
+        setNote('اللي منسوخ عندك مش رابط دعوة واتساب. انسخ الرابط من المجموعة الأول.');
       }
     } catch {
       setNote('ما قدرناش نقرا المنسوخ. اضغط مطوّل على الخانة والصق بإيدك.');
@@ -69,7 +69,7 @@ export function CreateGroupGuide({
     <View style={{ gap: 14 }}>
       <Card style={{ gap: 10 }}>
         <T weight="semi" size={13} color={colors.muted}>
-          اسم الجروب المقترح
+          اسم المجموعة المقترح
         </T>
         <T weight="bold" size={16} selectable>
           {groupName}
@@ -99,7 +99,7 @@ export function CreateGroupGuide({
 
       <View style={{ gap: 8 }}>
         <Field
-          label="لينك دعوة جروب الواتساب"
+          label="رابط دعوة مجموعة الواتساب"
           ltr
           value={inviteLink}
           onChangeText={onChangeInviteLink}
@@ -109,7 +109,7 @@ export function CreateGroupGuide({
           keyboardType="url"
           style={linkOk ? { borderColor: colors.primary, borderWidth: 1.5 } : undefined}
         />
-        <Button label={linkOk ? 'اللينك مظبوط' : 'الصق اللينك'} variant="secondary" onPress={paste} style={{ minHeight: 46 }} />
+        <Button label={linkOk ? 'الرابط مظبوط' : 'الصق الرابط'} variant="secondary" onPress={paste} style={{ minHeight: 46 }} />
       </View>
 
       {note ? (

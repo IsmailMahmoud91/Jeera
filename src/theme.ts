@@ -1,35 +1,37 @@
-// Jeera design tokens: the "Balcony at dusk" identity.
-// A building at sunset, where every neighbour who joins lights a window.
+// Jeera design tokens: the "Balcony" identity in a mid-tone early-evening palette.
+// Every neighbour who joins lights a window; amber is kept for those windows.
 // Mirrors the "الهوية والديزاين سيستم" board in the mockup.
 export const colors = {
-  /** Window light. Primary actions and anything "lit". */
-  primary: '#FFC24B',
-  /** Accent text on the dusk ground (same hue as primary, kept as its own role). */
-  primaryDark: '#FFC24B',
-  /** Text and icons that sit on top of primary or accent fills. */
-  onPrimary: '#1C1940',
+  /** Evening indigo. Primary actions, selected chips, links. */
+  primary: '#3F3A8C',
+  primaryDark: '#3F3A8C',
+  /** Text and icons on top of primary. */
+  onPrimary: '#FFFFFF',
+  /** Window light. Only for lit windows and small highlights, never large fills. */
+  light: '#FFB52E',
   /** Coral: the one secondary action colour. */
   accent: '#FF8A6B',
-  /** Dusk sky: the app ground. */
-  bg: '#353166',
-  /** Building facade: cards, inputs, sheets. */
-  surface: '#433F7E',
-  /** A step lighter than the facade: soft fills and notices. */
-  mint: '#4C4890',
+  /** Early-evening sky: the app ground, a mid lavender. */
+  bg: '#DAD6F1',
+  /** Cards, inputs, sheets. */
+  surface: '#F1EFFB',
+  /** A step deeper than the ground: soft fills and notices. */
+  mint: '#CDC8EC',
   /** An unlit window. */
-  window: '#5F5BA3',
-  /** Moonlight: main text. */
-  ink: '#F7F5FF',
+  window: '#B4AEDF',
+  /** An unlit window on the indigo logo tile. */
+  windowOnPrimary: '#6F6AC0',
+  ink: '#1C1940',
   /** Light shapes in illustrations. */
-  paper: '#F7F5FF',
-  muted: '#CFCBEF',
-  border: '#5A569C',
-  borderStrong: '#6D69B5',
-  dashed: '#7F7BC2',
-  amberBg: '#5C4F74',
-  amberFg: '#FFD27A',
-  danger: '#FF9D9D',
-  dangerBg: '#6A3F63',
+  paper: '#FFFFFF',
+  muted: '#55517F',
+  border: '#BDB7E2',
+  borderStrong: '#A49DD6',
+  dashed: '#8F88C9',
+  amberBg: '#FFE7B3',
+  amberFg: '#6B4500',
+  danger: '#B3261E',
+  dangerBg: '#F9D7D7',
 } as const;
 
 export const fonts = {

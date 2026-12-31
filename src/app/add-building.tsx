@@ -62,7 +62,7 @@ export default function AddBuilding() {
         </>
       }
     >
-      <BackLink label="رجوع للسيرش" />
+      <BackLink label="رجوع للبحث" />
       <View style={{ gap: 6 }}>
         <T weight="bold" size={26}>
           ضيف عمارة جديدة

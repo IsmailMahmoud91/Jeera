@@ -103,12 +103,12 @@ export default function StatusScreen() {
   const title =
     request.status === 'pending'
       ? creating
-        ? 'بنراجع الجروب'
-        : 'طلبك عند الأدمن'
+        ? 'بنراجع المجموعة'
+        : 'طلبك عند المشرف'
       : request.status === 'approved'
         ? creating
-          ? 'الجروب اتنشر وانت الأدمن'
-          : 'اتقبلت في الجروب'
+          ? 'المجموعة اتنشرت وانت المشرف'
+          : 'اتقبلت في المجموعة'
         : 'الطلب ما اتقبلش';
 
   const openGroup = async () => {
@@ -124,7 +124,7 @@ export default function StatusScreen() {
       style={{ paddingTop: 40, gap: 18 }}
       footer={
         <>
-          {request.status === 'approved' ? <Button label="افتح جروب الواتساب" onPress={openGroup} /> : null}
+          {request.status === 'approved' ? <Button label="افتح مجموعة الواتساب" onPress={openGroup} /> : null}
           {request.status === 'rejected' && building ? (
             <Button
               label="ارفع إثبات تاني"
@@ -150,7 +150,7 @@ export default function StatusScreen() {
       {request.status === 'rejected' ? (
         <Card>
           <T weight="semi" size={13} color={colors.muted}>
-            سبب الأدمن
+            سبب المشرف
           </T>
           <T weight="semi" size={16}>
             {request.rejectReason ?? 'الإثبات مش واضح. ابعت صورة أوضح.'}
@@ -160,16 +160,16 @@ export default function StatusScreen() {
         <Card style={{ gap: 14, padding: 18 }}>
           <Step label="الطلب اتبعت" state="done" />
           <Step
-            label={creating ? 'فريق جيرة بيراجع إثباتك' : 'الأدمن بيراجع الإثبات'}
+            label={creating ? 'فريق جيرة بيراجع إثباتك' : 'المشرف بيراجع الإثبات'}
             state={request.status === 'pending' ? 'now' : 'done'}
           />
-          <Step label="ادخل جروب الواتساب" state={request.status === 'approved' ? 'now' : 'todo'} />
+          <Step label="ادخل مجموعة الواتساب" state={request.status === 'approved' ? 'now' : 'todo'} />
         </Card>
       )}
 
       {request.status === 'pending' ? (
         <T size={14} color={colors.muted} center>
-          هنبعتلك إشعار أول ما ييجي رد. تقدر تقفل الشاشة دي وترجع لها من «جروباتي».
+          هنبعتلك إشعار أول ما ييجي رد. تقدر تقفل الشاشة دي وترجع لها من «مجموعاتي».
         </T>
       ) : null}
       {linkError ? (

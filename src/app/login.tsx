@@ -33,7 +33,7 @@ export default function Login() {
       setCode('');
       setStep('code');
     } catch {
-      setError('الكود ما اتبعتش. اتأكد من الرقم والنت وجرّب تاني.');
+      setError('الرمز ما اتبعتش. اتأكد من الرقم والنت وجرّب تاني.');
     } finally {
       setBusy(false);
     }
@@ -50,8 +50,8 @@ export default function Login() {
     } catch (e) {
       setError(
         e instanceof ApiError && e.code === 'invalid_code'
-          ? 'الكود غلط أو انتهى. جرّب تاني أو اطلب كود جديد.'
-          : 'ما قدرناش نأكد الكود. اتأكد من النت وجرّب تاني.',
+          ? 'الرمز غلط أو انتهى. جرّب تاني أو اطلب رمز جديد.'
+          : 'ما قدرناش نأكد الرمز. اتأكد من النت وجرّب تاني.',
       );
       setBusy(false);
     }
@@ -63,10 +63,10 @@ export default function Login() {
         <Logo size={64} />
       </View>
       <T weight="bold" size={28}>
-        {step === 'phone' ? 'أهلاً بيك في جيرة' : 'اكتب كود التأكيد'}
+        {step === 'phone' ? 'أهلاً بيك في جيرة' : 'اكتب رمز التأكيد'}
       </T>
       <T color={colors.muted}>
-        {step === 'phone' ? 'ادخل برقم موبايلك، وهنبعتلك كود تأكيد في رسالة.' : `بعتنا كود من ٦ أرقام على ${e164}`}
+        {step === 'phone' ? 'ادخل برقم موبايلك، وهنبعتلك رمز تأكيد في رسالة.' : `بعتنا رمز من ٦ أرقام على ${e164}`}
       </T>
 
       {step === 'phone' ? (
@@ -96,10 +96,10 @@ export default function Login() {
       ) : (
         <View style={{ gap: 6 }}>
           <T weight="semi" size={13}>
-            كود التأكيد
+            رمز التأكيد
           </T>
           <TextInput
-            accessibilityLabel="كود التأكيد"
+            accessibilityLabel="رمز التأكيد"
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             autoComplete="sms-otp"
@@ -125,7 +125,7 @@ export default function Login() {
       ) : null}
 
       {step === 'phone' ? (
-        <Button label="ابعتلي الكود" onPress={sendCode} disabled={!phoneOk || busy} />
+        <Button label="ابعتلي الرمز" onPress={sendCode} disabled={!phoneOk || busy} />
       ) : (
         <>
           <Button label="ادخل" onPress={verify} disabled={!codeOk || busy} />

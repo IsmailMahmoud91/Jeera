@@ -19,7 +19,7 @@ function tagFor(r: JoinRequest) {
   if (r.status === 'pending') return { label: 'مستني', tone: 'amber' } as const;
   if (r.status === 'rejected') return { label: 'اترفض', tone: 'danger' } as const;
   return r.mode === 'create'
-    ? ({ label: 'أدمن', tone: 'ink' } as const)
+    ? ({ label: 'مشرف', tone: 'ink' } as const)
     : ({ label: 'عضو', tone: 'mint' } as const);
 }
 
@@ -57,7 +57,7 @@ export default function Groups() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <T weight="bold" size={26}>
-            جروباتي
+            مجموعاتي
           </T>
         }
         renderItem={({ item }) => {
@@ -89,10 +89,10 @@ export default function Groups() {
           rows ? (
             <View style={styles.empty}>
               <T weight="semi" center>
-                لسه ما دخلتش أي جروب
+                لسه ما دخلتش أي مجموعة
               </T>
               <T size={13} color={colors.muted} center>
-                دوّر على عمارتك واطلب الانضمام، وهتلاقي طلباتك وجروباتك هنا.
+                دوّر على عمارتك واطلب الانضمام، وهتلاقي طلباتك ومجموعاتك هنا.
               </T>
               <Button label="دوّر على عمارتك" onPress={() => router.push('/search')} />
             </View>
@@ -101,7 +101,7 @@ export default function Groups() {
         ListFooterComponent={
           <View style={{ gap: 10, marginTop: 12 }}>
             {staff ? (
-              <Button label="مراجعة الجروبات الجديدة" onPress={() => router.push('/staff-review')} />
+              <Button label="مراجعة المجموعات الجديدة" onPress={() => router.push('/staff-review')} />
             ) : null}
             <Button
               label="تسجيل الخروج"

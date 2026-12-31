@@ -43,8 +43,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="search" options={{ title: 'السيرش', tabBarIcon: ({ color }) => <SearchIcon color={color} /> }} />
-      <Tabs.Screen name="groups" options={{ title: 'جروباتي', tabBarIcon: ({ color }) => <GroupsIcon color={color} /> }} />
+      <Tabs.Screen name="search" options={{ title: 'البحث', tabBarIcon: ({ color }) => <SearchIcon color={color} /> }} />
+      <Tabs.Screen name="groups" options={{ title: 'مجموعاتي', tabBarIcon: ({ color }) => <GroupsIcon color={color} /> }} />
     </Tabs>
   );
 }
