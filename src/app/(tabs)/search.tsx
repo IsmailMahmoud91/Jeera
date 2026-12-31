@@ -7,8 +7,8 @@ import { BuildingCard } from '@/components/BuildingCard';
 import { Logo } from '@/components/Logo';
 import { Button, Chip, Field, T } from '@/components/ui';
 import { api } from '@/data/api';
-import { AREAS, KIND_LABEL } from '@/data/types';
-import type { Area, Building, BuildingKind } from '@/data/types';
+import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
+import type { Building, BuildingKind, City } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
@@ -16,7 +16,8 @@ const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
 export default function Search() {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<BuildingKind | undefined>();
-  const [area, setArea] = useState<Area | undefined>();
+  const [city, setCity] = useState<City | undefined>();
+  const [area, setArea] = useState<string | undefined>();
   const [results, setResults] = useState<Building[] | null>(null);
   const [tick, setTick] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -27,7 +28,7 @@ export default function Search() {
   useEffect(() => {
     let alive = true;
     api
-      .searchBuildings(query, { kind, area })
+      .searchBuildings(query, { kind, city, area })
       .then((found) => {
         if (!alive) return;
         setResults(found);
@@ -41,12 +42,18 @@ export default function Search() {
     return () => {
       alive = false;
     };
-  }, [query, kind, area, tick]);
+  }, [query, kind, city, area, tick]);
+
+  // An area only exists inside its city, so picking another city clears it.
+  const pickCity = (next: City | undefined) => {
+    setCity(next);
+    setArea(undefined);
+  };
 
   const clear = () => {
     setQuery('');
     setKind(undefined);
-    setArea(undefined);
+    pickCity(undefined);
   };
 
   return (
@@ -88,15 +95,28 @@ export default function Search() {
             </View>
             <View style={{ gap: 6 }}>
               <T weight="semi" size={12} color={colors.muted}>
-                المنطقة
+                المدينة
               </T>
               <View style={styles.chips}>
-                <Chip label="الكل" selected={!area} onPress={() => setArea(undefined)} />
-                {AREAS.map((a) => (
-                  <Chip key={a} label={a} selected={area === a} onPress={() => setArea(a)} />
+                <Chip label="كل المدن" selected={!city} onPress={() => pickCity(undefined)} />
+                {CITIES.map((c) => (
+                  <Chip key={c} label={c} selected={city === c} onPress={() => pickCity(c)} />
                 ))}
               </View>
             </View>
+            {city ? (
+              <View style={{ gap: 6 }}>
+                <T weight="semi" size={12} color={colors.muted}>
+                  {`المنطقة في ${city}`}
+                </T>
+                <View style={styles.chips}>
+                  <Chip label="كل المناطق" selected={!area} onPress={() => setArea(undefined)} />
+                  {CITY_AREAS[city].map((a) => (
+                    <Chip key={a} label={a} selected={area === a} onPress={() => setArea(a)} />
+                  ))}
+                </View>
+              </View>
+            ) : null}
             {results && !failed ? (
               <T weight="semi" size={13} color={colors.muted}>
                 {`${toArabicDigits(results.length)} نتيجة`}

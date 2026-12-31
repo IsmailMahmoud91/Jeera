@@ -52,6 +52,25 @@ language sql stable security definer set search_path = public as $$
   select coalesce((select p.is_staff from public.profiles p where p.id = auth.uid()), false)
 $$;
 
+-- ---------------------------------------------------------------- cities and areas
+
+-- An area lives inside a city, and the same name can exist in several cities
+-- (بيت الوطن is in القاهرة الجديدة, الشيخ زايد and ٦ أكتوبر). A starting list:
+-- staff add rows here as the real building data is imported.
+-- Keep in sync with CITY_AREAS in src/data/types.ts.
+create table public.areas (
+  city text not null check (city in ('القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة')),
+  name text not null check (char_length(name) between 1 and 60),
+  primary key (city, name)
+);
+
+insert into public.areas (city, name) values
+  ('القاهرة الجديدة', 'بيت الوطن'), ('القاهرة الجديدة', 'التجمع الأول'), ('القاهرة الجديدة', 'التجمع الخامس'),
+  ('القاهرة الجديدة', 'التجمع السادس'), ('القاهرة الجديدة', 'مناطق أخرى'),
+  ('الشيخ زايد', 'بيت الوطن'), ('الشيخ زايد', 'زايد الجديدة'), ('الشيخ زايد', 'أحياء الشيخ زايد'), ('الشيخ زايد', 'مناطق أخرى'),
+  ('٦ أكتوبر', 'بيت الوطن'), ('٦ أكتوبر', 'طريق الواحات'), ('٦ أكتوبر', 'حدائق أكتوبر'), ('٦ أكتوبر', 'أكتوبر الجديدة'), ('٦ أكتوبر', 'مناطق أخرى'),
+  ('القاهرة', 'مدينة المستقبل'), ('القاهرة', 'الشروق'), ('القاهرة', 'هليوبوليس الجديدة'), ('القاهرة', 'مصر الجديدة'), ('القاهرة', 'مناطق أخرى');
+
 -- ---------------------------------------------------------------- buildings
 
 create table public.buildings (
@@ -60,7 +79,8 @@ create table public.buildings (
   building_label text not null check (char_length(building_label) between 1 and 60),
   place          text not null check (char_length(place) between 1 and 120),
   subtitle       text not null default '' check (char_length(subtitle) <= 160),
-  area           text not null check (area in ('بيت الوطن', 'القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة')),
+  city           text not null,
+  area           text not null,
   status         public.building_status not null,
   delivery       text check (char_length(delivery) <= 40),
   -- Verified members of the building's group. 0 means there is no group yet.
@@ -69,13 +89,14 @@ create table public.buildings (
   created_by     uuid references auth.users (id) on delete set null default auth.uid(),
   created_at     timestamptz not null default now(),
   search_text    text generated always as (
-    public.jeera_normalize(building_label || ' ' || place || ' ' || subtitle)
-  ) stored
+    public.jeera_normalize(building_label || ' ' || place || ' ' || area || ' ' || city || ' ' || subtitle)
+  ) stored,
+  foreign key (city, area) references public.areas (city, name) on update cascade
 );
 
-create index buildings_area_kind_idx on public.buildings (area, kind);
+create index buildings_city_area_kind_idx on public.buildings (city, area, kind);
 create unique index buildings_unique_place_idx
-  on public.buildings (public.jeera_normalize(place), public.jeera_normalize(building_label), area);
+  on public.buildings (public.jeera_normalize(place), public.jeera_normalize(building_label), city, area);
 
 -- ---------------------------------------------------------------- groups
 
@@ -130,10 +151,17 @@ create unique index join_requests_one_live_idx
 
 -- ---------------------------------------------------------------- row level security
 
+alter table public.areas         enable row level security;
 alter table public.profiles      enable row level security;
 alter table public.buildings     enable row level security;
 alter table public.groups        enable row level security;
 alter table public.join_requests enable row level security;
+
+create policy "areas are public to signed-in users" on public.areas
+  for select to authenticated using (true);
+
+create policy "staff manage areas" on public.areas
+  for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
 create policy "own profile" on public.profiles
   for select to authenticated using (id = auth.uid() or public.is_staff());

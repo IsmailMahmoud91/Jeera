@@ -5,10 +5,10 @@ import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { searchWords } from './normalize';
 import { supabase } from './supabase';
-import type { Area, Building, JoinRequest, Role, UnitType } from './types';
+import type { Building, City, JoinRequest, Role, UnitType } from './types';
 
 const PROOFS = 'proofs';
-const BUILDING_COLS = 'id, kind, building_label, place, subtitle, area, status, delivery, members';
+const BUILDING_COLS = 'id, kind, building_label, place, subtitle, city, area, status, delivery, members';
 const REQUEST_COLS =
   'id, building_id, mode, unit_type, unit, role, proof_path, invite_link, status, reject_reason, created_at';
 
@@ -18,6 +18,7 @@ interface BuildingRow {
   building_label: string;
   place: string;
   subtitle: string;
+  city: string;
   area: string;
   status: Building['status'];
   delivery: string | null;
@@ -44,7 +45,8 @@ const toBuilding = (r: BuildingRow): Building => ({
   buildingLabel: r.building_label,
   place: r.place,
   subtitle: r.subtitle,
-  area: r.area as Area,
+  city: r.city as City,
+  area: r.area,
   status: r.status,
   delivery: r.delivery ?? undefined,
   members: r.members,
@@ -125,7 +127,8 @@ export const supabaseApi: JeeraApi = {
       .order('building_label')
       .limit(60);
     if (filters.kind) q = q.eq('kind', filters.kind);
-    if (filters.area) q = q.eq('area', filters.area);
+    if (filters.city) q = q.eq('city', filters.city);
+    if (filters.city && filters.area) q = q.eq('area', filters.area);
     for (const word of searchWords(query)) q = q.ilike('search_text', `%${escapeLike(word)}%`);
     const { data, error } = await q;
     if (error) fail(error);
@@ -146,7 +149,7 @@ export const supabaseApi: JeeraApi = {
         kind: input.kind,
         building_label: input.buildingLabel,
         place: input.place,
-        subtitle: input.area,
+        city: input.city,
         area: input.area,
         status: input.status,
       })

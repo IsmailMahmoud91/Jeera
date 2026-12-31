@@ -4,8 +4,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { BackLink, Button, Chip, Field, Screen, T } from '@/components/ui';
 import { api } from '@/data/api';
-import { AREAS, KIND_LABEL } from '@/data/types';
-import type { Area, BuildingKind, BuildingStatus } from '@/data/types';
+import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
+import type { BuildingKind, BuildingStatus, City } from '@/data/types';
 import { colors } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
@@ -14,7 +14,14 @@ export default function AddBuilding() {
   const [kind, setKind] = useState<BuildingKind>('compound');
   const [place, setPlace] = useState('');
   const [number, setNumber] = useState('');
-  const [area, setArea] = useState<Area>('بيت الوطن');
+  const [city, setCity] = useState<City>('القاهرة الجديدة');
+  const [area, setArea] = useState<string>(CITY_AREAS['القاهرة الجديدة'][0]);
+
+  // Areas belong to a city, so changing the city resets the area to that city's first one.
+  const pickCity = (next: City) => {
+    setCity(next);
+    setArea(CITY_AREAS[next][0]);
+  };
   const [status, setStatus] = useState<BuildingStatus>('under_construction');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -30,6 +37,7 @@ export default function AddBuilding() {
         kind,
         place: place.trim(),
         buildingLabel: `عمارة ${number.trim()}`,
+        city,
         area,
         status,
       });
@@ -76,7 +84,7 @@ export default function AddBuilding() {
       </View>
 
       <Field
-        label={kind === 'compound' ? 'اسم الكمبوند أو المشروع' : 'الحي أو المنطقة أو الشارع'}
+        label={kind === 'compound' ? 'اسم الكمبوند أو المشروع' : 'الحي أو المجاورة أو الشارع'}
         value={place}
         onChangeText={setPlace}
         placeholder={kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: شمال بيت الوطن C'}
@@ -85,10 +93,21 @@ export default function AddBuilding() {
 
       <View style={{ gap: 6 }}>
         <T weight="semi" size={13}>
-          المنطقة
+          المدينة
         </T>
         <View style={styles.chips}>
-          {AREAS.map((a) => (
+          {CITIES.map((c) => (
+            <Chip key={c} label={c} selected={city === c} onPress={() => pickCity(c)} />
+          ))}
+        </View>
+      </View>
+
+      <View style={{ gap: 6 }}>
+        <T weight="semi" size={13}>
+          {`المنطقة في ${city}`}
+        </T>
+        <View style={styles.chips}>
+          {CITY_AREAS[city].map((a) => (
             <Chip key={a} label={a} selected={area === a} onPress={() => setArea(a)} />
           ))}
         </View>

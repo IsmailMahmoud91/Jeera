@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { T, Tag } from '@/components/ui';
+import { locationLine } from '@/data/types';
 import type { Building } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
@@ -28,7 +29,7 @@ export function BuildingCard({ building, onPress }: { building: Building; onPres
       </View>
       <View style={styles.row}>
         <T size={13} color={colors.muted} style={{ flexShrink: 1 }}>
-          {building.subtitle}
+          {locationLine(building)}
         </T>
         <T weight="semi" size={13} color={hasGroup ? colors.primaryDark : colors.muted}>
           {hasGroup ? `فيه جروب · ${toArabicDigits(building.members)} عضو` : 'مفيش جروب لسه'}

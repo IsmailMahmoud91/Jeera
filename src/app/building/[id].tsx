@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { buildingTitle, statusTag } from '@/components/BuildingCard';
 import { BackLink, Button, Card, Screen, T, Tag } from '@/components/ui';
 import { api } from '@/data/api';
-import { KIND_LABEL } from '@/data/types';
+import { KIND_LABEL, locationLine } from '@/data/types';
 import type { Building } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
@@ -55,7 +55,9 @@ export default function BuildingScreen() {
         <T weight="bold" size={26}>
           {buildingTitle(building)}
         </T>
-        <T color={colors.muted}>{building.subtitle}</T>
+        <T color={colors.muted}>
+          {building.subtitle ? `${locationLine(building)} · ${building.subtitle}` : locationLine(building)}
+        </T>
       </View>
       <View style={styles.facts}>
         <Card style={styles.fact}>

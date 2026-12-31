@@ -81,9 +81,10 @@ export const mockApi: JeeraApi = {
     const words = searchWords(query);
     return (await allBuildings()).filter((b) => {
       if (filters.kind && b.kind !== filters.kind) return false;
-      if (filters.area && b.area !== filters.area) return false;
+      if (filters.city && b.city !== filters.city) return false;
+      if (filters.city && filters.area && b.area !== filters.area) return false;
       if (words.length === 0) return true;
-      const hay = normalize(`${b.buildingLabel} ${b.place} ${b.subtitle}`);
+      const hay = normalize(`${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle}`);
       return words.every((w) => hay.includes(w));
     });
   },
@@ -98,7 +99,8 @@ export const mockApi: JeeraApi = {
       kind: input.kind,
       buildingLabel: input.buildingLabel,
       place: input.place,
-      subtitle: input.area,
+      subtitle: '',
+      city: input.city,
       area: input.area,
       status: input.status,
       members: 0,

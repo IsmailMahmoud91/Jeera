@@ -10,9 +10,11 @@ export interface Building {
   buildingLabel: string;
   /** Compound name, or the sector / district for a standalone building, e.g. "شمال بيت الوطن C" */
   place: string;
-  /** Secondary line: district / developer */
+  /** Optional extra line, e.g. the developer */
   subtitle: string;
-  area: Area;
+  /** City, then the area inside it. An area name can repeat across cities (e.g. بيت الوطن). */
+  city: City;
+  area: string;
   status: BuildingStatus;
   /** Free text: "Q4 2029" or "مارس ٢٠٢٦" */
   delivery?: string;
@@ -20,8 +22,24 @@ export interface Building {
   members: number;
 }
 
-export const AREAS = ['بيت الوطن', 'القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
-export type Area = (typeof AREAS)[number];
+export const CITIES = ['القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
+export type City = (typeof CITIES)[number];
+
+export const OTHER_AREA = 'مناطق أخرى';
+
+/**
+ * Areas inside each city. Keep in sync with the public.areas rows in supabase/migrations.
+ * A starting list: extend it as the real building data is imported.
+ */
+export const CITY_AREAS: Record<City, readonly string[]> = {
+  'القاهرة الجديدة': ['بيت الوطن', 'التجمع الأول', 'التجمع الخامس', 'التجمع السادس', OTHER_AREA],
+  'الشيخ زايد': ['بيت الوطن', 'زايد الجديدة', 'أحياء الشيخ زايد', OTHER_AREA],
+  '٦ أكتوبر': ['بيت الوطن', 'طريق الواحات', 'حدائق أكتوبر', 'أكتوبر الجديدة', OTHER_AREA],
+  'القاهرة': ['مدينة المستقبل', 'الشروق', 'هليوبوليس الجديدة', 'مصر الجديدة', OTHER_AREA],
+};
+
+/** "بيت الوطن · القاهرة الجديدة" */
+export const locationLine = (b: { city: City; area: string }) => `${b.area} · ${b.city}`;
 
 /** What the person has in the building. Keep in sync with the unit_type check in supabase/migrations. */
 export const UNIT_TYPES = [
@@ -72,13 +90,16 @@ export interface NewBuildingInput {
   kind: BuildingKind;
   buildingLabel: string;
   place: string;
-  area: Area;
+  city: City;
+  area: string;
   status: BuildingStatus;
 }
 
 export interface SearchFilters {
   kind?: BuildingKind;
-  area?: Area;
+  city?: City;
+  /** Only meaningful together with city. */
+  area?: string;
 }
 
 export const KIND_LABEL: Record<BuildingKind, string> = {

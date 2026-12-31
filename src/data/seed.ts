@@ -3,23 +3,24 @@ import type { Building } from './types';
 /**
  * Demo seed. Project and sector names are real (collected from public listings and
  * the New Cairo authority's Beit Al Watan handover schedule). Building numbers and
- * member counts are SAMPLE values until the real database is imported.
+ * member counts are SAMPLE values until the real database is imported. Which area a
+ * compound falls in is a best guess for a few of them and needs checking.
  */
 export const SEED_BUILDINGS: Building[] = [
-  { id: 'bw-north-c-142', kind: 'standalone', buildingLabel: 'عمارة ١٤٢', place: 'شمال بيت الوطن C', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'مارس ٢٠٢٦', members: 46 },
-  { id: 'bw-5-b-37', kind: 'standalone', buildingLabel: 'عمارة ٣٧', place: 'الحي الخامس B', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 31 },
-  { id: 'bw-7-a-88', kind: 'standalone', buildingLabel: 'عمارة ٨٨', place: 'الحي السابع A', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
-  { id: 'bw-lotus-215', kind: 'standalone', buildingLabel: 'عمارة ٢١٥', place: 'اللوتس G-H', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
-  { id: 'hpc-4', kind: 'compound', buildingLabel: 'عمارة ٤', place: 'Hyde Park Central', subtitle: 'التجمع السادس · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2029', members: 22 },
-  { id: 'creek-town-12', kind: 'compound', buildingLabel: 'عمارة ١٢', place: 'Creek Town', subtitle: 'التجمع الأول · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2026', members: 58 },
-  { id: 'marq-gardens-7', kind: 'compound', buildingLabel: 'عمارة ٧', place: 'The Marq Gardens', subtitle: 'التجمع الخامس · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2026', members: 0 },
-  { id: 'owest-9', kind: 'compound', buildingLabel: 'عمارة ٩', place: 'O West', subtitle: 'Orascom · ٦ أكتوبر', area: '٦ أكتوبر', status: 'under_construction', delivery: 'Q2 2027', members: 40 },
-  { id: 'px-3', kind: 'compound', buildingLabel: 'عمارة ٣', place: 'PX', subtitle: 'Palm Hills · ٦ أكتوبر', area: '٦ أكتوبر', status: 'under_construction', delivery: 'Q4 2028', members: 0 },
-  { id: 'jirian-2', kind: 'compound', buildingLabel: 'عمارة ٢', place: 'Jirian', subtitle: 'زايد الجديدة · الشيخ زايد', area: 'الشيخ زايد', status: 'under_construction', delivery: 'Q4 2030', members: 17 },
-  { id: 'skyview3-5', kind: 'compound', buildingLabel: 'عمارة ٥', place: 'Sky View 3', subtitle: 'Amlak · الشيخ زايد', area: 'الشيخ زايد', status: 'under_construction', delivery: 'Q4 2029', members: 0 },
-  { id: 'aliva-21', kind: 'compound', buildingLabel: 'عمارة ٢١', place: 'Aliva', subtitle: 'مدينة المستقبل · القاهرة', area: 'القاهرة', status: 'under_construction', delivery: 'Q3 2029', members: 35 },
-  { id: 'narges3-18', kind: 'standalone', buildingLabel: 'عمارة ١٨', place: 'النرجس ٣', subtitle: 'التجمع الخامس · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'delivered', members: 12 },
-  { id: 'zayed-h8-7', kind: 'standalone', buildingLabel: 'عمارة ٧', place: 'الحي التامن', subtitle: 'الشيخ زايد', area: 'الشيخ زايد', status: 'delivered', members: 0 },
+  { id: 'bw-north-c-142', kind: 'standalone', buildingLabel: 'عمارة ١٤٢', place: 'شمال بيت الوطن C', subtitle: '', city: 'القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'مارس ٢٠٢٦', members: 46 },
+  { id: 'bw-5-b-37', kind: 'standalone', buildingLabel: 'عمارة ٣٧', place: 'الحي الخامس B', subtitle: '', city: 'القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 31 },
+  { id: 'bw-7-a-88', kind: 'standalone', buildingLabel: 'عمارة ٨٨', place: 'الحي السابع A', subtitle: '', city: 'القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
+  { id: 'bw-lotus-215', kind: 'standalone', buildingLabel: 'عمارة ٢١٥', place: 'اللوتس G-H', subtitle: '', city: 'القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
+  { id: 'hpc-4', kind: 'compound', buildingLabel: 'عمارة ٤', place: 'Hyde Park Central', subtitle: 'Hyde Park Developments', city: 'القاهرة الجديدة', area: 'التجمع السادس', status: 'under_construction', delivery: 'Q4 2029', members: 22 },
+  { id: 'creek-town-12', kind: 'compound', buildingLabel: 'عمارة ١٢', place: 'Creek Town', subtitle: 'Khozam Developments', city: 'القاهرة الجديدة', area: 'التجمع الأول', status: 'under_construction', delivery: 'Q4 2026', members: 58 },
+  { id: 'marq-gardens-7', kind: 'compound', buildingLabel: 'عمارة ٧', place: 'The Marq Gardens', subtitle: 'The Marq', city: 'القاهرة الجديدة', area: 'التجمع الخامس', status: 'under_construction', delivery: 'Q4 2026', members: 0 },
+  { id: 'owest-9', kind: 'compound', buildingLabel: 'عمارة ٩', place: 'O West', subtitle: 'Orascom Development', city: '٦ أكتوبر', area: 'طريق الواحات', status: 'under_construction', delivery: 'Q2 2027', members: 40 },
+  { id: 'px-3', kind: 'compound', buildingLabel: 'عمارة ٣', place: 'PX', subtitle: 'Palm Hills', city: '٦ أكتوبر', area: 'مناطق أخرى', status: 'under_construction', delivery: 'Q4 2028', members: 0 },
+  { id: 'jirian-2', kind: 'compound', buildingLabel: 'عمارة ٢', place: 'Jirian', subtitle: '', city: 'الشيخ زايد', area: 'زايد الجديدة', status: 'under_construction', delivery: 'Q4 2030', members: 17 },
+  { id: 'skyview3-5', kind: 'compound', buildingLabel: 'عمارة ٥', place: 'Sky View 3', subtitle: 'Amlak', city: 'الشيخ زايد', area: 'مناطق أخرى', status: 'under_construction', delivery: 'Q4 2029', members: 0 },
+  { id: 'aliva-21', kind: 'compound', buildingLabel: 'عمارة ٢١', place: 'Aliva', subtitle: 'Mountain View', city: 'القاهرة', area: 'مدينة المستقبل', status: 'under_construction', delivery: 'Q3 2029', members: 35 },
+  { id: 'narges3-18', kind: 'standalone', buildingLabel: 'عمارة ١٨', place: 'النرجس ٣', subtitle: '', city: 'القاهرة الجديدة', area: 'التجمع الخامس', status: 'delivered', members: 12 },
+  { id: 'zayed-h8-7', kind: 'standalone', buildingLabel: 'عمارة ٧', place: 'الحي التامن', subtitle: '', city: 'الشيخ زايد', area: 'أحياء الشيخ زايد', status: 'delivered', members: 0 },
 ];
 
 /** Placeholder invite shown in demo mode after approval. Not a real group. */
