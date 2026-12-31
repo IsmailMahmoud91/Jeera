@@ -1,4 +1,5 @@
-export type BuildingKind = 'compound' | 'beit_watan' | 'standalone';
+/** How the building is organised. Where it is (e.g. Beit Al Watan) is the area, not the kind. */
+export type BuildingKind = 'compound' | 'standalone';
 export type BuildingStatus = 'under_construction' | 'delivered';
 
 /** A group always belongs to exactly one building, never to an area or a land plot. */
@@ -7,7 +8,7 @@ export interface Building {
   kind: BuildingKind;
   /** e.g. "عمارة ١٤٢" */
   buildingLabel: string;
-  /** Project, compound or Beit Al Watan sector, e.g. "شمال بيت الوطن C" */
+  /** Compound name, or the sector / district for a standalone building, e.g. "شمال بيت الوطن C" */
   place: string;
   /** Secondary line: district / developer */
   subtitle: string;
@@ -19,10 +20,11 @@ export interface Building {
   members: number;
 }
 
-export const AREAS = ['القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
+export const AREAS = ['بيت الوطن', 'القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
 export type Area = (typeof AREAS)[number];
 
-export const UNIT_TYPES = ['شقة', 'روف', 'دوبلكس', 'محل'] as const;
+/** The kind of home the person has in the building. */
+export const UNIT_TYPES = ['شقة', 'دوبلكس', 'فيلا'] as const;
 export type UnitType = (typeof UNIT_TYPES)[number];
 
 export const ROLES = ['مالك', 'مشتري بالتقسيط', 'مستأجر', 'مؤجّر', 'شريك', 'وكيل'] as const;
@@ -71,7 +73,6 @@ export interface SearchFilters {
 
 export const KIND_LABEL: Record<BuildingKind, string> = {
   compound: 'كمبوند',
-  beit_watan: 'بيت الوطن',
   standalone: 'عمارة مستقلة',
 };
 

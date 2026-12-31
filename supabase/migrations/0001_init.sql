@@ -9,7 +9,8 @@
 
 -- ---------------------------------------------------------------- types
 
-create type public.building_kind   as enum ('compound', 'beit_watan', 'standalone');
+-- How the building is organised. Where it is (e.g. بيت الوطن) is the area, not the kind.
+create type public.building_kind   as enum ('compound', 'standalone');
 create type public.building_status as enum ('under_construction', 'delivered');
 create type public.review_status   as enum ('pending', 'approved', 'rejected');
 create type public.request_mode    as enum ('join', 'create');
@@ -59,7 +60,7 @@ create table public.buildings (
   building_label text not null check (char_length(building_label) between 1 and 60),
   place          text not null check (char_length(place) between 1 and 120),
   subtitle       text not null default '' check (char_length(subtitle) <= 160),
-  area           text not null check (area in ('القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة')),
+  area           text not null check (area in ('بيت الوطن', 'القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة')),
   status         public.building_status not null,
   delivery       text check (char_length(delivery) <= 40),
   -- Verified members of the building's group. 0 means there is no group yet.
@@ -106,7 +107,7 @@ create table public.join_requests (
   building_id   uuid not null references public.buildings (id) on delete cascade,
   user_id       uuid not null references auth.users (id) on delete cascade default auth.uid(),
   mode          public.request_mode not null,
-  unit_type     text not null check (unit_type in ('شقة', 'روف', 'دوبلكس', 'محل')),
+  unit_type     text not null check (unit_type in ('شقة', 'دوبلكس', 'فيلا')),
   unit          text not null check (char_length(btrim(unit)) between 1 and 80),
   role          text not null check (role in ('مالك', 'مشتري بالتقسيط', 'مستأجر', 'مؤجّر', 'شريك', 'وكيل')),
   -- Object name inside the private "proofs" bucket: "<user id>/<file>".

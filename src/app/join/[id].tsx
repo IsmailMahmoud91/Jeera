@@ -139,7 +139,7 @@ export default function JoinScreen() {
 
       <View style={{ gap: 6 }}>
         <T weight="semi" size={13}>
-          ليك إيه في العمارة دي؟
+          نوع بيتك
         </T>
         <View style={styles.chips}>
           {UNIT_TYPES.map((u) => (
@@ -149,10 +149,10 @@ export default function JoinScreen() {
       </View>
 
       <Field
-        label={unitType === 'محل' ? 'رقم المحل' : 'رقم الوحدة والدور'}
+        label={unitType === 'فيلا' ? 'رقم الفيلا' : 'رقم الوحدة والدور'}
         value={unit}
         onChangeText={setUnit}
-        placeholder={unitType === 'محل' ? 'مثال: محل ٣ · الدور الأرضي' : 'مثال: شقة ٦ · الدور التالت'}
+        placeholder={unitType === 'فيلا' ? 'مثال: فيلا ١٢' : 'مثال: شقة ٦ · الدور التالت'}
       />
 
       <View style={{ gap: 6 }}>

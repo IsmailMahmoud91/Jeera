@@ -14,7 +14,7 @@ export default function AddBuilding() {
   const [kind, setKind] = useState<BuildingKind>('compound');
   const [place, setPlace] = useState('');
   const [number, setNumber] = useState('');
-  const [area, setArea] = useState<Area>('القاهرة الجديدة');
+  const [area, setArea] = useState<Area>('بيت الوطن');
   const [status, setStatus] = useState<BuildingStatus>('under_construction');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -76,10 +76,10 @@ export default function AddBuilding() {
       </View>
 
       <Field
-        label={kind === 'compound' ? 'اسم الكمبوند أو المشروع' : kind === 'beit_watan' ? 'المنطقة في بيت الوطن' : 'الحي أو الشارع'}
+        label={kind === 'compound' ? 'اسم الكمبوند أو المشروع' : 'الحي أو المنطقة أو الشارع'}
         value={place}
         onChangeText={setPlace}
-        placeholder={kind === 'beit_watan' ? 'مثال: شمال بيت الوطن C' : kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: النرجس ٣'}
+        placeholder={kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: شمال بيت الوطن C'}
       />
       <Field label="رقم العمارة" value={number} onChangeText={setNumber} placeholder="مثال: ١٤٢" />
 

@@ -11,8 +11,7 @@ import { colors, radius, toArabicDigits } from '@/theme';
 
 const SCOPE: Record<Building['kind'], string> = {
   compound: 'الجروب ده لملاك وسكان العمارة دي بس: متابعة التنفيذ ومعاد الاستلام.',
-  beit_watan: 'الجروب ده للعمارة دي بس، حتى وهي لسه بتتبني: متابعة البنا، التشطيب والمرافق.',
-  standalone: 'الجروب ده لسكان العمارة: الصيانة، الأسانسير واتحاد الملاك.',
+  standalone: 'الجروب ده للعمارة دي بس: متابعة البنا والتشطيب، وبعد السكن الصيانة واتحاد الملاك.',
 };
 
 export default function BuildingScreen() {
@@ -46,7 +45,7 @@ export default function BuildingScreen() {
   const tag = statusTag(building);
   const hasGroup = building.members > 0;
   const dateLabel =
-    building.status === 'delivered' ? 'الحالة' : building.kind === 'beit_watan' ? 'تسليم الأرض' : 'الاستلام المتوقع';
+    building.status === 'delivered' ? 'الحالة' : building.kind === 'standalone' ? 'تسليم الأرض' : 'الاستلام المتوقع';
 
   return (
     <Screen scroll style={{ gap: 16 }}>

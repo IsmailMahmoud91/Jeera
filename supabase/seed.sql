@@ -4,10 +4,10 @@
 -- Every building starts with no group (members = 0); groups are created by real users.
 
 insert into public.buildings (kind, building_label, place, subtitle, area, status, delivery, review_status, created_by) values
-  ('beit_watan', 'عمارة ١٤٢', 'شمال بيت الوطن C', 'بيت الوطن · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'مارس ٢٠٢٦', 'approved', null),
-  ('beit_watan', 'عمارة ٣٧',  'الحي الخامس B',    'بيت الوطن · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
-  ('beit_watan', 'عمارة ٨٨',  'الحي السابع A',    'بيت الوطن · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
-  ('beit_watan', 'عمارة ٢١٥', 'اللوتس G-H',       'بيت الوطن · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
+  ('standalone', 'عمارة ١٤٢', 'شمال بيت الوطن C', 'بيت الوطن · القاهرة الجديدة', 'بيت الوطن', 'under_construction', 'مارس ٢٠٢٦', 'approved', null),
+  ('standalone', 'عمارة ٣٧',  'الحي الخامس B',    'بيت الوطن · القاهرة الجديدة', 'بيت الوطن', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
+  ('standalone', 'عمارة ٨٨',  'الحي السابع A',    'بيت الوطن · القاهرة الجديدة', 'بيت الوطن', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
+  ('standalone', 'عمارة ٢١٥', 'اللوتس G-H',       'بيت الوطن · القاهرة الجديدة', 'بيت الوطن', 'under_construction', 'أبريل ٢٠٢٦', 'approved', null),
   ('compound',   'عمارة ٤',   'Hyde Park Central', 'التجمع السادس · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'Q4 2029', 'approved', null),
   ('compound',   'عمارة ١٢',  'Creek Town',        'التجمع الأول · القاهرة الجديدة',  'القاهرة الجديدة', 'under_construction', 'Q4 2026', 'approved', null),
   ('compound',   'عمارة ٧',   'The Marq Gardens',  'التجمع الخامس · القاهرة الجديدة', 'القاهرة الجديدة', 'under_construction', 'Q4 2026', 'approved', null),

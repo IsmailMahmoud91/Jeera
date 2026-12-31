@@ -6,10 +6,10 @@ import type { Building } from './types';
  * member counts are SAMPLE values until the real database is imported.
  */
 export const SEED_BUILDINGS: Building[] = [
-  { id: 'bw-north-c-142', kind: 'beit_watan', buildingLabel: 'عمارة ١٤٢', place: 'شمال بيت الوطن C', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'مارس ٢٠٢٦', members: 46 },
-  { id: 'bw-5-b-37', kind: 'beit_watan', buildingLabel: 'عمارة ٣٧', place: 'الحي الخامس B', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 31 },
-  { id: 'bw-7-a-88', kind: 'beit_watan', buildingLabel: 'عمارة ٨٨', place: 'الحي السابع A', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
-  { id: 'bw-lotus-215', kind: 'beit_watan', buildingLabel: 'عمارة ٢١٥', place: 'اللوتس G-H', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
+  { id: 'bw-north-c-142', kind: 'standalone', buildingLabel: 'عمارة ١٤٢', place: 'شمال بيت الوطن C', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'مارس ٢٠٢٦', members: 46 },
+  { id: 'bw-5-b-37', kind: 'standalone', buildingLabel: 'عمارة ٣٧', place: 'الحي الخامس B', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 31 },
+  { id: 'bw-7-a-88', kind: 'standalone', buildingLabel: 'عمارة ٨٨', place: 'الحي السابع A', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
+  { id: 'bw-lotus-215', kind: 'standalone', buildingLabel: 'عمارة ٢١٥', place: 'اللوتس G-H', subtitle: 'بيت الوطن · القاهرة الجديدة', area: 'بيت الوطن', status: 'under_construction', delivery: 'أبريل ٢٠٢٦', members: 0 },
   { id: 'hpc-4', kind: 'compound', buildingLabel: 'عمارة ٤', place: 'Hyde Park Central', subtitle: 'التجمع السادس · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2029', members: 22 },
   { id: 'creek-town-12', kind: 'compound', buildingLabel: 'عمارة ١٢', place: 'Creek Town', subtitle: 'التجمع الأول · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2026', members: 58 },
   { id: 'marq-gardens-7', kind: 'compound', buildingLabel: 'عمارة ٧', place: 'The Marq Gardens', subtitle: 'التجمع الخامس · القاهرة الجديدة', area: 'القاهرة الجديدة', status: 'under_construction', delivery: 'Q4 2026', members: 0 },

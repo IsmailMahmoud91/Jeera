@@ -7,7 +7,7 @@ import { colors, radius, toArabicDigits } from '@/theme';
 export const statusTag = (b: Building) =>
   b.status === 'delivered'
     ? ({ label: 'متسلّمة', tone: 'mint' } as const)
-    : ({ label: b.kind === 'beit_watan' ? 'بتتبني' : 'تحت الإنشاء', tone: 'amber' } as const);
+    : ({ label: 'تحت الإنشاء', tone: 'amber' } as const);
 
 export const buildingTitle = (b: Building) => `${b.buildingLabel} · ${b.place}`;
 
