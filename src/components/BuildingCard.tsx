@@ -1,0 +1,52 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { T, Tag } from '@/components/ui';
+import type { Building } from '@/data/types';
+import { colors, radius, toArabicDigits } from '@/theme';
+
+export const statusTag = (b: Building) =>
+  b.status === 'delivered'
+    ? ({ label: 'متسلّمة', tone: 'mint' } as const)
+    : ({ label: b.kind === 'beit_watan' ? 'بتتبني' : 'تحت الإنشاء', tone: 'amber' } as const);
+
+export const buildingTitle = (b: Building) => `${b.buildingLabel} · ${b.place}`;
+
+export function BuildingCard({ building, onPress }: { building: Building; onPress: () => void }) {
+  const tag = statusTag(building);
+  const hasGroup = building.members > 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+    >
+      <View style={styles.row}>
+        <T weight="bold" size={16} style={{ flexShrink: 1 }}>
+          {buildingTitle(building)}
+        </T>
+        <Tag label={tag.label} tone={tag.tone} />
+      </View>
+      <View style={styles.row}>
+        <T size={13} color={colors.muted} style={{ flexShrink: 1 }}>
+          {building.subtitle}
+        </T>
+        <T weight="semi" size={13} color={hasGroup ? colors.primaryDark : colors.muted}>
+          {hasGroup ? `فيه جروب · ${toArabicDigits(building.members)} عضو` : 'مفيش جروب لسه'}
+        </T>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 14,
+    paddingHorizontal: 16,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 8,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+});

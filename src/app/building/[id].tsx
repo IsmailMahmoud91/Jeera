@@ -1,0 +1,95 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { buildingTitle, statusTag } from '@/components/BuildingCard';
+import { BackLink, Button, Card, Screen, T, Tag } from '@/components/ui';
+import { api } from '@/data/api';
+import { KIND_LABEL } from '@/data/types';
+import type { Building } from '@/data/types';
+import { colors, radius, toArabicDigits } from '@/theme';
+
+const SCOPE: Record<Building['kind'], string> = {
+  compound: 'الجروب ده لملاك وسكان العمارة دي بس: متابعة التنفيذ ومعاد الاستلام.',
+  beit_watan: 'الجروب ده للعمارة دي بس، حتى وهي لسه بتتبني: متابعة البنا، التشطيب والمرافق.',
+  standalone: 'الجروب ده لسكان العمارة: الصيانة، الأسانسير واتحاد الملاك.',
+};
+
+export default function BuildingScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [building, setBuilding] = useState<Building | null | undefined>(undefined);
+
+  useEffect(() => {
+    let alive = true;
+    api.getBuilding(id).then((b) => alive && setBuilding(b));
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (building === undefined) return <Screen>{null}</Screen>;
+  if (building === null) {
+    return (
+      <Screen>
+        <BackLink label="رجوع للسيرش" />
+        <T weight="bold" size={22}>
+          العمارة دي مش موجودة
+        </T>
+      </Screen>
+    );
+  }
+
+  const tag = statusTag(building);
+  const hasGroup = building.members > 0;
+  const dateLabel =
+    building.status === 'delivered' ? 'الحالة' : building.kind === 'beit_watan' ? 'تسليم الأرض' : 'الاستلام المتوقع';
+
+  return (
+    <Screen scroll style={{ gap: 16 }}>
+      <BackLink label="رجوع للسيرش" />
+      <View style={{ gap: 8 }}>
+        <Tag label={tag.label} tone={tag.tone} />
+        <T weight="bold" size={26}>
+          {buildingTitle(building)}
+        </T>
+        <T color={colors.muted}>{building.subtitle}</T>
+      </View>
+      <View style={styles.facts}>
+        <Card style={styles.fact}>
+          <T size={12} color={colors.muted}>
+            النوع
+          </T>
+          <T weight="semi">{KIND_LABEL[building.kind]}</T>
+        </Card>
+        <Card style={styles.fact}>
+          <T size={12} color={colors.muted}>
+            {dateLabel}
+          </T>
+          <T weight="semi">{building.delivery ?? 'متسلّمة وساكنة'}</T>
+        </Card>
+      </View>
+      <View style={styles.group}>
+        <T weight="bold" size={17} color={colors.surface}>
+          {hasGroup ? `جروب الواتساب · ${toArabicDigits(building.members)} عضو` : 'مفيش جروب لسه'}
+        </T>
+        <T size={14} color={colors.surface}>
+          {SCOPE[building.kind]}
+        </T>
+        <Button
+          variant="onPrimary"
+          label={hasGroup ? 'اطلب الانضمام' : 'ابدأ الجروب وابقى الأدمن'}
+          onPress={() => router.push({ pathname: '/join/[id]', params: { id: building.id } })}
+        />
+        <T size={13} color={colors.surface}>
+          {hasGroup ? 'اللينك بيظهر لك بعد ما الأدمن يوافق.' : 'أول واحد يعمل الجروب بيبقى الأدمن.'}
+        </T>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  facts: { flexDirection: 'row', gap: 10 },
+  fact: { flex: 1, gap: 2, padding: 12, paddingHorizontal: 14 },
+  group: { gap: 12, padding: 18, borderRadius: radius.xl, backgroundColor: colors.primary },
+});
