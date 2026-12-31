@@ -12,6 +12,18 @@ npx expo start --web    # أو جرّبه في المتصفح
 npm run typecheck
 ```
 
+## نسخة أندرويد على موبايلك
+
+**للتجربة السريعة (Expo Go):** نزّل تطبيق Expo Go من Google Play، شغّل `npx expo start` على الكمبيوتر، وامسح الـ QR. الموبايل والكمبيوتر لازم يبقوا على نفس الواي فاي.
+
+**ملف APK يتسطب لوحده:**
+
+```sh
+npm install -g eas-cli
+eas login                                  # حساب مجاني على expo.dev
+eas build -p android --profile preview     # بيطلع لينك تحميل APK
+```
+
 ## اللي شغال دلوقتي
 
 - سبلاش بأنيميشن، ٣ شاشات تعريف، ودخول برقم الموبايل بكود تأكيد.
