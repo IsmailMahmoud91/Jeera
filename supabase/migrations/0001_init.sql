@@ -107,7 +107,7 @@ create table public.join_requests (
   building_id   uuid not null references public.buildings (id) on delete cascade,
   user_id       uuid not null references auth.users (id) on delete cascade default auth.uid(),
   mode          public.request_mode not null,
-  unit_type     text not null check (unit_type in ('شقة', 'دوبلكس', 'فيلا')),
+  unit_type     text not null check (unit_type in ('شقة', 'دوبلكس', 'فيلا', 'روف', 'استوديو', 'بنتهاوس', 'تاون هاوس', 'محل', 'مكتب أو عيادة')),
   unit          text not null check (char_length(btrim(unit)) between 1 and 80),
   role          text not null check (role in ('مالك', 'مشتري بالتقسيط', 'مستأجر', 'مؤجّر', 'شريك', 'وكيل')),
   -- Object name inside the private "proofs" bucket: "<user id>/<file>".

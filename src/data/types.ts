@@ -23,8 +23,18 @@ export interface Building {
 export const AREAS = ['بيت الوطن', 'القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
 export type Area = (typeof AREAS)[number];
 
-/** The kind of home the person has in the building. */
-export const UNIT_TYPES = ['شقة', 'دوبلكس', 'فيلا'] as const;
+/** What the person has in the building. Keep in sync with the unit_type check in supabase/migrations. */
+export const UNIT_TYPES = [
+  'شقة',
+  'دوبلكس',
+  'فيلا',
+  'روف',
+  'استوديو',
+  'بنتهاوس',
+  'تاون هاوس',
+  'محل',
+  'مكتب أو عيادة',
+] as const;
 export type UnitType = (typeof UNIT_TYPES)[number];
 
 export const ROLES = ['مالك', 'مشتري بالتقسيط', 'مستأجر', 'مؤجّر', 'شريك', 'وكيل'] as const;
@@ -75,6 +85,15 @@ export const KIND_LABEL: Record<BuildingKind, string> = {
   compound: 'كمبوند',
   standalone: 'عمارة مستقلة',
 };
+
+/** The label and example for the unit-number field, by unit type. */
+export function unitFieldFor(type: UnitType): { label: string; placeholder: string } {
+  if (type === 'فيلا' || type === 'تاون هاوس') return { label: 'رقم الفيلا', placeholder: 'مثال: فيلا ١٢' };
+  if (type === 'محل') return { label: 'رقم المحل', placeholder: 'مثال: محل ٣ · الدور الأرضي' };
+  if (type === 'مكتب أو عيادة') return { label: 'رقم المكتب أو العيادة', placeholder: 'مثال: مكتب ٢ · الدور الأول' };
+  if (type === 'روف') return { label: 'رقم الوحدة والدور', placeholder: 'مثال: الروف · الدور الخامس' };
+  return { label: 'رقم الوحدة والدور', placeholder: 'مثال: شقة ٦ · الدور التالت' };
+}
 
 /** Which document proves each role. */
 export function proofLabelFor(role: Role): string {

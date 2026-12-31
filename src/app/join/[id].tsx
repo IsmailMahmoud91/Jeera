@@ -7,7 +7,7 @@ import { buildingTitle } from '@/components/BuildingCard';
 import { BackLink, Button, Chip, Field, Notice, Screen, T } from '@/components/ui';
 import { ApiError, api } from '@/data/api';
 import { parseInvite } from '@/data/invite';
-import { ROLES, UNIT_TYPES, proofLabelFor } from '@/data/types';
+import { ROLES, UNIT_TYPES, proofLabelFor, unitFieldFor } from '@/data/types';
 import type { Building, Role, UnitType } from '@/data/types';
 import { colors, radius } from '@/theme';
 
@@ -139,7 +139,7 @@ export default function JoinScreen() {
 
       <View style={{ gap: 6 }}>
         <T weight="semi" size={13}>
-          نوع بيتك
+          نوع بيتك أو وحدتك
         </T>
         <View style={styles.chips}>
           {UNIT_TYPES.map((u) => (
@@ -149,10 +149,10 @@ export default function JoinScreen() {
       </View>
 
       <Field
-        label={unitType === 'فيلا' ? 'رقم الفيلا' : 'رقم الوحدة والدور'}
+        label={unitFieldFor(unitType).label}
         value={unit}
         onChangeText={setUnit}
-        placeholder={unitType === 'فيلا' ? 'مثال: فيلا ١٢' : 'مثال: شقة ٦ · الدور التالت'}
+        placeholder={unitFieldFor(unitType).placeholder}
       />
 
       <View style={{ gap: 6 }}>
