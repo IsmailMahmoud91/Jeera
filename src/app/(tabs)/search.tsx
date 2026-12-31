@@ -66,13 +66,13 @@ export default function Search() {
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
             <View style={styles.brand}>
-              <Logo size={28} />
-              <T weight="bold" size={16} color={colors.primary}>
+              <Logo size={32} />
+              <T weight="bold" size={22} color={colors.primary}>
                 جيرة
               </T>
             </View>
             <T weight="bold" size={26}>
-              دوّر على عمارتك
+              مين منوّر في عمارتك؟
             </T>
             <Field
               label="اسم المشروع، المنطقة أو رقم العمارة"
@@ -156,7 +156,7 @@ export default function Search() {
             </T>
             <Button
               label="ضيف عمارة جديدة"
-              variant="secondary"
+              variant="accent"
               onPress={() => router.push('/add-building')}
               style={{ minHeight: 44 }}
             />
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#9FB0A7',
+    borderColor: colors.dashed,
   },
   add: {
     marginTop: 6,
@@ -191,6 +191,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#9FB0A7',
+    borderColor: colors.dashed,
   },
 });

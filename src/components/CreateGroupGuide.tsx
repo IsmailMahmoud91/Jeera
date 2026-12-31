@@ -125,7 +125,7 @@ function Step({ n, text }: { n: string; text: string }) {
   return (
     <View style={styles.step}>
       <View style={styles.badge}>
-        <T weight="bold" size={14} color={colors.primaryDark} center>
+        <T weight="bold" size={14} color={colors.primary} center>
           {n}
         </T>
       </View>

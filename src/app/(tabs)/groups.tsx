@@ -137,6 +137,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#9FB0A7',
+    borderColor: colors.dashed,
   },
 });

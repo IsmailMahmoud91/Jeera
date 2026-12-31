@@ -166,7 +166,7 @@ export default function JoinScreen() {
           onPress={pickProof}
           style={[styles.proof, proofUri ? styles.proofDone : null]}
         >
-          <T weight="semi" color={colors.primaryDark} center>
+          <T weight="semi" color={colors.primary} center>
             {proofUri ? 'الصورة اترفعت · دوس للتغيير' : proofLabelFor(role)}
           </T>
         </Pressable>

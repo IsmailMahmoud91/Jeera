@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { buildingTitle, statusTag } from '@/components/BuildingCard';
+import { Facade, litWindows } from '@/components/Logo';
 import { BackLink, Button, Card, Screen, T, Tag } from '@/components/ui';
 import { api } from '@/data/api';
 import { KIND_LABEL, locationLine } from '@/data/types';
@@ -51,7 +52,10 @@ export default function BuildingScreen() {
     <Screen scroll style={{ gap: 16 }}>
       <BackLink label="رجوع للسيرش" />
       <View style={{ gap: 8 }}>
-        <Tag label={tag.label} tone={tag.tone} />
+        <View style={styles.head}>
+          <Facade lit={litWindows(building.members)} size={72} ground={colors.surface} />
+          <Tag label={tag.label} tone={tag.tone} />
+        </View>
         <T weight="bold" size={26}>
           {buildingTitle(building)}
         </T>
@@ -74,10 +78,10 @@ export default function BuildingScreen() {
         </Card>
       </View>
       <View style={styles.group}>
-        <T weight="bold" size={17} color={colors.surface}>
-          {hasGroup ? `جروب الواتساب · ${toArabicDigits(building.members)} عضو` : 'مفيش جروب لسه'}
+        <T weight="semi" size={18} color={colors.onPrimary}>
+          {hasGroup ? `${toArabicDigits(building.members)} جار منوّرين في الجروب` : 'العمارة لسه ضلمة'}
         </T>
-        <T size={14} color={colors.surface}>
+        <T size={15} color={colors.onPrimary}>
           {SCOPE[building.kind]}
         </T>
         <Button
@@ -85,7 +89,7 @@ export default function BuildingScreen() {
           label={hasGroup ? 'اطلب الانضمام' : 'ابدأ الجروب وابقى الأدمن'}
           onPress={() => router.push({ pathname: '/join/[id]', params: { id: building.id } })}
         />
-        <T size={13} color={colors.surface}>
+        <T size={14} color={colors.onPrimary}>
           {hasGroup ? 'اللينك بيظهر لك بعد ما الأدمن يوافق.' : 'أول واحد يعمل الجروب بيبقى الأدمن.'}
         </T>
       </View>
@@ -94,6 +98,7 @@ export default function BuildingScreen() {
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   facts: { flexDirection: 'row', gap: 10 },
   fact: { flex: 1, gap: 2, padding: 12, paddingHorizontal: 14 },
   group: { gap: 12, padding: 18, borderRadius: radius.xl, backgroundColor: colors.primary },

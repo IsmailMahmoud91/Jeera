@@ -22,7 +22,8 @@ export function T({
       {...rest}
       style={[
         {
-          fontFamily: fonts[weight],
+          // Big bold lines are headlines: they get the display face.
+          fontFamily: weight === 'bold' && size >= 22 ? fonts.display : fonts[weight],
           fontSize: size,
           lineHeight: Math.round(size * 1.55),
           color,
@@ -74,15 +75,16 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'onPrimary';
+  variant?: 'primary' | 'secondary' | 'danger' | 'onPrimary' | 'accent';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const palette = {
-    primary: { bg: colors.primary, fg: colors.surface, border: colors.primary },
+    primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
     secondary: { bg: colors.surface, fg: colors.ink, border: colors.borderStrong },
     danger: { bg: colors.surface, fg: colors.danger, border: colors.borderStrong },
-    onPrimary: { bg: colors.surface, fg: colors.primaryDark, border: colors.surface },
+    onPrimary: { bg: colors.onPrimary, fg: colors.primary, border: colors.onPrimary },
+    accent: { bg: colors.accent, fg: colors.onPrimary, border: colors.accent },
   }[variant];
   return (
     <Pressable
@@ -128,7 +130,7 @@ export function Chip({
           : { backgroundColor: colors.surface, borderColor: colors.borderStrong },
       ]}
     >
-      <T weight="semi" size={13} color={selected ? colors.surface : colors.ink} center>
+      <T weight="semi" size={14} color={selected ? colors.onPrimary : colors.ink} center>
         {label}
       </T>
     </Pressable>
@@ -138,8 +140,8 @@ export function Chip({
 export function Tag({ label, tone }: { label: string; tone: 'amber' | 'mint' | 'ink' | 'danger' }) {
   const palette = {
     amber: { bg: colors.amberBg, fg: colors.amberFg },
-    mint: { bg: colors.mint, fg: colors.primaryDark },
-    ink: { bg: colors.ink, fg: colors.surface },
+    mint: { bg: colors.mint, fg: colors.ink },
+    ink: { bg: colors.accent, fg: colors.onPrimary },
     danger: { bg: colors.dangerBg, fg: colors.danger },
   }[tone];
   return (
@@ -200,7 +202,7 @@ export function Notice({ children, tone = 'mint' }: { children: string; tone?: '
   const amber = tone === 'amber';
   return (
     <View style={[styles.notice, { backgroundColor: amber ? colors.amberBg : colors.mint }]}>
-      <T size={13} color={amber ? '#5C3800' : '#0B4A36'}>
+      <T size={14} color={amber ? '#FFE9BD' : colors.ink}>
         {children}
       </T>
     </View>
@@ -214,7 +216,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: space.xl, paddingBottom: space.lg, paddingTop: space.sm, gap: space.sm },
   button: {
     minHeight: 54,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

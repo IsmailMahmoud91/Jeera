@@ -15,7 +15,7 @@ const POLL_MS = 1500;
 function Badge({ status }: { status: JoinRequest['status'] }) {
   const palette = {
     pending: { bg: colors.amberBg, fg: colors.amberFg },
-    approved: { bg: colors.primary, fg: colors.surface },
+    approved: { bg: colors.primary, fg: colors.onPrimary },
     rejected: { bg: colors.dangerBg, fg: colors.danger },
   }[status];
   return (
@@ -184,5 +184,5 @@ export default function StatusScreen() {
 const styles = StyleSheet.create({
   badge: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#9FB0A7' },
+  stepDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.dashed },
 });

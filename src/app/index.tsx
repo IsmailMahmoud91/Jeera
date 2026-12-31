@@ -66,7 +66,7 @@ export default function Splash() {
           transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }],
         }}
       >
-        <Logo size={112} inverted />
+        <Logo size={120} />
       </Animated.View>
       <Animated.View
         style={{
@@ -75,11 +75,11 @@ export default function Splash() {
           transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
         }}
       >
-        <T weight="bold" size={52} color={colors.surface} center style={{ lineHeight: 72 }}>
+        <T weight="bold" size={60} color={colors.primary} center style={{ lineHeight: 84 }}>
           جيرة
         </T>
-        <T size={18} color={colors.surface} center>
-          اعرف جيرانك قبل ما تسكن
+        <T size={18} color={colors.ink} center>
+          نوّر شباكك وسط جيرانك
         </T>
       </Animated.View>
     </View>
@@ -89,7 +89,7 @@ export default function Splash() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
