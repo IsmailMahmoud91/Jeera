@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +8,15 @@ import { colors, fonts, radius, space } from '@/theme';
 
 type Weight = keyof typeof fonts;
 
-/** App text: Arabic font, right aligned, RTL. Use instead of <Text>. */
+/**
+ * Where a line of Arabic should sit. Screens lay themselves out with `direction: 'rtl'`,
+ * and inside such a layout Android and iOS treat "right" as the far side and push the
+ * text to the left. Leaving the alignment to the platform puts Arabic on the right,
+ * where it belongs. The browser is the other way round and needs it said outright.
+ */
+const START_ALIGN = Platform.OS === 'web' ? ('right' as const) : undefined;
+
+/** App text: Arabic font, aligned to the start of an RTL line. Use instead of <Text>. */
 export function T({
   weight = 'regular',
   size = 15,
@@ -27,7 +35,7 @@ export function T({
           fontSize: size,
           lineHeight: Math.round(size * 1.55),
           color,
-          textAlign: center ? 'center' : 'right',
+          textAlign: center ? 'center' : START_ALIGN,
           writingDirection: 'rtl',
         },
         style,

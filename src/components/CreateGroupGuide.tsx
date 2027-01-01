@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Field, T } from '@/components/ui';
 import { findInvite, parseInvite } from '@/data/invite';
@@ -17,6 +18,25 @@ import { colors } from '@/theme';
  * To cut the manual steps: "افتح واتساب" also copies the name, and when the
  * person returns from WhatsApp the copied invite link is picked up by itself.
  */
+/**
+ * Opens WhatsApp on its own home screen. On Android that means launching the installed
+ * app directly, the personal one first and then WhatsApp Business; a web-style link only
+ * opens a chat, never the app itself. Throws when neither way works.
+ */
+async function launchWhatsApp() {
+  if (Platform.OS === 'android') {
+    for (const packageName of ['com.whatsapp', 'com.whatsapp.w4b']) {
+      try {
+        IntentLauncher.openApplication(packageName);
+        return;
+      } catch {
+        // Not installed: try the next one.
+      }
+    }
+  }
+  await Linking.openURL(Platform.OS === 'ios' ? 'whatsapp://' : 'whatsapp://send');
+}
+
 export function CreateGroupGuide({
   groupName,
   inviteLink,
@@ -83,7 +103,7 @@ export function CreateGroupGuide({
       // One tap does both: the name is ready to paste as soon as WhatsApp opens.
       await Clipboard.setStringAsync(groupName).catch(() => undefined);
       wentToWhatsApp.current = true;
-      await Linking.openURL('whatsapp://');
+      await launchWhatsApp();
     } catch {
       setNote('ما قدرناش نفتح واتساب. افتحه بنفسك وارجع هنا بعد ما تعمل المجموعة.');
     }
