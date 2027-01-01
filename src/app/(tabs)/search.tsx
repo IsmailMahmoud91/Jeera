@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
 import { Logo } from '@/components/Logo';
-import { Button, Chip, Field, T } from '@/components/ui';
+import { usePendingInvite } from '@/state/createDraft';
+import { Button, Chip, Field, Notice, T } from '@/components/ui';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
 import type { Building, BuildingKind, City } from '@/data/types';
@@ -14,6 +15,7 @@ import { colors, radius, toArabicDigits } from '@/theme';
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
 
 export default function Search() {
+  const pendingInvite = usePendingInvite();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<BuildingKind | undefined>();
   const [city, setCity] = useState<City | undefined>();
@@ -65,6 +67,9 @@ export default function Search() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
+            {pendingInvite ? (
+              <Notice>معاك رابط مجموعة واتساب جاهز. اختار عمارتك وابدأ مجموعتها، والرابط هيتحط لوحده.</Notice>
+            ) : null}
             <View style={styles.brand}>
               <Logo size={32} />
               <T weight="bold" size={22} color={colors.primary}>

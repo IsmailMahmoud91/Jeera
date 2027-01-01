@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Field, T } from '@/components/ui';
-import { parseInvite } from '@/data/invite';
+import { findInvite, parseInvite } from '@/data/invite';
+import { setPendingInvite, usePendingInvite } from '@/state/createDraft';
 import { colors } from '@/theme';
 
 /**
@@ -39,10 +40,10 @@ export function CreateGroupGuide({
     const sub = AppState.addEventListener('change', async (state) => {
       if (state !== 'active' || !wentToWhatsApp.current) return;
       try {
-        const text = (await Clipboard.getStringAsync()).trim();
-        if (parseInvite(text)) {
+        const link = findInvite(await Clipboard.getStringAsync());
+        if (link) {
           wentToWhatsApp.current = false;
-          onChangeInviteLink(text);
+          onChangeInviteLink(link);
           setCaptured(true);
           setNote(null);
         }
@@ -52,6 +53,17 @@ export function CreateGroupGuide({
     });
     return () => sub.remove();
   }, [onChangeInviteLink]);
+
+  // A link shared from WhatsApp's own share menu lands here with no copy or paste.
+  const shared = usePendingInvite();
+  useEffect(() => {
+    if (!shared) return;
+    onChangeInviteLink(shared);
+    setPendingInvite(null);
+    wentToWhatsApp.current = false;
+    setCaptured(true);
+    setNote(null);
+  }, [shared, onChangeInviteLink]);
 
   const copyName = async () => {
     try {
@@ -79,9 +91,9 @@ export function CreateGroupGuide({
 
   const paste = async () => {
     try {
-      const text = (await Clipboard.getStringAsync()).trim();
-      if (parseInvite(text)) {
-        onChangeInviteLink(text);
+      const link = findInvite(await Clipboard.getStringAsync());
+      if (link) {
+        onChangeInviteLink(link);
         setNote(null);
       } else {
         setNote('اللي منسوخ عندك مش رابط دعوة واتساب. انسخ الرابط من المجموعة الأول.');
@@ -118,8 +130,11 @@ export function CreateGroupGuide({
           جوه واتساب
         </T>
         <Step n="١" text="اعمل «مجموعة جديدة»، ضيف أي حد من جيرانك أو من أهلك مؤقتاً، والصق الاسم (منسوخ جاهز)." />
-        <Step n="٢" text="من معلومات المجموعة افتح «أذونات المجموعة» وشغّل «الموافقة على المشاركين الجدد»." />
-        <Step n="٣" text="من معلومات المجموعة اختار «دعوة عبر رابط» وبعدها «نسخ الرابط»، وارجع لجيرة. الرابط هيتحط لوحده." />
+        <Step n="٢" text="من معلومات المجموعة اختار «دعوة عبر رابط»." />
+        <Step n="٣" text="اضغط «مشاركة الرابط» واختار جيرة، أو «نسخ الرابط» وارجع لجيرة. الرابط هيتحط لوحده." />
+        <T size={13} color={colors.muted}>
+          اختياري: من «أذونات المجموعة» شغّل «الموافقة على المشاركين الجدد» لو عايز تراجع اللي يدخل من واتساب كمان. جيرة أصلاً ما بتظهرش الرابط إلا بعد موافقتك.
+        </T>
         <T size={12} color={colors.muted}>
           الأسماء دي ممكن تختلف شوية حسب نسخة واتساب عندك.
         </T>
@@ -142,7 +157,7 @@ export function CreateGroupGuide({
 
       {captured && linkOk ? (
         <T size={13} color={colors.primary} weight="semi">
-          لقطنا الرابط اللي نسخته من واتساب.
+          الرابط وصل من واتساب واتحط لوحده.
         </T>
       ) : null}
 

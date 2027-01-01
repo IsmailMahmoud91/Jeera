@@ -26,7 +26,20 @@
     "scheme": "jeera",
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1
+          },
+          "androidIntentFilters": [
+            "text/*"
+          ],
+          "iosShareExtensionDisplayName": "جيرة"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

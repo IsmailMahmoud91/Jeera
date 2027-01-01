@@ -10,17 +10,23 @@ import { ApiError, api } from '@/data/api';
 import { parseInvite } from '@/data/invite';
 import { ROLES, UNIT_TYPES, proofLabelFor, unitFieldFor } from '@/data/types';
 import type { Building, Role, UnitType } from '@/data/types';
+import { clearCreateDraft, getCreateDraft, saveCreateDraft } from '@/state/createDraft';
 import { colors, radius } from '@/theme';
 
 /** Join an existing group, or create the first one when the building has none. */
 export default function JoinScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [building, setBuilding] = useState<Building | null>(null);
-  const [unitType, setUnitType] = useState<UnitType>('شقة');
-  const [unit, setUnit] = useState('');
-  const [role, setRole] = useState<Role>('مالك');
-  const [proofUri, setProofUri] = useState<string | null>(null);
-  const [inviteLink, setInviteLink] = useState('');
+  // Coming back from WhatsApp can rebuild this screen, so start from what was already filled in.
+  const [saved] = useState(() => {
+    const draft = getCreateDraft();
+    return draft && draft.buildingId === id ? draft : null;
+  });
+  const [unitType, setUnitType] = useState<UnitType>(saved?.unitType ?? 'شقة');
+  const [unit, setUnit] = useState(saved?.unit ?? '');
+  const [role, setRole] = useState<Role>(saved?.role ?? 'مالك');
+  const [proofUri, setProofUri] = useState<string | null>(saved?.proofUri ?? null);
+  const [inviteLink, setInviteLink] = useState(saved?.inviteLink ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +40,11 @@ export default function JoinScreen() {
       alive = false;
     };
   }, [id]);
+
+  const isCreating = building?.members === 0;
+  useEffect(() => {
+    if (isCreating) saveCreateDraft({ buildingId: id, unitType, unit, role, proofUri, inviteLink });
+  }, [isCreating, id, unitType, unit, role, proofUri, inviteLink]);
 
   if (!building) {
     return (
@@ -80,6 +91,7 @@ export default function JoinScreen() {
         proofUri,
         inviteLink: creating ? (parseInvite(inviteLink) ?? undefined) : undefined,
       });
+      clearCreateDraft();
       router.replace({ pathname: '/status/[id]', params: { id: request.id } });
     } catch (e) {
       setError(
