@@ -22,6 +22,8 @@ jobs:
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # The app compares this with latest.json to know when a newer build exists.
+      EXPO_PUBLIC_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -62,6 +64,36 @@ jobs:
         with:
           name: jeera-apk
           path: jeera-${{ github.run_number }}.apk
+
+      # A public copy, so testers without access to this private repo can download it,
+      # and so the installed app can see that a newer build exists.
+      - name: Publish to the shareable download link
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::SUPABASE_SECRET_KEY is not set, so the shareable link and the in-app update notice were not updated."
+            exit 0
+          fi
+          api="$EXPO_PUBLIC_SUPABASE_URL/storage/v1"
+          auth=(-H "apikey: $SUPABASE_SECRET_KEY" -H "Authorization: Bearer $SUPABASE_SECRET_KEY")
+          apk="jeera-${{ github.run_number }}.apk"
+
+          # Create the public bucket the first time; an "already exists" answer is fine.
+          curl -sS -o /dev/null "${auth[@]}" -H "Content-Type: application/json" \
+            -d '{"id":"releases","name":"releases","public":true}' "$api/bucket" || true
+
+          upload() { # file, name in bucket, content type, seconds to cache
+            curl -sS --fail-with-body -X POST "${auth[@]}" -H "x-upsert: true" \
+              -H "Content-Type: $3" -H "cache-control: max-age=$4" \
+              --data-binary "@$1" "$api/object/releases/$2"
+            echo
+          }
+          upload "$apk" "$apk" application/vnd.android.package-archive 31536000
+          upload "$apk" jeera-latest.apk application/vnd.android.package-archive 60
+          printf '{"build":%s,"url":"%s/object/public/releases/%s"}' "${{ github.run_number }}" "$api" "$apk" > latest.json
+          upload latest.json latest.json application/json 60
+          echo "Shareable link: $api/object/public/releases/jeera-latest.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish as a release
         uses: softprops/action-gh-release@v2

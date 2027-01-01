@@ -126,3 +126,12 @@ supabase/           سكيما الداتابيز والصلاحيات والد�
 
 لو شغّلت `0001_init.sql` بإيدك قبل كده: شغّل workflow «Database migrations» مرة واحدة من تبويب Actions وعلّم على `baseline`.
 الـ APK متوقّع بمفتاح debug، يعني للتجربة بس ومش للرفع على Google Play.
+
+## رابط تحميل للمشاركة وإشعار التحديث
+
+لو ضفت السر `SUPABASE_SECRET_KEY` (المفتاح اللي بيبدأ بـ `sb_secret_` من Supabase ← Project Settings ← API Keys)، كل build بيرفع الـ APK على bucket عام اسمه `releases` في Supabase Storage:
+
+- رابط ثابت للمشاركة: `<Project URL>/storage/v1/object/public/releases/jeera-latest.apk`
+- ملف `latest.json` فيه رقم آخر نسخة، والتطبيق بيقراه ويظهر «فيه تحديث جديد لجيرة» لو النسخة المتثبتة أقدم.
+
+المفتاح السري بيتحط في GitHub Secrets بس، وعمره ما يتحط في التطبيق.

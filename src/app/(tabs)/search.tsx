@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
 import { Logo } from '@/components/Logo';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { usePendingInvite } from '@/state/createDraft';
 import { Button, Chip, Field, Notice, T } from '@/components/ui';
 import { api } from '@/data/api';
@@ -67,6 +68,7 @@ export default function Search() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
+            <UpdateBanner />
             {pendingInvite ? (
               <Notice>معاك رابط مجموعة واتساب جاهز. اختار عمارتك وابدأ مجموعتها، والرابط هيتحط لوحده.</Notice>
             ) : null}
