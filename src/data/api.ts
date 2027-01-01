@@ -3,7 +3,10 @@ import { isSupabaseConfigured } from './supabase';
 import { supabaseApi } from './supabaseApi';
 import type {
   Building,
+  ChatMessage,
+  ChatRoom,
   JoinRequest,
+  NewChatMessage,
   NewBuildingInput,
   NewRequestInput,
   SearchFilters,
@@ -38,7 +41,7 @@ export interface JeeraApi {
   submitRequest(input: NewRequestInput): Promise<JoinRequest>;
   getRequest(id: string): Promise<JoinRequest | null>;
   listMyRequests(): Promise<JoinRequest[]>;
-  /** The WhatsApp invite link, only for an approved request. */
+  /** The WhatsApp invite link, only for an approved request. Null when the group has none. */
   getInviteLink(requestId: string): Promise<string | null>;
 
   // ---- reviewing (group admins and Jeera staff)
@@ -50,6 +53,17 @@ export interface JeeraApi {
   decideRequest(requestId: string, approve: boolean, reason?: string): Promise<JoinRequest>;
   /** A short-lived link to view a request's proof image. */
   getProofUrl(request: JoinRequest): Promise<string | null>;
+
+  // ---- chat inside the app
+  /** The name neighbours see next to the caller's messages. Null until they choose one. */
+  getDisplayName(): Promise<string | null>;
+  setDisplayName(name: string): Promise<string>;
+  /** Rooms of every building the caller was approved in, and of those buildings' areas. */
+  listChatRooms(): Promise<ChatRoom[]>;
+  /** Newest first. Pass the oldest loaded message's time to get the page before it. */
+  getChatMessages(roomId: string, before?: number): Promise<ChatMessage[]>;
+  sendChatMessage(roomId: string, message: NewChatMessage): Promise<void>;
+  deleteChatMessage(messageId: string): Promise<void>;
 }
 
 export const api: JeeraApi = isSupabaseConfigured ? supabaseApi : mockApi;

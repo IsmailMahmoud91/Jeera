@@ -90,7 +90,7 @@ export default function BuildingScreen() {
           onPress={() => router.push({ pathname: '/join/[id]', params: { id: building.id } })}
         />
         <T size={14} color={colors.onPrimary}>
-          {hasGroup ? 'الرابط بيظهر لك بعد ما المشرف يوافق.' : 'أول واحد يعمل المجموعة بيبقى المشرف.'}
+          {hasGroup ? 'الشات بيتفتح لك بعد ما المشرف يوافق.' : 'أول واحد يعمل المجموعة بيبقى المشرف.'}
         </T>
       </View>
     </Screen>

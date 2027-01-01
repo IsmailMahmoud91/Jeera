@@ -58,6 +58,21 @@ export default function StatusScreen() {
   const [request, setRequest] = useState<JoinRequest | null | undefined>(undefined);
   const [building, setBuilding] = useState<Building | null>(null);
   const [linkError, setLinkError] = useState(false);
+  const [hasWhatsApp, setHasWhatsApp] = useState(false);
+  const [chatError, setChatError] = useState(false);
+
+  const approved = request?.status === 'approved';
+  useEffect(() => {
+    if (!approved) return;
+    let alive = true;
+    api
+      .getInviteLink(id)
+      .then((link) => alive && setHasWhatsApp(Boolean(link)))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [approved, id]);
 
   useEffect(() => {
     let alive = true;
@@ -119,12 +134,23 @@ export default function StatusScreen() {
     Linking.openURL(url).catch(() => setLinkError(true));
   };
 
+  const openChat = async () => {
+    setChatError(false);
+    const rooms = await api.listChatRooms().catch(() => []);
+    const room = rooms.find((r) => r.buildingId === request.buildingId);
+    if (!room) return setChatError(true);
+    router.push({ pathname: '/chat/[id]', params: { id: room.id } });
+  };
+
   return (
     <Screen
       style={{ paddingTop: 40, gap: 18 }}
       footer={
         <>
-          {request.status === 'approved' ? <Button label="افتح مجموعة الواتساب" onPress={openGroup} /> : null}
+          {request.status === 'approved' ? <Button label="افتح شات العمارة" onPress={openChat} /> : null}
+          {request.status === 'approved' && hasWhatsApp ? (
+            <Button label="افتح مجموعة الواتساب" variant="secondary" onPress={openGroup} />
+          ) : null}
           {request.status === 'rejected' && building ? (
             <Button
               label="ارفع إثبات تاني"
@@ -163,13 +189,18 @@ export default function StatusScreen() {
             label={creating ? 'فريق جيرة بيراجع إثباتك' : 'المشرف بيراجع الإثبات'}
             state={request.status === 'pending' ? 'now' : 'done'}
           />
-          <Step label="ادخل مجموعة الواتساب" state={request.status === 'approved' ? 'now' : 'todo'} />
+          <Step label="ادخل شات العمارة" state={request.status === 'approved' ? 'now' : 'todo'} />
         </Card>
       )}
 
       {request.status === 'pending' ? (
         <T size={14} color={colors.muted} center>
           هنبعتلك إشعار أول ما ييجي رد. تقدر تقفل الشاشة دي وترجع لها من «مجموعاتي».
+        </T>
+      ) : null}
+      {chatError ? (
+        <T size={13} color={colors.danger} center>
+          ما قدرناش نفتح الشات. اتأكد من النت وجرّب تاني.
         </T>
       ) : null}
       {linkError ? (

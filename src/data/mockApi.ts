@@ -4,7 +4,7 @@ import { ApiError } from './errors';
 import type { JeeraApi } from './api';
 import { normalize, searchWords } from './normalize';
 import { DEMO_INVITE_LINK, SEED_BUILDINGS } from './seed';
-import type { Building, JoinRequest } from './types';
+import type { Building, ChatMessage, ChatRoom, JoinRequest } from './types';
 
 /**
  * Demo backend: everything stays on this device and there are no other users.
@@ -14,6 +14,8 @@ import type { Building, JoinRequest } from './types';
 const K_REQUESTS = 'jeera.requests.v1';
 const K_BUILDINGS = 'jeera.buildings.added.v1';
 const K_PHONE = 'jeera.mock.phone.v1';
+const K_NAME = 'jeera.mock.name.v1';
+const K_CHAT = 'jeera.mock.chat.v1';
 const DEMO_APPROVE_AFTER_MS = 4000;
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -44,6 +46,47 @@ function settle(req: JoinRequest): JoinRequest {
   }
   return req;
 }
+
+interface StoredMessage {
+  id: string;
+  senderName: string;
+  senderTag: string;
+  mine: boolean;
+  body: string;
+  imageUri?: string;
+  replyToId?: string;
+  deleted: boolean;
+  createdAt: number;
+}
+
+// The demo has no other people, so each room opens with a few lines from pretend neighbours.
+const HOUR = 3_600_000;
+const welcome = (roomId: string): StoredMessage[] => {
+  const area = roomId.startsWith('a:');
+  const from = (name: string, tag: string, body: string, hoursAgo: number, n: number): StoredMessage => ({
+    id: `seed-${roomId}-${n}`,
+    senderName: name,
+    senderTag: tag,
+    mine: false,
+    body,
+    deleted: false,
+    createdAt: SEED_TIME - hoursAgo * HOUR,
+  });
+  return area
+    ? [
+        from('م. كريم', 'عمارة ٣٧ · الحي الخامس B', 'حد يعرف ميعاد توصيل الغاز للمنطقة؟', 2, 2),
+        from('أ. منى', 'عمارة ١٤٢ · شمال بيت الوطن C', 'أهلاً بكل الجيران. المجموعة دي لكل سكان المنطقة.', 5, 1),
+      ]
+    : [
+        from('أ. سارة', 'شقة ٤', 'تمام، أنا معاكم. نتفق على يوم الجمعة؟', 1, 2),
+        from('م. أحمد', 'شقة ٩', 'يا جماعة محتاجين نتفق على شركة صيانة للأسانسير.', 3, 1),
+      ];
+};
+const SEED_TIME = Date.now();
+
+/** Newest first: what this device sent, then the pretend neighbours' lines. */
+const roomMessages = (roomId: string, stored: Record<string, StoredMessage[]>): StoredMessage[] =>
+  [...(stored[roomId] ?? []), ...welcome(roomId)].sort((x, y) => y.createdAt - x.createdAt);
 
 const listeners = new Set<(phone: string | null) => void>();
 const emit = (phone: string | null) => listeners.forEach((l) => l(phone));
@@ -146,7 +189,8 @@ export const mockApi: JeeraApi = {
   async getInviteLink(requestId) {
     const req = await mockApi.getRequest(requestId);
     if (!req || req.status !== 'approved') return null;
-    return req.inviteLink || DEMO_INVITE_LINK;
+    // A group the demo user started has only the link they gave it, which may be none.
+    return req.mode === 'create' ? (req.inviteLink ?? null) : DEMO_INVITE_LINK;
   },
 
   async isStaff() {
@@ -168,5 +212,101 @@ export const mockApi: JeeraApi = {
 
   async getProofUrl(request) {
     return request.proofUri;
+  },
+
+  getDisplayName() {
+    return readJson<string | null>(K_NAME, null);
+  },
+
+  async setDisplayName(name) {
+    const clean = name.trim().replace(/\s+/g, ' ');
+    if (clean.length < 2 || clean.length > 40) throw new ApiError('unknown', 'name must be 2 to 40 characters');
+    await writeJson(K_NAME, clean);
+    return clean;
+  },
+
+  async listChatRooms() {
+    const approved = (await mockApi.listMyRequests()).filter((r) => r.status === 'approved');
+    const buildings = await allBuildings();
+    const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
+    const rooms: ChatRoom[] = [];
+    for (const request of approved) {
+      const b = buildings.find((x) => x.id === request.buildingId);
+      if (!b) continue;
+      const own: ChatRoom = {
+        id: `b:${b.id}`,
+        kind: 'building',
+        buildingId: b.id,
+        title: `${b.buildingLabel} · ${b.place}`,
+        subtitle: `${b.area} · ${b.city}`,
+      };
+      const area: ChatRoom = { id: `a:${b.city}:${b.area}`, kind: 'area', title: `جيران ${b.area}`, subtitle: b.city };
+      for (const room of [own, area]) {
+        if (rooms.some((r) => r.id === room.id)) continue;
+        const last = roomMessages(room.id, stored).find((m) => !m.deleted);
+        rooms.push({ ...room, lastText: last ? last.body || 'صورة' : undefined, lastAt: last?.createdAt });
+      }
+    }
+    // Building rooms first, then communities, as the real backend orders them.
+    return rooms.sort((x, y) => Number(x.kind === 'area') - Number(y.kind === 'area'));
+  },
+
+  async getChatMessages(roomId, before) {
+    const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
+    const all = roomMessages(roomId, stored);
+    const name = (await readJson<string | null>(K_NAME, null)) ?? 'أنا';
+    return all
+      .filter((m) => before === undefined || m.createdAt < before)
+      .slice(0, 60)
+      .map((m): ChatMessage => {
+        const quoted = m.replyToId ? all.find((x) => x.id === m.replyToId) : undefined;
+        return {
+          id: m.id,
+          senderName: m.mine ? name : m.senderName,
+          senderTag: m.senderTag,
+          mine: m.mine,
+          canDelete: m.mine && !m.deleted,
+          body: m.deleted ? '' : m.body,
+          imageUrl: m.deleted ? undefined : m.imageUri,
+          deleted: m.deleted,
+          createdAt: m.createdAt,
+          replyTo: quoted
+            ? {
+                id: quoted.id,
+                senderName: quoted.mine ? name : quoted.senderName,
+                text: quoted.deleted ? 'رسالة اتمسحت' : quoted.body || 'صورة',
+              }
+            : undefined,
+        };
+      });
+  },
+
+  async sendChatMessage(roomId, message) {
+    const body = message.body?.trim() ?? '';
+    if (!body && !message.imageUri) throw new ApiError('unknown', 'empty message');
+    const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
+    const mine: StoredMessage = {
+      id: `msg-${Date.now()}`,
+      senderName: '',
+      senderTag: '',
+      mine: true,
+      body,
+      imageUri: message.imageUri,
+      replyToId: message.replyToId,
+      deleted: false,
+      createdAt: Date.now(),
+    };
+    await writeJson(K_CHAT, { ...stored, [roomId]: [mine, ...(stored[roomId] ?? [])] });
+  },
+
+  async deleteChatMessage(messageId) {
+    const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
+    const next = Object.fromEntries(
+      Object.entries(stored).map(([room, list]) => [
+        room,
+        list.map((m) => (m.id === messageId && m.mine ? { ...m, deleted: true } : m)),
+      ]),
+    );
+    await writeJson(K_CHAT, next);
   },
 };

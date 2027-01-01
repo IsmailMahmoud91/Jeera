@@ -132,3 +132,39 @@ export function proofLabelFor(role: Role): string {
   if (role === 'وكيل') return 'ارفع صورة التوكيل';
   return 'ارفع صورة العقد أو إيصال قسط';
 }
+
+// ---------------------------------------------------------------- in-app chat
+
+/** A building's own group, or the community of everyone approved in an area. */
+export interface ChatRoom {
+  id: string;
+  kind: 'building' | 'area';
+  /** Set for a building's own room. */
+  buildingId?: string;
+  title: string;
+  subtitle: string;
+  lastText?: string;
+  lastAt?: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  senderName: string;
+  /** Where the sender lives: their unit in a building room, their building in an area room. */
+  senderTag: string;
+  mine: boolean;
+  canDelete: boolean;
+  body: string;
+  /** Ready to display. Undefined when the message has no image. */
+  imageUrl?: string;
+  deleted: boolean;
+  createdAt: number;
+  replyTo?: { id: string; senderName: string; text: string };
+}
+
+export interface NewChatMessage {
+  body?: string;
+  /** A local file picked on this device. */
+  imageUri?: string;
+  replyToId?: string;
+}

@@ -5,9 +5,10 @@ import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { searchWords } from './normalize';
 import { supabase } from './supabase';
-import type { Building, City, JoinRequest, Role, SearchFilters, UnitType } from './types';
+import type { Building, ChatMessage, ChatRoom, City, JoinRequest, Role, SearchFilters, UnitType } from './types';
 
 const PROOFS = 'proofs';
+const CHAT = 'chat';
 const BUILDING_COLS = 'id, kind, building_label, place, subtitle, city, area, status, delivery, members';
 const REQUEST_COLS =
   'id, building_id, mode, unit_type, unit, role, proof_path, invite_link, status, reject_reason, created_at';
@@ -111,6 +112,48 @@ function logSearch(query: string, filters: SearchFilters, results: number) {
         () => undefined,
       );
   }, 2000);
+}
+
+interface RoomRow {
+  id: string;
+  kind: ChatRoom['kind'];
+  building_id: string | null;
+  title: string;
+  subtitle: string;
+  last_text: string | null;
+  last_at: string | null;
+}
+
+interface MessageRow {
+  id: string;
+  sender_name: string;
+  sender_tag: string;
+  mine: boolean;
+  can_delete: boolean;
+  body: string | null;
+  image_path: string | null;
+  deleted: boolean;
+  created_at: string;
+  reply_id: string | null;
+  reply_sender: string | null;
+  reply_text: string | null;
+}
+
+// Chat images are private, so each needs a signed link. A link is reused until shortly
+// before it expires; asking for a fresh one on every refresh would make images flicker.
+const SIGNED_FOR_S = 3600;
+const signedUrls = new Map<string, { url: string; expires: number }>();
+
+async function signChatImages(paths: string[]): Promise<void> {
+  const now = Date.now();
+  const missing = [...new Set(paths)].filter((p) => (signedUrls.get(p)?.expires ?? 0) < now);
+  if (missing.length === 0) return;
+  const { data } = await db().storage.from(CHAT).createSignedUrls(missing, SIGNED_FOR_S);
+  for (const item of data ?? []) {
+    if (item.path && item.signedUrl) {
+      signedUrls.set(item.path, { url: item.signedUrl, expires: now + (SIGNED_FOR_S - 300) * 1000 });
+    }
+  }
 }
 
 export const supabaseApi: JeeraApi = {
@@ -289,5 +332,93 @@ export const supabaseApi: JeeraApi = {
     const { data, error } = await db().storage.from(PROOFS).createSignedUrl(request.proofUri, 300);
     if (error) return null;
     return data.signedUrl;
+  },
+
+  async getDisplayName() {
+    const { data, error } = await db().rpc('get_display_name');
+    if (error) fail(error);
+    return (data as string | null) ?? null;
+  },
+
+  async setDisplayName(name) {
+    const { data, error } = await db().rpc('set_display_name', { p_name: name });
+    if (error) fail(error);
+    return data as string;
+  },
+
+  async listChatRooms() {
+    const { data, error } = await db().rpc('my_chat_rooms');
+    if (error) fail(error);
+    return (data as RoomRow[]).map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      buildingId: r.building_id ?? undefined,
+      title: r.title,
+      subtitle: r.subtitle,
+      lastText: r.last_text ?? undefined,
+      lastAt: r.last_at ? Date.parse(r.last_at) : undefined,
+    }));
+  },
+
+  async getChatMessages(roomId, before) {
+    if (!isUuid(roomId)) return [];
+    const { data, error } = await db().rpc('get_chat_messages', {
+      p_room: roomId,
+      p_before: before ? new Date(before).toISOString() : null,
+    });
+    if (error) fail(error);
+    const rows = data as MessageRow[];
+    await signChatImages(rows.flatMap((r) => (r.image_path ? [r.image_path] : []))).catch(() => undefined);
+    return rows.map(
+      (r): ChatMessage => ({
+        id: r.id,
+        senderName: r.sender_name,
+        senderTag: r.sender_tag,
+        mine: r.mine,
+        canDelete: r.can_delete,
+        body: r.body ?? '',
+        imageUrl: r.image_path ? signedUrls.get(r.image_path)?.url : undefined,
+        deleted: r.deleted,
+        createdAt: Date.parse(r.created_at),
+        replyTo:
+          r.reply_id && r.reply_sender
+            ? { id: r.reply_id, senderName: r.reply_sender, text: r.reply_text ?? '' }
+            : undefined,
+      }),
+    );
+  },
+
+  async sendChatMessage(roomId, message) {
+    const userId = await currentUserId();
+    let imagePath: string | null = null;
+    if (message.imageUri) {
+      const file = await fetch(message.imageUri);
+      const bytes = await file.arrayBuffer();
+      const contentType = file.headers.get('content-type') || 'image/jpeg';
+      const ext = contentType.includes('png') ? 'png' : 'jpg';
+      imagePath = `${roomId}/${userId}/${Date.now()}.${ext}`;
+      const upload = await db().storage.from(CHAT).upload(imagePath, bytes, { contentType });
+      if (upload.error) throw new ApiError('unknown', upload.error.message);
+    }
+    const { error } = await db()
+      .from('chat_messages')
+      .insert({
+        room_id: roomId,
+        body: message.body?.trim() || null,
+        image_path: imagePath,
+        reply_to: message.replyToId ?? null,
+      });
+    if (error) {
+      // Do not leave an image behind that no message points to.
+      if (imagePath) await db().storage.from(CHAT).remove([imagePath]);
+      fail(error);
+    }
+  },
+
+  async deleteChatMessage(messageId) {
+    const { data, error } = await db().rpc('delete_chat_message', { p_message: messageId });
+    if (error) fail(error);
+    const imagePath = data as string | null;
+    if (imagePath) await db().storage.from(CHAT).remove([imagePath]);
   },
 };

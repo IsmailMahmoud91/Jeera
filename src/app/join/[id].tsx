@@ -18,7 +18,7 @@ type StepId = 'unit' | 'role' | 'proof' | 'whatsapp';
 /**
  * Join an existing group, or create the first one when the building has none.
  * One question per screen: the unit, the person's role, the proof, and, only when
- * creating, the WhatsApp group itself.
+ * creating, an optional WhatsApp group. The building's own chat lives inside the app.
  */
 export default function JoinScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -76,8 +76,8 @@ export default function JoinScreen() {
       ? 'اكتب رقم الوحدة'
       : current === 'proof' && proofUri === null
         ? 'ارفع صورة الإثبات'
-        : current === 'whatsapp' && parseInvite(inviteLink) === null
-          ? 'حط رابط دعوة واتساب صحيح (chat.whatsapp.com/…)'
+        : current === 'whatsapp' && inviteLink.trim() !== '' && parseInvite(inviteLink) === null
+          ? 'الرابط ده مش رابط دعوة واتساب. صلّحه أو امسحه.'
           : null;
 
   const pickProof = async () => {
@@ -130,7 +130,7 @@ export default function JoinScreen() {
       ? 'التالي: صفتك'
       : steps[index + 1] === 'proof'
         ? 'التالي: الإثبات'
-        : 'التالي: مجموعة الواتساب';
+        : 'التالي: واتساب (اختياري)';
 
   const question =
     current === 'unit'
@@ -139,7 +139,7 @@ export default function JoinScreen() {
         ? 'إيه صفتك في الوحدة؟'
         : current === 'proof'
           ? 'ورّينا إثبات'
-          : 'اعمل المجموعة على واتساب';
+          : 'عندكم مجموعة واتساب؟';
 
   return (
     <Screen
@@ -230,6 +230,11 @@ export default function JoinScreen() {
         </>
       ) : null}
 
+      {current === 'whatsapp' ? (
+        <Notice>
+          الخطوة دي اختيارية. مجموعة العمارة هتتعمل جوه جيرة بشات خاص بيها. لو عايز كمان مجموعة واتساب، اعملها وحط رابطها هنا، أو سيبها فاضية وانشر.
+        </Notice>
+      ) : null}
       {current === 'whatsapp' ? (
         <CreateGroupGuide
           groupName={`جيران ${buildingTitle(building)}`}

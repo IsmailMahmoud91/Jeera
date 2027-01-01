@@ -14,10 +14,19 @@ function SearchIcon({ color }: { color: ColorValue }) {
   );
 }
 
-function GroupsIcon({ color }: { color: ColorValue }) {
+function ChatIcon({ color }: { color: ColorValue }) {
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+      <Path d="M4 5h16v11H9l-5 4z" />
+      <Path d="M8 9h8M8 12.5h5" />
+    </Svg>
+  );
+}
+
+function BuildingsIcon({ color }: { color: ColorValue }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3" />
     </Svg>
   );
 }
@@ -44,7 +53,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="search" options={{ title: 'البحث', tabBarIcon: ({ color }) => <SearchIcon color={color} /> }} />
-      <Tabs.Screen name="groups" options={{ title: 'مجموعاتي', tabBarIcon: ({ color }) => <GroupsIcon color={color} /> }} />
+      <Tabs.Screen name="chats" options={{ title: 'الشات', tabBarIcon: ({ color }) => <ChatIcon color={color} /> }} />
+      <Tabs.Screen name="groups" options={{ title: 'مجموعاتي', tabBarIcon: ({ color }) => <BuildingsIcon color={color} /> }} />
     </Tabs>
   );
 }
