@@ -11,23 +11,23 @@ export const colors = {
   light: '#FFB52E',
   /** Coral: the one secondary action colour. */
   accent: '#FF8A6B',
-  /** Early-evening sky: the app ground, a mid lavender. */
-  bg: '#DAD6F1',
+  /** The app ground: a quiet off-white with a hint of lavender, so white cards stand out. */
+  bg: '#F3F1FA',
   /** Cards, inputs, sheets. */
-  surface: '#F1EFFB',
+  surface: '#FFFFFF',
   /** A step deeper than the ground: soft fills and notices. */
-  mint: '#CDC8EC',
+  mint: '#E9E6F7',
   /** An unlit window. */
-  window: '#B4AEDF',
+  window: '#C9C4E8',
   /** An unlit window on the indigo logo tile. */
   windowOnPrimary: '#6F6AC0',
   ink: '#1C1940',
   /** Light shapes in illustrations. */
   paper: '#FFFFFF',
-  muted: '#55517F',
-  border: '#BDB7E2',
-  borderStrong: '#A49DD6',
-  dashed: '#8F88C9',
+  muted: '#5B5784',
+  border: '#DCD8F0',
+  borderStrong: '#B4AEDF',
+  dashed: '#A49DD6',
   amberBg: '#FFE7B3',
   amberFg: '#6B4500',
   danger: '#B3261E',

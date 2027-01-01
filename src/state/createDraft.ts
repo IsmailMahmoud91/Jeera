@@ -22,6 +22,8 @@ export type CreateDraft = {
   role: Role;
   proofUri: string | null;
   inviteLink: string;
+  /** Which step of the request the person had reached. */
+  step: number;
 };
 
 let draft: CreateDraft | null = null;

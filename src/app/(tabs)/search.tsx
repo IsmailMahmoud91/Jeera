@@ -1,29 +1,32 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
 import { Logo } from '@/components/Logo';
 import { UpdateBanner } from '@/components/UpdateBanner';
-import { usePendingInvite } from '@/state/createDraft';
-import { Button, Chip, Field, Notice, T } from '@/components/ui';
+import { Button, Notice, OptionRow, T } from '@/components/ui';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
 import type { Building, BuildingKind, City } from '@/data/types';
-import { colors, radius, toArabicDigits } from '@/theme';
+import { usePendingInvite } from '@/state/createDraft';
+import { colors, fonts, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
+
+type Filters = { kind?: BuildingKind; city?: City; area?: string };
+type Row = { type: 'heading'; key: string; text: string } | { type: 'building'; key: string; building: Building };
 
 export default function Search() {
   const pendingInvite = usePendingInvite();
   const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<BuildingKind | undefined>();
-  const [city, setCity] = useState<City | undefined>();
-  const [area, setArea] = useState<string | undefined>();
+  const [filters, setFilters] = useState<Filters>({});
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [results, setResults] = useState<Building[] | null>(null);
   const [tick, setTick] = useState(0);
   const [failed, setFailed] = useState(false);
+  const { kind, city, area } = filters;
 
   // Re-run when coming back to the tab, so a building the user just added shows up.
   useFocusEffect(useCallback(() => setTick((t) => t + 1), []));
@@ -47,27 +50,41 @@ export default function Search() {
     };
   }, [query, kind, city, area, tick]);
 
-  // An area only exists inside its city, so picking another city clears it.
-  const pickCity = (next: City | undefined) => {
-    setCity(next);
-    setArea(undefined);
-  };
-
   const clear = () => {
     setQuery('');
-    setKind(undefined);
-    pickCity(undefined);
+    setFilters({});
   };
+
+  // Buildings that already have a group come first, under their own heading.
+  const rows = useMemo<Row[]>(() => {
+    if (!results) return [];
+    const lit = results.filter((b) => b.members > 0);
+    const dark = results.filter((b) => b.members === 0);
+    const section = (key: string, text: string, list: Building[]): Row[] =>
+      list.length
+        ? [
+            { type: 'heading', key, text: `${text} · ${toArabicDigits(list.length)}` },
+            ...list.map((building): Row => ({ type: 'building', key: building.id, building })),
+          ]
+        : [];
+    return [...section('lit', 'ليها مجموعة', lit), ...section('dark', 'لسه من غير مجموعة', dark)];
+  }, [results]);
+
+  const active = [
+    kind ? { label: KIND_LABEL[kind], remove: () => setFilters({ ...filters, kind: undefined }) } : null,
+    city ? { label: city, remove: () => setFilters({ ...filters, city: undefined, area: undefined }) } : null,
+    area ? { label: area, remove: () => setFilters({ ...filters, area: undefined }) } : null,
+  ].filter((f) => f !== null);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <FlatList
-        data={results ?? []}
-        keyExtractor={(b) => b.id}
+        data={rows}
+        keyExtractor={(row) => row.key}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 14 }}>
             <UpdateBanner />
             {pendingInvite ? (
               <Notice>معاك رابط مجموعة واتساب جاهز. اختار عمارتك وابدأ مجموعتها، والرابط هيتحط لوحده.</Notice>
@@ -78,50 +95,38 @@ export default function Search() {
                 جيرة
               </T>
             </View>
-            <T weight="bold" size={26}>
-              مين منوّر في عمارتك؟
-            </T>
-            <Field
-              label="اسم المشروع، المنطقة أو رقم العمارة"
-              value={query}
-              onChangeText={setQuery}
-              placeholder="مثال: بيت الوطن، Hyde Park، النرجس"
-              returnKeyType="search"
-              style={{ borderColor: colors.primary, borderWidth: 1.5 }}
-            />
-            <View style={{ gap: 6 }}>
-              <T weight="semi" size={12} color={colors.muted}>
-                النوع
-              </T>
-              <View style={styles.chips}>
-                <Chip label="الكل" selected={!kind} onPress={() => setKind(undefined)} />
-                {KINDS.map((k) => (
-                  <Chip key={k} label={KIND_LABEL[k]} selected={kind === k} onPress={() => setKind(k)} />
-                ))}
-              </View>
+            <View style={styles.searchRow}>
+              <TextInput
+                accessibilityLabel="اسم المشروع، المنطقة أو رقم العمارة"
+                value={query}
+                onChangeText={setQuery}
+                placeholder="مثال: بيت الوطن، عمارة ١٢"
+                placeholderTextColor={colors.muted}
+                returnKeyType="search"
+                style={styles.input}
+              />
+              <Button
+                label={active.length ? `فلتر · ${toArabicDigits(active.length)}` : 'فلتر'}
+                variant={active.length ? 'primary' : 'secondary'}
+                onPress={() => setSheetOpen(true)}
+                style={styles.filterButton}
+              />
             </View>
-            <View style={{ gap: 6 }}>
-              <T weight="semi" size={12} color={colors.muted}>
-                المدينة
-              </T>
+            {active.length ? (
               <View style={styles.chips}>
-                <Chip label="كل المدن" selected={!city} onPress={() => pickCity(undefined)} />
-                {CITIES.map((c) => (
-                  <Chip key={c} label={c} selected={city === c} onPress={() => pickCity(c)} />
+                {active.map((f) => (
+                  <Pressable
+                    key={f.label}
+                    accessibilityRole="button"
+                    accessibilityLabel={`شيل فلتر ${f.label}`}
+                    onPress={f.remove}
+                    style={styles.activeChip}
+                  >
+                    <T weight="semi" size={14} color={colors.primary}>
+                      {`${f.label}  ×`}
+                    </T>
+                  </Pressable>
                 ))}
-              </View>
-            </View>
-            {city ? (
-              <View style={{ gap: 6 }}>
-                <T weight="semi" size={12} color={colors.muted}>
-                  {`المنطقة في ${city}`}
-                </T>
-                <View style={styles.chips}>
-                  <Chip label="كل المناطق" selected={!area} onPress={() => setArea(undefined)} />
-                  {CITY_AREAS[city].map((a) => (
-                    <Chip key={a} label={a} selected={area === a} onPress={() => setArea(a)} />
-                  ))}
-                </View>
               </View>
             ) : null}
             {results && !failed ? (
@@ -131,12 +136,18 @@ export default function Search() {
             ) : null}
           </View>
         }
-        renderItem={({ item }) => (
-          <BuildingCard
-            building={item}
-            onPress={() => router.push({ pathname: '/building/[id]', params: { id: item.id } })}
-          />
-        )}
+        renderItem={({ item }) =>
+          item.type === 'heading' ? (
+            <T weight="semi" size={14} style={{ marginTop: 6 }}>
+              {item.text}
+            </T>
+          ) : (
+            <BuildingCard
+              building={item.building}
+              onPress={() => router.push({ pathname: '/building/[id]', params: { id: item.building.id } })}
+            />
+          )
+        }
         ListEmptyComponent={
           results ? (
             <View style={styles.empty}>
@@ -157,20 +168,124 @@ export default function Search() {
           ) : undefined
         }
         ListFooterComponent={
-          <View style={styles.add}>
-            <T size={14} color={colors.muted} style={{ flexShrink: 1 }}>
-              مش لاقي عمارتك؟
+          <Pressable accessibilityRole="button" onPress={() => router.push('/add-building')} style={styles.add}>
+            <T weight="semi" size={15} color={colors.primary} center>
+              مش لاقي عمارتك؟ ضيف عمارة جديدة
             </T>
-            <Button
-              label="ضيف عمارة جديدة"
-              variant="accent"
-              onPress={() => router.push('/add-building')}
-              style={{ minHeight: 44 }}
-            />
-          </View>
+          </Pressable>
         }
       />
+      <FilterSheet
+        open={sheetOpen}
+        value={filters}
+        onClose={() => setSheetOpen(false)}
+        onApply={(next) => {
+          setFilters(next);
+          setSheetOpen(false);
+        }}
+      />
     </SafeAreaView>
+  );
+}
+
+/** Kind, city and area in one place, so the search screen itself stays a box and a list. */
+function FilterSheet({
+  open,
+  value,
+  onClose,
+  onApply,
+}: {
+  open: boolean;
+  value: Filters;
+  onClose: () => void;
+  onApply: (next: Filters) => void;
+}) {
+  const [draft, setDraft] = useState<Filters>(value);
+  // Start from what is applied every time the sheet opens.
+  useEffect(() => {
+    if (open) setDraft(value);
+  }, [open, value]);
+
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <Pressable accessibilityLabel="اقفل الفلتر" style={StyleSheet.absoluteFill} onPress={onClose} />
+        <View style={styles.sheet}>
+          <View style={styles.grabber} />
+          <T weight="bold" size={22}>
+            عمارتك فين؟
+          </T>
+          <ScrollView contentContainerStyle={{ gap: 10 }} showsVerticalScrollIndicator={false}>
+            <T weight="semi" size={13} color={colors.muted}>
+              المدينة
+            </T>
+            <View style={styles.grid}>
+              <OptionRow
+                label="كل المدن"
+                selected={!draft.city}
+                onPress={() => setDraft({ ...draft, city: undefined, area: undefined })}
+                style={styles.half}
+              />
+              {CITIES.map((c) => (
+                <OptionRow
+                  key={c}
+                  label={c}
+                  selected={draft.city === c}
+                  // An area only exists inside its city, so picking another city clears it.
+                  onPress={() => setDraft({ ...draft, city: c, area: undefined })}
+                  style={styles.half}
+                />
+              ))}
+            </View>
+            {draft.city ? (
+              <>
+                <T weight="semi" size={13} color={colors.muted}>
+                  {`المنطقة في ${draft.city}`}
+                </T>
+                <View style={styles.grid}>
+                  <OptionRow
+                    label="كل المناطق"
+                    selected={!draft.area}
+                    onPress={() => setDraft({ ...draft, area: undefined })}
+                    style={styles.half}
+                  />
+                  {CITY_AREAS[draft.city].map((a) => (
+                    <OptionRow
+                      key={a}
+                      label={a}
+                      selected={draft.area === a}
+                      onPress={() => setDraft({ ...draft, area: a })}
+                      style={styles.half}
+                    />
+                  ))}
+                </View>
+              </>
+            ) : null}
+            <T weight="semi" size={13} color={colors.muted}>
+              النوع
+            </T>
+            <View style={styles.grid}>
+              <OptionRow
+                label="الكل"
+                selected={!draft.kind}
+                onPress={() => setDraft({ ...draft, kind: undefined })}
+                style={styles.half}
+              />
+              {KINDS.map((k) => (
+                <OptionRow
+                  key={k}
+                  label={KIND_LABEL[k]}
+                  selected={draft.kind === k}
+                  onPress={() => setDraft({ ...draft, kind: k })}
+                  style={styles.half}
+                />
+              ))}
+            </View>
+          </ScrollView>
+          <Button label="اعرض العمارات" onPress={() => onApply(draft)} />
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -178,7 +293,31 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, direction: 'rtl' },
   list: { padding: 20, paddingBottom: 28, gap: 10 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    height: 54,
+    paddingHorizontal: 16,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  filterButton: { minHeight: 54, paddingHorizontal: 16, borderRadius: radius.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  activeChip: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: colors.mint,
+    justifyContent: 'center',
+  },
   empty: {
     gap: 10,
     padding: 20,
@@ -188,16 +327,26 @@ const styles = StyleSheet.create({
     borderColor: colors.dashed,
   },
   add: {
-    marginTop: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    padding: 12,
+    marginTop: 8,
+    minHeight: 52,
     paddingHorizontal: 16,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.dashed,
+    justifyContent: 'center',
   },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(28, 25, 64, 0.4)', direction: 'rtl' },
+  sheet: {
+    maxHeight: '88%',
+    gap: 14,
+    padding: 20,
+    paddingTop: 10,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: colors.surface,
+  },
+  grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  half: { flexBasis: '47%', flexGrow: 1 },
 });

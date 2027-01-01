@@ -137,6 +137,44 @@ export function Chip({
   );
 }
 
+/** One choice out of a short list: a full-width row with a radio mark. */
+export function OptionRow({
+  label,
+  hint,
+  selected,
+  onPress,
+  style,
+}: {
+  label: string;
+  hint?: string;
+  selected: boolean;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && { opacity: 0.85 }, style]}
+    >
+      <View style={[styles.radio, selected && styles.radioOn]}>
+        {selected ? <View style={styles.radioDot} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T weight={selected ? 'semi' : 'medium'} size={16}>
+          {label}
+        </T>
+        {hint ? (
+          <T size={13} color={colors.muted}>
+            {hint}
+          </T>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
 export function Tag({ label, tone }: { label: string; tone: 'amber' | 'mint' | 'ink' | 'danger' }) {
   const palette = {
     amber: { bg: colors.amberBg, fg: colors.amberFg },
@@ -210,6 +248,30 @@ export function Notice({ children, tone = 'mint' }: { children: string; tone?: '
 }
 
 const styles = StyleSheet.create({
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  optionOn: { borderColor: colors.primary, borderWidth: 2, paddingHorizontal: 13, backgroundColor: colors.mint },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOn: { borderColor: colors.primary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   safe: { flex: 1, backgroundColor: colors.bg, direction: 'rtl' },
   fill: { flex: 1 },
   body: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.xxl, gap: 14 },

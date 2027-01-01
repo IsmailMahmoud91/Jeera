@@ -117,6 +117,16 @@ export function unitFieldFor(type: UnitType): { label: string; placeholder: stri
 }
 
 /** Which document proves each role. */
+/** What each role is expected to show, in a few words, under its option. */
+export const ROLE_HINT: Record<Role, string> = {
+  مالك: 'معاك عقد أو إيصال تخصيص',
+  'مشتري بالتقسيط': 'معاك عقد أو إيصال قسط',
+  مستأجر: 'معاك عقد إيجار',
+  'مؤجّر': 'مالك ومأجّر الوحدة',
+  شريك: 'معاك عقد شراكة',
+  وكيل: 'معاك توكيل',
+};
+
 export function proofLabelFor(role: Role): string {
   if (role === 'مستأجر') return 'ارفع صورة عقد الإيجار';
   if (role === 'وكيل') return 'ارفع صورة التوكيل';
