@@ -48,9 +48,12 @@ jobs:
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
 
+      - uses: gradle/actions/setup-gradle@v4
+
+      # arm64 covers current Android phones; building one chip type instead of four saves most of the time.
       - name: Build the APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk jeera-${{ github.run_number }}.apk
