@@ -161,7 +161,8 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      {/* The app draws edge to edge, so Android no longer resizes the screen for the keyboard by itself. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={back} style={styles.headerBack}>
             <T weight="semi" size={22} color={colors.primary}>
@@ -178,53 +179,51 @@ export default function ChatScreen() {
           </View>
         </View>
 
-        <FlatList
-          inverted
-          data={all}
-          keyExtractor={(m) => m.id}
-          contentContainerStyle={styles.messages}
-          onEndReached={loadOlder}
-          onEndReachedThreshold={0.4}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item, index }) => {
-            // The list is newest first, so the message before this one in time is the next index.
-            const previous = all[index + 1];
-            const newDay = !previous || dayLabel(previous.createdAt) !== dayLabel(item.createdAt);
-            return (
-              <View>
-                {newDay ? (
-                  <T size={12} color={colors.muted} center style={styles.day}>
-                    {dayLabel(item.createdAt)}
-                  </T>
-                ) : null}
-                <Bubble
-                  message={item}
-                  open={selected === item.id}
-                  confirmDelete={confirmDelete}
-                  onPress={() => {
-                    setConfirmDelete(false);
-                    setSelected(selected === item.id ? null : item.id);
-                  }}
-                  onReply={() => {
-                    setReplyTo(item);
-                    setSelected(null);
-                  }}
-                  onDelete={() => remove(item)}
-                />
-              </View>
-            );
-          }}
-          ListEmptyComponent={
-            messages ? (
-              // An inverted list draws its empty state upside down, so turn it back.
-              <View style={styles.emptyFlip}>
-                <T color={colors.muted} center>
-                  لسه مفيش رسايل. ابدأ انت وسلّم على جيرانك.
-                </T>
-              </View>
-            ) : undefined
-          }
-        />
+        {messages && all.length === 0 ? (
+          <View style={styles.empty}>
+            <T color={colors.muted} center>
+              لسه مفيش رسايل. ابدأ انت وسلّم على جيرانك.
+            </T>
+          </View>
+        ) : (
+          <FlatList
+            inverted
+            data={all}
+            keyExtractor={(m) => m.id}
+            contentContainerStyle={styles.messages}
+            onEndReached={loadOlder}
+            onEndReachedThreshold={0.4}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item, index }) => {
+              // The list is newest first, so the message before this one in time is the next index.
+              const previous = all[index + 1];
+              const newDay = !previous || dayLabel(previous.createdAt) !== dayLabel(item.createdAt);
+              return (
+                <View>
+                  {newDay ? (
+                    <T size={12} color={colors.muted} center style={styles.day}>
+                      {dayLabel(item.createdAt)}
+                    </T>
+                  ) : null}
+                  <Bubble
+                    message={item}
+                    open={selected === item.id}
+                    confirmDelete={confirmDelete}
+                    onPress={() => {
+                      setConfirmDelete(false);
+                      setSelected(selected === item.id ? null : item.id);
+                    }}
+                    onReply={() => {
+                      setReplyTo(item);
+                      setSelected(null);
+                    }}
+                    onDelete={() => remove(item)}
+                  />
+                </View>
+              );
+            }}
+          />
+        )}
 
         {error ? (
           <T size={13} color={colors.danger} center style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
@@ -439,7 +438,8 @@ const styles = StyleSheet.create({
   headerBack: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   messages: { paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
   day: { marginVertical: 8 },
-  emptyFlip: { padding: 24, transform: [{ scaleY: -1 }] },
+  // Kept outside the inverted list, which would flip it differently on each platform.
+  empty: { flex: 1, padding: 24, justifyContent: 'flex-end' },
   line: { maxWidth: '84%', gap: 4 },
   lineTheirs: { alignSelf: 'flex-start', alignItems: 'flex-start' },
   lineMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
