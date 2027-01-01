@@ -132,6 +132,8 @@ interface MessageRow {
   can_delete: boolean;
   body: string | null;
   image_path: string | null;
+  audio_path: string | null;
+  audio_seconds: number | null;
   deleted: boolean;
   created_at: string;
   reply_id: string | null;
@@ -139,12 +141,12 @@ interface MessageRow {
   reply_text: string | null;
 }
 
-// Chat images are private, so each needs a signed link. A link is reused until shortly
+// Chat images and recordings are private, so each needs a signed link. A link is reused until shortly
 // before it expires; asking for a fresh one on every refresh would make images flicker.
 const SIGNED_FOR_S = 3600;
 const signedUrls = new Map<string, { url: string; expires: number }>();
 
-async function signChatImages(paths: string[]): Promise<void> {
+async function signChatFiles(paths: string[]): Promise<void> {
   const now = Date.now();
   const missing = [...new Set(paths)].filter((p) => (signedUrls.get(p)?.expires ?? 0) < now);
   if (missing.length === 0) return;
@@ -383,7 +385,9 @@ export const supabaseApi: JeeraApi = {
     });
     if (error) fail(error);
     const rows = data as MessageRow[];
-    await signChatImages(rows.flatMap((r) => (r.image_path ? [r.image_path] : []))).catch(() => undefined);
+    await signChatFiles(rows.flatMap((r) => [r.image_path, r.audio_path].filter((p) => p !== null))).catch(
+      () => undefined,
+    );
     return rows.map(
       (r): ChatMessage => ({
         id: r.id,
@@ -393,6 +397,8 @@ export const supabaseApi: JeeraApi = {
         canDelete: r.can_delete,
         body: r.body ?? '',
         imageUrl: r.image_path ? signedUrls.get(r.image_path)?.url : undefined,
+        audioUrl: r.audio_path ? signedUrls.get(r.audio_path)?.url : undefined,
+        audioSeconds: r.audio_seconds ?? undefined,
         deleted: r.deleted,
         createdAt: Date.parse(r.created_at),
         replyTo:
@@ -405,27 +411,40 @@ export const supabaseApi: JeeraApi = {
 
   async sendChatMessage(roomId, message) {
     const userId = await currentUserId();
-    let imagePath: string | null = null;
-    if (message.imageUri) {
-      const file = await fetch(message.imageUri);
+    // Stores a local file in the caller's own folder of the room and returns its path.
+    const store = async (uri: string, fallbackType: string, extFor: (type: string) => string) => {
+      const file = await fetch(uri);
       const bytes = await file.arrayBuffer();
-      const contentType = file.headers.get('content-type') || 'image/jpeg';
-      const ext = contentType.includes('png') ? 'png' : 'jpg';
-      imagePath = `${roomId}/${userId}/${Date.now()}.${ext}`;
-      const upload = await db().storage.from(CHAT).upload(imagePath, bytes, { contentType });
+      const contentType = (file.headers.get('content-type') || fallbackType).split(';')[0];
+      const path = `${roomId}/${userId}/${Date.now()}.${extFor(contentType)}`;
+      const upload = await db().storage.from(CHAT).upload(path, bytes, { contentType });
       if (upload.error) throw new ApiError('unknown', upload.error.message);
-    }
+      return path;
+    };
+
+    const isVoice = Boolean(message.audioUri);
+    const audioPath = message.audioUri
+      ? await store(message.audioUri, 'audio/mp4', (type) => (type.includes('webm') ? 'webm' : 'm4a'))
+      : null;
+    const imagePath =
+      !isVoice && message.imageUri
+        ? await store(message.imageUri, 'image/jpeg', (type) => (type.includes('png') ? 'png' : 'jpg'))
+        : null;
+
     const { error } = await db()
       .from('chat_messages')
       .insert({
         room_id: roomId,
-        body: message.body?.trim() || null,
+        body: isVoice ? null : message.body?.trim() || null,
         image_path: imagePath,
+        audio_path: audioPath,
+        audio_seconds: isVoice ? Math.min(300, Math.max(1, Math.round(message.audioSeconds ?? 1))) : null,
         reply_to: message.replyToId ?? null,
       });
     if (error) {
-      // Do not leave an image behind that no message points to.
-      if (imagePath) await db().storage.from(CHAT).remove([imagePath]);
+      // Do not leave a file behind that no message points to.
+      const orphans = [imagePath, audioPath].filter((p) => p !== null);
+      if (orphans.length) await db().storage.from(CHAT).remove(orphans);
       fail(error);
     }
   },
@@ -433,7 +452,7 @@ export const supabaseApi: JeeraApi = {
   async deleteChatMessage(messageId) {
     const { data, error } = await db().rpc('delete_chat_message', { p_message: messageId });
     if (error) fail(error);
-    const imagePath = data as string | null;
-    if (imagePath) await db().storage.from(CHAT).remove([imagePath]);
+    const filePath = data as string | null;
+    if (filePath) await db().storage.from(CHAT).remove([filePath]);
   },
 };

@@ -56,6 +56,8 @@ interface StoredMessage {
   mine: boolean;
   body: string;
   imageUri?: string;
+  audioUri?: string;
+  audioSeconds?: number;
   replyToId?: string;
   deleted: boolean;
   createdAt: number;
@@ -85,6 +87,10 @@ const welcome = (roomId: string): StoredMessage[] => {
       ];
 };
 const SEED_TIME = Date.now();
+
+/** One line standing for a message, as the real backend writes it. */
+const preview = (m: StoredMessage) =>
+  m.deleted ? 'رسالة اتمسحت' : m.audioUri ? 'رسالة صوتية' : m.body || 'صورة';
 
 /** Newest first: what this device sent, then the pretend neighbours' lines. */
 const roomMessages = (roomId: string, stored: Record<string, StoredMessage[]>): StoredMessage[] =>
@@ -259,7 +265,7 @@ export const mockApi: JeeraApi = {
       for (const room of [own, area]) {
         if (rooms.some((r) => r.id === room.id)) continue;
         const last = roomMessages(room.id, stored).find((m) => !m.deleted);
-        rooms.push({ ...room, lastText: last ? last.body || 'صورة' : undefined, lastAt: last?.createdAt });
+        rooms.push({ ...room, lastText: last ? preview(last) : undefined, lastAt: last?.createdAt });
       }
     }
     // Building rooms first, then communities, as the real backend orders them.
@@ -283,13 +289,15 @@ export const mockApi: JeeraApi = {
           canDelete: m.mine && !m.deleted,
           body: m.deleted ? '' : m.body,
           imageUrl: m.deleted ? undefined : m.imageUri,
+          audioUrl: m.deleted ? undefined : m.audioUri,
+          audioSeconds: m.deleted ? undefined : m.audioSeconds,
           deleted: m.deleted,
           createdAt: m.createdAt,
           replyTo: quoted
             ? {
                 id: quoted.id,
                 senderName: quoted.mine ? name : quoted.senderName,
-                text: quoted.deleted ? 'رسالة اتمسحت' : quoted.body || 'صورة',
+                text: preview(quoted),
               }
             : undefined,
         };
@@ -298,15 +306,17 @@ export const mockApi: JeeraApi = {
 
   async sendChatMessage(roomId, message) {
     const body = message.body?.trim() ?? '';
-    if (!body && !message.imageUri) throw new ApiError('unknown', 'empty message');
+    if (!body && !message.imageUri && !message.audioUri) throw new ApiError('unknown', 'empty message');
     const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
     const mine: StoredMessage = {
       id: `msg-${Date.now()}`,
       senderName: '',
       senderTag: '',
       mine: true,
-      body,
-      imageUri: message.imageUri,
+      body: message.audioUri ? '' : body,
+      imageUri: message.audioUri ? undefined : message.imageUri,
+      audioUri: message.audioUri,
+      audioSeconds: message.audioUri ? Math.max(1, Math.round(message.audioSeconds ?? 1)) : undefined,
       replyToId: message.replyToId,
       deleted: false,
       createdAt: Date.now(),

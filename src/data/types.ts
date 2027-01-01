@@ -157,6 +157,9 @@ export interface ChatMessage {
   body: string;
   /** Ready to display. Undefined when the message has no image. */
   imageUrl?: string;
+  /** A voice message, ready to play, and its length. */
+  audioUrl?: string;
+  audioSeconds?: number;
   deleted: boolean;
   createdAt: number;
   replyTo?: { id: string; senderName: string; text: string };
@@ -166,5 +169,8 @@ export interface NewChatMessage {
   body?: string;
   /** A local file picked on this device. */
   imageUri?: string;
+  /** A recording made on this device. Sent on its own, without text or image. */
+  audioUri?: string;
+  audioSeconds?: number;
   replyToId?: string;
 }

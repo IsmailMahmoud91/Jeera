@@ -1,3 +1,12 @@
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioPlayer,
+  useAudioPlayerStatus,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from 'expo-audio';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -16,10 +25,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Field, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatMessage, ChatRoom } from '@/data/types';
-import { colors, fonts, radius } from '@/theme';
+import { colors, fonts, radius, toArabicDigits } from '@/theme';
 import { clockTime, dayLabel } from '@/time';
 
 const POLL_MS = 4000;
+/** A voice message stops by itself at this length. */
+const MAX_VOICE_S = 120;
+
+/** "٠:٠٧" */
+const mmss = (seconds: number) => {
+  const s = Math.max(0, Math.round(seconds));
+  return toArabicDigits(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+};
 
 /** One room's conversation: a building's own group or an area's community. */
 export default function ChatScreen() {
@@ -63,6 +80,52 @@ export default function ChatScreen() {
       setError(OFFLINE);
     }
   }, [id]);
+
+  // One recorder and one player for the whole screen.
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recording = useAudioRecorderState(recorder, 250);
+  const player = useAudioPlayer(null);
+  const playback = useAudioPlayerStatus(player);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+
+  // When a voice message reaches its end, its button goes back to "play".
+  useEffect(() => {
+    if (playback.didJustFinish) setPlayingId(null);
+  }, [playback.didJustFinish]);
+
+  const stopRecording = useCallback(
+    async (send: boolean) => {
+      const seconds = recording.durationMillis / 1000;
+      try {
+        await recorder.stop();
+        // Hand the speaker back, so playback is not routed to the earpiece.
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => undefined);
+      } catch {
+        setError('التسجيل ما اتحفظش. جرّب تاني.');
+        return;
+      }
+      const uri = recorder.uri;
+      if (!send || seconds < 1 || !uri) return;
+      setSending(true);
+      setError(null);
+      try {
+        await api.sendChatMessage(id, { audioUri: uri, audioSeconds: seconds, replyToId: replyTo?.id });
+        setReplyTo(null);
+        await refresh();
+      } catch {
+        setError('الرسالة الصوتية ما اتبعتتش. اتأكد من النت وجرّب تاني.');
+      } finally {
+        setSending(false);
+      }
+    },
+    [id, recorder, recording.durationMillis, replyTo, refresh],
+  );
+
+  // Stop and send by itself at the limit, so a forgotten recording does not run on.
+  useEffect(() => {
+    if (recording.isRecording && recording.durationMillis >= MAX_VOICE_S * 1000) stopRecording(true);
+  }, [recording.isRecording, recording.durationMillis, stopRecording]);
 
   // Check for new messages while the screen is in front.
   useFocusEffect(
@@ -123,7 +186,43 @@ export default function ChatScreen() {
     }
   };
 
+  const startRecording = async () => {
+    if (preparing || recording.isRecording) return;
+    setError(null);
+    setPreparing(true);
+    try {
+      const permission = await requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        setError('جيرة محتاجة إذن الميكروفون عشان تسجّل. اسمح بيه من إعدادات الموبايل.');
+        return;
+      }
+      player.pause();
+      setPlayingId(null);
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch {
+      setError('ما قدرناش نبدأ التسجيل. جرّب تاني.');
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  const togglePlay = (message: ChatMessage) => {
+    if (!message.audioUrl) return;
+    if (playingId === message.id) {
+      player.pause();
+      setPlayingId(null);
+      return;
+    }
+    player.replace({ uri: message.audioUrl });
+    player.play();
+    setPlayingId(message.id);
+  };
+
   const canSend = (text.trim() !== '' || imageUri !== null) && !sending;
+  // With nothing typed and no picture chosen, the send button becomes a microphone.
+  const showMic = text.trim() === '' && imageUri === null;
 
   const send = async () => {
     if (!canSend) return;
@@ -209,6 +308,9 @@ export default function ChatScreen() {
                     message={item}
                     open={selected === item.id}
                     confirmDelete={confirmDelete}
+                    playing={playingId === item.id && playback.playing}
+                    position={playingId === item.id ? playback.currentTime : 0}
+                    onTogglePlay={() => togglePlay(item)}
                     onPress={() => {
                       setConfirmDelete(false);
                       setSelected(selected === item.id ? null : item.id);
@@ -238,7 +340,7 @@ export default function ChatScreen() {
                 {`رد على ${replyTo.mine ? 'رسالتك' : replyTo.senderName}`}
               </T>
               <T size={13} color={colors.muted} numberOfLines={1}>
-                {replyTo.body || 'صورة'}
+                {replyTo.audioSeconds ? 'رسالة صوتية' : replyTo.body || 'صورة'}
               </T>
             </View>
             <CloseButton label="الغي الرد" onPress={() => setReplyTo(null)} />
@@ -255,35 +357,80 @@ export default function ChatScreen() {
           </View>
         ) : null}
 
-        <View style={styles.composer}>
-          <Pressable accessibilityRole="button" accessibilityLabel="ابعت صورة" onPress={pickImage} style={styles.attach}>
-            <T weight="semi" size={24} color={colors.primary} center>
-              +
-            </T>
-          </Pressable>
-          <TextInput
-            accessibilityLabel="اكتب رسالة"
-            value={text}
-            onChangeText={setText}
-            placeholder="اكتب رسالة"
-            placeholderTextColor={colors.muted}
-            multiline
-            maxLength={2000}
-            style={styles.input}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="ابعت"
-            accessibilityState={{ disabled: !canSend }}
-            disabled={!canSend}
-            onPress={send}
-            style={[styles.send, !canSend && { opacity: 0.45 }]}
-          >
-            <T weight="semi" size={15} color={colors.onPrimary} center>
-              ابعت
-            </T>
-          </Pressable>
-        </View>
+        {recording.isRecording ? (
+          <View style={styles.composer}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="الغي التسجيل"
+              onPress={() => stopRecording(false)}
+              style={styles.cancelRecording}
+            >
+              <T weight="semi" size={15} color={colors.danger} center>
+                الغي
+              </T>
+            </Pressable>
+            <View style={styles.recording} accessibilityLiveRegion="polite">
+              <View style={styles.recordingDot} />
+              <T weight="semi" size={16}>
+                {`بيسجّل ${mmss(recording.durationMillis / 1000)}`}
+              </T>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="ابعت الرسالة الصوتية"
+              onPress={() => stopRecording(true)}
+              style={styles.send}
+            >
+              <T weight="semi" size={15} color={colors.onPrimary} center>
+                ابعت
+              </T>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.composer}>
+            <Pressable accessibilityRole="button" accessibilityLabel="ابعت صورة" onPress={pickImage} style={styles.attach}>
+              <T weight="semi" size={24} color={colors.primary} center>
+                +
+              </T>
+            </Pressable>
+            <TextInput
+              accessibilityLabel="اكتب رسالة"
+              value={text}
+              onChangeText={setText}
+              placeholder="اكتب رسالة"
+              placeholderTextColor={colors.muted}
+              multiline
+              maxLength={2000}
+              style={styles.input}
+            />
+            {showMic ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="سجّل رسالة صوتية"
+                disabled={preparing || sending}
+                onPress={startRecording}
+                style={[styles.send, (preparing || sending) && { opacity: 0.45 }]}
+              >
+                <T weight="semi" size={15} color={colors.onPrimary} center>
+                  سجّل
+                </T>
+              </Pressable>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="ابعت"
+                accessibilityState={{ disabled: !canSend }}
+                disabled={!canSend}
+                onPress={send}
+                style={[styles.send, !canSend && { opacity: 0.45 }]}
+              >
+                <T weight="semi" size={15} color={colors.onPrimary} center>
+                  ابعت
+                </T>
+              </Pressable>
+            )}
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -305,6 +452,9 @@ function Bubble({
   message,
   open,
   confirmDelete,
+  playing,
+  position,
+  onTogglePlay,
   onPress,
   onReply,
   onDelete,
@@ -312,6 +462,10 @@ function Bubble({
   message: ChatMessage;
   open: boolean;
   confirmDelete: boolean;
+  playing: boolean;
+  /** Seconds played so far, when this is the message being played. */
+  position: number;
+  onTogglePlay: () => void;
   onPress: () => void;
   onReply: () => void;
   onDelete: () => void;
@@ -347,6 +501,31 @@ function Bubble({
         ) : null}
         {message.imageUrl ? (
           <Image source={{ uri: message.imageUrl }} accessibilityLabel="صورة في الرسالة" style={styles.image} />
+        ) : null}
+        {message.audioSeconds && !message.deleted ? (
+          <View style={styles.voice}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={playing ? 'وقّف الرسالة الصوتية' : 'شغّل الرسالة الصوتية'}
+              disabled={!message.audioUrl}
+              onPress={onTogglePlay}
+              style={[styles.play, mine && styles.playMine, !message.audioUrl && { opacity: 0.45 }]}
+            >
+              <T weight="semi" size={14} color={mine ? colors.primary : colors.onPrimary} center>
+                {playing ? 'وقّف' : 'شغّل'}
+              </T>
+            </Pressable>
+            <View style={{ gap: 2 }}>
+              <T weight="semi" size={14} color={fg}>
+                رسالة صوتية
+              </T>
+              <T size={13} color={soft}>
+                {playing || position > 0
+                  ? `${mmss(position)} / ${mmss(message.audioSeconds)}`
+                  : mmss(message.audioSeconds)}
+              </T>
+            </View>
+          </View>
         ) : null}
         {message.deleted ? (
           <T size={14} color={soft} style={{ fontStyle: 'italic' }}>
@@ -475,6 +654,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mint,
   },
   thumb: { width: 44, height: 44, borderRadius: 10 },
+  voice: { flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 170 },
+  play: {
+    width: 56,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playMine: { backgroundColor: colors.surface },
+  recording: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46 },
+  recordingDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.danger },
+  cancelRecording: {
+    minHeight: 46,
+    paddingHorizontal: 16,
+    borderRadius: 23,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    justifyContent: 'center',
+  },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   composer: {
     flexDirection: 'row',
