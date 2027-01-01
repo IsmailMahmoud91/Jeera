@@ -36,7 +36,8 @@ jobs:
 
       - name: Mark the first migration as already applied
         if: ${{ inputs.baseline }}
-        run: supabase migration repair --status applied 0001
+        # Newer CLI versions call the hosted project --remote, older ones --linked.
+        run: supabase migration repair --status applied 0001 --remote || supabase migration repair --status applied 0001 --linked
 
       - name: Apply new migrations
-        run: supabase db push
+        run: supabase db push --remote || supabase db push --linked
