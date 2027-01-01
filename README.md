@@ -108,3 +108,21 @@ supabase/           سكيما الداتابيز والصلاحيات والد�
 
 المشاركة من واتساب محتاجة نسخة حقيقية (EAS build أو dev client). في Expo Go وعلى الويب الميزة دي مقفولة والباقي شغال عادي.
 على iPhone المشاركة بتضيف Share Extension، فأول `eas build` للـ iOS هيطلب إعداد App Group.
+
+## البناء والنشر التلقائي (GitHub Actions)
+
+- `.github/workflows/android.yml`: مع كل push على `main` بيبني APK وينزّله في Releases بتاعة الريبو. افتح صفحة Releases من الموبايل ونزّل آخر ملف.
+- `.github/workflows/supabase.yml`: لما يتغير أي ملف في `supabase/migrations` بيطبّقه على مشروع Supabase.
+
+الإعداد مرة واحدة من Settings ← Secrets and variables ← Actions:
+
+| النوع | الاسم | القيمة |
+|---|---|---|
+| Variable | `EXPO_PUBLIC_SUPABASE_URL` | Project URL |
+| Variable | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | المفتاح اللي بيبدأ بـ `sb_publishable_` |
+| Variable | `SUPABASE_PROJECT_REF` | الجزء العشوائي من عنوان المشروع |
+| Secret | `SUPABASE_ACCESS_TOKEN` | من supabase.com ← Account ← Access Tokens |
+| Secret | `SUPABASE_DB_PASSWORD` | باسورد قاعدة البيانات |
+
+لو شغّلت `0001_init.sql` بإيدك قبل كده: شغّل workflow «Database migrations» مرة واحدة من تبويب Actions وعلّم على `baseline`.
+الـ APK متوقّع بمفتاح debug، يعني للتجربة بس ومش للرفع على Google Play.
