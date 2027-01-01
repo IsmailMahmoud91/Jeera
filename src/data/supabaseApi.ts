@@ -5,7 +5,7 @@ import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { searchWords } from './normalize';
 import { supabase } from './supabase';
-import type { Building, City, JoinRequest, Role, UnitType } from './types';
+import type { Building, City, JoinRequest, Role, SearchFilters, UnitType } from './types';
 
 const PROOFS = 'proofs';
 const BUILDING_COLS = 'id, kind, building_label, place, subtitle, city, area, status, delivery, members';
@@ -91,6 +91,28 @@ async function currentUserId(): Promise<string> {
   return id;
 }
 
+let searchLogTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Records what was searched and how many buildings came back, so staff can see which
+ * places are missing. Only the last search is kept once typing has stopped, and a
+ * failure here never affects the search itself.
+ */
+function logSearch(query: string, filters: SearchFilters, results: number) {
+  clearTimeout(searchLogTimer);
+  const text = query.trim().slice(0, 80);
+  if (text.length < 2) return;
+  searchLogTimer = setTimeout(() => {
+    db()
+      .from('search_logs')
+      .insert({ query: text, city: filters.city ?? null, area: filters.area ?? null, results })
+      .then(
+        () => undefined,
+        () => undefined,
+      );
+  }, 2000);
+}
+
 export const supabaseApi: JeeraApi = {
   mode: 'supabase',
 
@@ -132,6 +154,7 @@ export const supabaseApi: JeeraApi = {
     for (const word of searchWords(query)) q = q.ilike('search_text', `%${escapeLike(word)}%`);
     const { data, error } = await q;
     if (error) fail(error);
+    logSearch(query, filters, data.length);
     return (data as BuildingRow[]).map(toBuilding);
   },
 
