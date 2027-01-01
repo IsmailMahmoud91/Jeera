@@ -334,6 +334,21 @@ export const supabaseApi: JeeraApi = {
     return data.signedUrl;
   },
 
+  async getGroupInviteLink(buildingId) {
+    if (!isUuid(buildingId)) return null;
+    const { data, error } = await db().from('groups').select('invite_link').eq('building_id', buildingId).maybeSingle();
+    if (error) fail(error);
+    return (data as { invite_link: string | null } | null)?.invite_link ?? null;
+  },
+
+  async setGroupInviteLink(buildingId, link) {
+    const { error } = await db().rpc('set_group_invite_link', {
+      p_building: buildingId,
+      p_link: link ? parseInvite(link) : null,
+    });
+    if (error) fail(error);
+  },
+
   async getDisplayName() {
     const { data, error } = await db().rpc('get_display_name');
     if (error) fail(error);

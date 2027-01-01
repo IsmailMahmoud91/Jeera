@@ -4,36 +4,27 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildingTitle } from '@/components/BuildingCard';
-import { CreateGroupGuide } from '@/components/CreateGroupGuide';
 import { Button, Field, Notice, OptionRow, Screen, T } from '@/components/ui';
 import { ApiError, api } from '@/data/api';
-import { parseInvite } from '@/data/invite';
 import { ROLES, ROLE_HINT, UNIT_TYPES, proofLabelFor, unitFieldFor } from '@/data/types';
 import type { Building, Role, UnitType } from '@/data/types';
-import { clearCreateDraft, getCreateDraft, saveCreateDraft } from '@/state/createDraft';
 import { colors, radius, toArabicDigits } from '@/theme';
 
-type StepId = 'unit' | 'role' | 'proof' | 'whatsapp';
+type StepId = 'unit' | 'role' | 'proof';
 
 /**
  * Join an existing group, or create the first one when the building has none.
- * One question per screen: the unit, the person's role, the proof, and, only when
- * creating, an optional WhatsApp group. The building's own chat lives inside the app.
+ * One question per screen: the unit, the person's role, and the proof. A new group is
+ * created straight away with its own chat; a WhatsApp link can be added later by the admin.
  */
 export default function JoinScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [building, setBuilding] = useState<Building | null>(null);
-  // Coming back from WhatsApp can rebuild this screen, so start from what was already filled in.
-  const [saved] = useState(() => {
-    const draft = getCreateDraft();
-    return draft && draft.buildingId === id ? draft : null;
-  });
-  const [step, setStep] = useState(saved?.step ?? 0);
-  const [unitType, setUnitType] = useState<UnitType>(saved?.unitType ?? 'شقة');
-  const [unit, setUnit] = useState(saved?.unit ?? '');
-  const [role, setRole] = useState<Role>(saved?.role ?? 'مالك');
-  const [proofUri, setProofUri] = useState<string | null>(saved?.proofUri ?? null);
-  const [inviteLink, setInviteLink] = useState(saved?.inviteLink ?? '');
+  const [step, setStep] = useState(0);
+  const [unitType, setUnitType] = useState<UnitType>('شقة');
+  const [unit, setUnit] = useState('');
+  const [role, setRole] = useState<Role>('مالك');
+  const [proofUri, setProofUri] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,11 +39,6 @@ export default function JoinScreen() {
     };
   }, [id]);
 
-  const isCreating = building?.members === 0;
-  useEffect(() => {
-    if (isCreating) saveCreateDraft({ buildingId: id, unitType, unit, role, proofUri, inviteLink, step });
-  }, [isCreating, id, unitType, unit, role, proofUri, inviteLink, step]);
-
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/search'));
 
   if (!building) {
@@ -65,7 +51,7 @@ export default function JoinScreen() {
   }
 
   const creating = building.members === 0;
-  const steps: StepId[] = creating ? ['unit', 'role', 'proof', 'whatsapp'] : ['unit', 'role', 'proof'];
+  const steps: StepId[] = ['unit', 'role', 'proof'];
   const index = Math.min(step, steps.length - 1);
   const current = steps[index];
   const last = index === steps.length - 1;
@@ -76,9 +62,7 @@ export default function JoinScreen() {
       ? 'اكتب رقم الوحدة'
       : current === 'proof' && proofUri === null
         ? 'ارفع صورة الإثبات'
-        : current === 'whatsapp' && inviteLink.trim() !== '' && parseInvite(inviteLink) === null
-          ? 'الرابط ده مش رابط دعوة واتساب. صلّحه أو امسحه.'
-          : null;
+        : null;
 
   const pickProof = async () => {
     setError(null);
@@ -102,9 +86,7 @@ export default function JoinScreen() {
         unit: unit.trim(),
         role,
         proofUri,
-        inviteLink: creating ? (parseInvite(inviteLink) ?? undefined) : undefined,
       });
-      clearCreateDraft();
       router.replace({ pathname: '/status/[id]', params: { id: request.id } });
     } catch (e) {
       setError(
@@ -124,22 +106,18 @@ export default function JoinScreen() {
 
   const nextLabel = last
     ? creating
-      ? 'انشر المجموعة'
+      ? 'ابدأ المجموعة'
       : 'ابعت الطلب'
     : steps[index + 1] === 'role'
       ? 'التالي: صفتك'
-      : steps[index + 1] === 'proof'
-        ? 'التالي: الإثبات'
-        : 'التالي: واتساب (اختياري)';
+      : 'التالي: الإثبات';
 
   const question =
     current === 'unit'
       ? 'وحدتك إيه؟'
       : current === 'role'
         ? 'إيه صفتك في الوحدة؟'
-        : current === 'proof'
-          ? 'ورّينا إثبات'
-          : 'عندكم مجموعة واتساب؟';
+        : 'ورّينا إثبات';
 
   return (
     <Screen
@@ -226,22 +204,14 @@ export default function JoinScreen() {
               {proofUri ? 'الصورة اترفعت · دوس للتغيير' : proofLabelFor(role)}
             </T>
           </Pressable>
-          <Notice>غطّي السعر والرقم القومي قبل الرفع. الصورة بيشوفها المشرف بس، وبتتمسح بعد المراجعة.</Notice>
+          <Notice>
+            {creating
+              ? 'غطّي السعر والرقم القومي قبل الرفع. المجموعة بتتعمل على طول، والصورة بيشوفها فريق جيرة بس لو احتاج يتأكد.'
+              : 'غطّي السعر والرقم القومي قبل الرفع. الصورة بيشوفها المشرف بس، وبتتمسح بعد المراجعة.'}
+          </Notice>
         </>
       ) : null}
 
-      {current === 'whatsapp' ? (
-        <Notice>
-          الخطوة دي اختيارية. مجموعة العمارة هتتعمل جوه جيرة بشات خاص بيها. لو عايز كمان مجموعة واتساب، اعملها وحط رابطها هنا، أو سيبها فاضية وانشر.
-        </Notice>
-      ) : null}
-      {current === 'whatsapp' ? (
-        <CreateGroupGuide
-          groupName={`جيران ${buildingTitle(building)}`}
-          inviteLink={inviteLink}
-          onChangeInviteLink={setInviteLink}
-        />
-      ) : null}
     </Screen>
   );
 }

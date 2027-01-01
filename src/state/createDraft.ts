@@ -1,39 +1,20 @@
 import { useSyncExternalStore } from 'react';
 
-import type { Role, UnitType } from '@/data/types';
-
 /**
- * Two small in-memory stores that let a person leave for WhatsApp in the middle of
- * creating a group and come back without losing anything.
+ * Two small in-memory notes that connect a trip to WhatsApp with the screen it started from.
  *
- * - The draft remembers which building they were creating a group for and what they
- *   had filled in, so a share from WhatsApp can return them to the same form.
- * - The pending invite holds a WhatsApp link that arrived through the share menu
- *   until the create form picks it up.
+ * - The link target is the building whose admin is adding a WhatsApp link right now, so
+ *   a link shared from WhatsApp can bring them back to that building's admin screen.
+ * - The pending invite holds a WhatsApp link that arrived through the share menu until
+ *   the link form picks it up.
  *
- * Both live only while the app stays in memory. If the system closed the app in
- * between, the link is still shown on the search screen and is used by the next
- * create form that opens.
+ * Both live only while the app stays in memory.
  */
-export type CreateDraft = {
-  buildingId: string;
-  unitType: UnitType;
-  unit: string;
-  role: Role;
-  proofUri: string | null;
-  inviteLink: string;
-  /** Which step of the request the person had reached. */
-  step: number;
-};
+let linkTarget: string | null = null;
 
-let draft: CreateDraft | null = null;
-
-export const getCreateDraft = () => draft;
-export const saveCreateDraft = (next: CreateDraft) => {
-  draft = next;
-};
-export const clearCreateDraft = () => {
-  draft = null;
+export const getLinkTarget = () => linkTarget;
+export const setLinkTarget = (buildingId: string | null) => {
+  linkTarget = buildingId;
 };
 
 let pendingInvite: string | null = null;

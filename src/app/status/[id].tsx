@@ -118,11 +118,11 @@ export default function StatusScreen() {
   const title =
     request.status === 'pending'
       ? creating
-        ? 'بنراجع المجموعة'
+        ? 'بنعمل المجموعة'
         : 'طلبك عند المشرف'
       : request.status === 'approved'
         ? creating
-          ? 'المجموعة اتنشرت وانت المشرف'
+          ? 'المجموعة اتعملت وانت المشرف'
           : 'اتقبلت في المجموعة'
         : 'الطلب ما اتقبلش';
 
@@ -186,7 +186,7 @@ export default function StatusScreen() {
         <Card style={{ gap: 14, padding: 18 }}>
           <Step label="الطلب اتبعت" state="done" />
           <Step
-            label={creating ? 'فريق جيرة بيراجع إثباتك' : 'المشرف بيراجع الإثبات'}
+            label={creating ? 'المجموعة بتتعمل' : 'المشرف بيراجع الإثبات'}
             state={request.status === 'pending' ? 'now' : 'done'}
           />
           <Step label="ادخل شات العمارة" state={request.status === 'approved' ? 'now' : 'todo'} />

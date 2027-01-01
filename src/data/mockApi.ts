@@ -41,7 +41,9 @@ async function allBuildings(): Promise<Building[]> {
 }
 
 function settle(req: JoinRequest): JoinRequest {
-  if (req.status === 'pending' && Date.now() - req.createdAt >= DEMO_APPROVE_AFTER_MS) {
+  // A new group exists at once; a join request waits for the (pretend) admin.
+  const wait = req.mode === 'create' ? 0 : DEMO_APPROVE_AFTER_MS;
+  if (req.status === 'pending' && Date.now() - req.createdAt >= wait) {
     return { ...req, status: 'approved' };
   }
   return req;
@@ -212,6 +214,19 @@ export const mockApi: JeeraApi = {
 
   async getProofUrl(request) {
     return request.proofUri;
+  },
+
+  async getGroupInviteLink(buildingId) {
+    const mine = (await mockApi.listMyRequests()).find((r) => r.buildingId === buildingId && r.mode === 'create');
+    return mine?.inviteLink ?? null;
+  },
+
+  async setGroupInviteLink(buildingId, link) {
+    const all = await readJson<JoinRequest[]>(K_REQUESTS, []);
+    await writeJson(
+      K_REQUESTS,
+      all.map((r) => (r.buildingId === buildingId && r.mode === 'create' ? { ...r, inviteLink: link ?? undefined } : r)),
+    );
   },
 
   getDisplayName() {

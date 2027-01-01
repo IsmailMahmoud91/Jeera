@@ -87,7 +87,7 @@ export default function Search() {
           <View style={{ gap: 14 }}>
             <UpdateBanner />
             {pendingInvite ? (
-              <Notice>معاك رابط مجموعة واتساب جاهز. اختار عمارتك وابدأ مجموعتها، والرابط هيتحط لوحده.</Notice>
+              <Notice>معاك رابط مجموعة واتساب جاهز. افتح «لوحة المشرف» لعمارتك من «مجموعاتي»، والرابط هيتحط لوحده.</Notice>
             ) : null}
             <View style={styles.brand}>
               <Logo size={32} />

@@ -53,6 +53,10 @@ export interface JeeraApi {
   decideRequest(requestId: string, approve: boolean, reason?: string): Promise<JoinRequest>;
   /** A short-lived link to view a request's proof image. */
   getProofUrl(request: JoinRequest): Promise<string | null>;
+  /** The optional WhatsApp link of a group the caller administers. Null when there is none. */
+  getGroupInviteLink(buildingId: string): Promise<string | null>;
+  /** Sets the WhatsApp link, or clears it with null. Group admin only. */
+  setGroupInviteLink(buildingId: string, link: string | null): Promise<void>;
 
   // ---- chat inside the app
   /** The name neighbours see next to the caller's messages. Null until they choose one. */

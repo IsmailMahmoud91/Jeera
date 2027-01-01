@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { buildingTitle } from '@/components/BuildingCard';
@@ -22,10 +23,13 @@ export function ReviewList({
   subtitle,
   emptyText,
   load,
+  children,
 }: {
   title: string;
   subtitle?: string;
   emptyText: string;
+  /** Shown between the heading and the requests. */
+  children?: ReactNode;
   load: () => Promise<JoinRequest[]>;
 }) {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -84,6 +88,7 @@ export function ReviewList({
           </T>
         ) : null}
       </View>
+      {children}
 
       {error ? (
         <T size={13} color={colors.danger}>

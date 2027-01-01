@@ -3,11 +3,11 @@ import { useShareIntentContext } from 'expo-share-intent';
 import { useEffect } from 'react';
 
 import { findInvite } from '@/data/invite';
-import { getCreateDraft, setPendingInvite } from '@/state/createDraft';
+import { getLinkTarget, setPendingInvite } from '@/state/createDraft';
 
 /**
  * Receives "share link" from inside a WhatsApp group. The invite link is kept for the
- * create form, and the person is taken back to the form they left, if there is one.
+ * link form, and the admin is taken back to the building they were linking, if there is one.
  * Anything shared that is not a WhatsApp group invite is ignored.
  */
 export function ShareCatcher() {
@@ -19,8 +19,8 @@ export function ShareCatcher() {
     resetShareIntent();
     if (!link) return;
     setPendingInvite(link);
-    const draft = getCreateDraft();
-    if (draft) router.navigate({ pathname: '/join/[id]', params: { id: draft.buildingId } });
+    const target = getLinkTarget();
+    if (target) router.navigate({ pathname: '/admin/[id]', params: { id: target } });
   }, [hasShareIntent, shareIntent, resetShareIntent]);
 
   return null;
