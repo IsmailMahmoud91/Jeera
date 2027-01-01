@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Linking from 'expo-linking';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Field, T } from '@/components/ui';
 import { parseInvite } from '@/data/invite';
@@ -12,6 +12,9 @@ import { colors } from '@/theme';
  * resident makes it by hand. This walks them through it: a ready group name to
  * copy, a button into WhatsApp, the three taps to do there, and a paste button
  * for the invite link when they come back.
+ *
+ * To cut the manual steps: "افتح واتساب" also copies the name, and when the
+ * person returns from WhatsApp the copied invite link is picked up by itself.
  */
 export function CreateGroupGuide({
   groupName,
@@ -26,7 +29,29 @@ export function CreateGroupGuide({
   const [note, setNote] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const wentToWhatsApp = useRef(false);
+  const [captured, setCaptured] = useState(false);
+
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Back from WhatsApp: if an invite link is on the clipboard, take it without asking for a paste.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', async (state) => {
+      if (state !== 'active' || !wentToWhatsApp.current) return;
+      try {
+        const text = (await Clipboard.getStringAsync()).trim();
+        if (parseInvite(text)) {
+          wentToWhatsApp.current = false;
+          onChangeInviteLink(text);
+          setCaptured(true);
+          setNote(null);
+        }
+      } catch {
+        // Reading the clipboard can be refused; the paste button is still there.
+      }
+    });
+    return () => sub.remove();
+  }, [onChangeInviteLink]);
 
   const copyName = async () => {
     try {
@@ -43,6 +68,9 @@ export function CreateGroupGuide({
   const openWhatsApp = async () => {
     setNote(null);
     try {
+      // One tap does both: the name is ready to paste as soon as WhatsApp opens.
+      await Clipboard.setStringAsync(groupName).catch(() => undefined);
+      wentToWhatsApp.current = true;
       await Linking.openURL('whatsapp://');
     } catch {
       setNote('ما قدرناش نفتح واتساب. افتحه بنفسك وارجع هنا بعد ما تعمل المجموعة.');
@@ -89,9 +117,9 @@ export function CreateGroupGuide({
         <T weight="semi" size={13} color={colors.muted}>
           جوه واتساب
         </T>
-        <Step n="١" text="اعمل «مجموعة جديدة»، ضيف أي حد من جيرانك أو من أهلك مؤقتاً، والصق الاسم." />
+        <Step n="١" text="اعمل «مجموعة جديدة»، ضيف أي حد من جيرانك أو من أهلك مؤقتاً، والصق الاسم (منسوخ جاهز)." />
         <Step n="٢" text="من معلومات المجموعة افتح «أذونات المجموعة» وشغّل «الموافقة على المشاركين الجدد»." />
-        <Step n="٣" text="من معلومات المجموعة اختار «دعوة عبر رابط» وبعدها «نسخ الرابط»." />
+        <Step n="٣" text="من معلومات المجموعة اختار «دعوة عبر رابط» وبعدها «نسخ الرابط»، وارجع لجيرة. الرابط هيتحط لوحده." />
         <T size={12} color={colors.muted}>
           الأسماء دي ممكن تختلف شوية حسب نسخة واتساب عندك.
         </T>
@@ -111,6 +139,12 @@ export function CreateGroupGuide({
         />
         <Button label={linkOk ? 'الرابط مظبوط' : 'الصق الرابط'} variant="secondary" onPress={paste} style={{ minHeight: 46 }} />
       </View>
+
+      {captured && linkOk ? (
+        <T size={13} color={colors.primary} weight="semi">
+          لقطنا الرابط اللي نسخته من واتساب.
+        </T>
+      ) : null}
 
       {note ? (
         <T size={13} color={colors.amberFg}>
