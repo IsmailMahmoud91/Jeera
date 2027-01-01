@@ -3,9 +3,11 @@
 name: Android build
 
 on:
+  # A new APK is only needed when something native changes. Everyday changes under src/
+  # reach phones through the over-the-air workflow instead.
   push:
     branches: [main]
-    paths-ignore: ['supabase/**', '**.md']
+    paths: ['package.json', 'package-lock.json', 'app.json', 'app.config.js', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:

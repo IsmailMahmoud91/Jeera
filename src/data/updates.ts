@@ -3,12 +3,16 @@
  *
  * CI uploads each APK to a public Supabase Storage bucket ("releases") together with a
  * small latest.json describing it. The installed app knows its own build number from
- * EXPO_PUBLIC_BUILD_NUMBER, which CI sets at build time.
+ * its Android versionCode, which CI sets at build time.
  */
+import * as Application from 'expo-application';
+
 export type AvailableUpdate = { build: number; url: string };
 
 const base = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const current = Number(process.env.EXPO_PUBLIC_BUILD_NUMBER);
+// The installed APK's own number. It must come from the native app, not from the
+// JavaScript bundle, because over-the-air updates replace the bundle but not the APK.
+const current = Number(Application.nativeBuildVersion ?? process.env.EXPO_PUBLIC_BUILD_NUMBER);
 
 /** Resolves to the newer build, or null when up to date, offline, or not a CI build. */
 export async function checkForUpdate(): Promise<AvailableUpdate | null> {

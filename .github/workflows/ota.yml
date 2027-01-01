@@ -1,0 +1,53 @@
+# Sends screen, text and logic changes straight to installed apps (about two minutes),
+# without a new APK. Native changes still need the Android build workflow.
+name: Over-the-air update
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ota-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip until updates are configured
+        id: ready
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::warning::EXPO_TOKEN is not set."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! node -e 'process.exit(require("./app.json").expo.updates?.url ? 0 : 1)'; then
+            echo "::warning::Run the 'Expo update setup' workflow once first."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        if: steps.ready.outputs.go == 'yes'
+
+      - run: npm run typecheck
+        if: steps.ready.outputs.go == 'yes'
+
+      - name: Publish the update
+        if: steps.ready.outputs.go == 'yes'
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Manual update' }}
+        run: |
+          npx eas-cli@latest update --channel production --environment production \
+            --platform android --message "$(printf '%s' "$MESSAGE" | head -n 1 | cut -c1-120)" --non-interactive
