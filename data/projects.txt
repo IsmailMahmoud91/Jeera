@@ -534,6 +534,7 @@ Venia|فينيا|Gates Development|u|
 Village de la Capitale|فيلدج دي لا كابيتال|Palm Hills|o|
 Vinci|فينشي|Misr Italia Properties|u|
 West View New Capital|ويست فيو العاصمة|Squares Developments|o|
+Plato|بلاتو|Artal Developments|?|
 @القليوبية
 Rock Ville|روك فيل|El Batal Developments|d|العبور
 Heliopolis Hills|هليوبوليس هيلز|Orientals for Urban Development|?|العبور

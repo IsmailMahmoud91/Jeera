@@ -156,6 +156,11 @@ export default function ProjectScreen() {
               noneLabel="مش عارف"
               label="دوّر على الشركة"
               placeholder="مثال: قنديل"
+              onAdd={async (name) => {
+                const id = await api.suggestDeveloper(name);
+                setDevelopers((all) => (all.some((d) => d.id === id) ? all : [...all, { id, name, nameEn: name }]));
+                setDeveloperId(id);
+              }}
             />
           </View>
         ) : null}

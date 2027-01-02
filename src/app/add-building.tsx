@@ -112,6 +112,11 @@ export default function AddBuilding() {
             noneLabel="مش عارف"
             label="دوّر على مطوّر"
             placeholder="اكتب اسم المطوّر، مثال: بالم هيلز"
+            onAdd={async (name) => {
+                const id = await api.suggestDeveloper(name);
+                setDevelopers((all) => (all.some((d) => d.id === id) ? all : [...all, { id, name, nameEn: name }]));
+                setDeveloperId(id);
+              }}
           />
         </View>
       ) : null}

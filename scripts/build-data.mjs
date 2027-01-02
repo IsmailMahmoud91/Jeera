@@ -60,9 +60,9 @@ on conflict do nothing;
 
 insert into public.developers (name, name_ar, aliases, about) values
 ${rows(developers.map((d) => [d.en, d.ar, d.also, d.about]))}
-on conflict ((public.jeera_normalize(name))) do update set name_ar = excluded.name_ar, aliases = excluded.aliases, about = excluded.about
-where (public.developers.name_ar, public.developers.aliases, public.developers.about)
-  is distinct from (excluded.name_ar, excluded.aliases, excluded.about);
+on conflict ((public.jeera_normalize(name))) do update set name_ar = excluded.name_ar, aliases = excluded.aliases, about = excluded.about, review = 'approved'
+where (public.developers.name_ar, public.developers.aliases, public.developers.about, public.developers.review)
+  is distinct from (excluded.name_ar, excluded.aliases, excluded.about, 'approved');
 
 insert into public.projects (kind, name, name_ar, developer_id, status, city, area, needs_street)
 select v.kind::public.building_kind, v.name, v.name_ar, d.id, v.status, v.city, v.area, v.needs_street

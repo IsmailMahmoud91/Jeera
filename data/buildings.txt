@@ -7,3 +7,18 @@
 القاهرة الجديدة|الحي الأول - بيت الوطن|I143|Extreme Real Estate|u
 القاهرة الجديدة|الحي الخامس E|٢٠|Extreme Real Estate|u
 القاهرة الجديدة|نورث هاوس|G42|Better Life|u
+القاهرة الجديدة|بيت الوطن|D37|Artal Developments|d
+القاهرة الجديدة|بيت الوطن|E49|Artal Developments|d
+القاهرة الجديدة|بيت الوطن|F57|Artal Developments|d
+القاهرة الجديدة|بيت الوطن|C232|Artal Developments|d
+القاهرة الجديدة|بيت الوطن|J229|Elite Home Developments|d
+القاهرة الجديدة|الحي الثامن - بيت الوطن|D33|Extreme Real Estate|u
+القاهرة الجديدة|الحي الأول - بيت الوطن|G212|Extreme Real Estate|u
+القاهرة الجديدة|الحي الخامس J|١٩٥|Extreme Real Estate|u
+القاهرة الجديدة|الحي الخامس A|٤٣|Extreme Real Estate|u
+القاهرة الجديدة|الحي الخامس M|٣٤|Extreme Real Estate|u
+القاهرة الجديدة|شمال الرحاب|G68|Golden Square Developments|u
+القاهرة الجديدة|الحي السادس - بيت الوطن|G18|Golden Square Developments|u
+القاهرة الجديدة|النرجس الجديدة|E51|Golden Square Developments|u
+القاهرة الجديدة|النرجس الجديدة|298|Alarabia Developments|u
+القاهرة الجديدة|الحي الأول - بيت الوطن|E9|Better Life|d

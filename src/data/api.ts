@@ -43,6 +43,8 @@ export interface JeeraApi {
   listDevelopers(): Promise<Developer[]>;
   /** Compounds and districts. A building number in the query is ignored when no project carries it. */
   searchProjects(query: string, filters?: SearchFilters, limit?: number): Promise<ProjectPage>;
+  /** Adds a company that is missing from the list, or finds it under this name. Returns its id. */
+  suggestDeveloper(name: string): Promise<string>;
   /** Every area and developer, with counts. */
   getDirectory(): Promise<Directory>;
   /** Notes what was searched and how much came back, so missing places can be added. */

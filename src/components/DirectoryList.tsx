@@ -119,7 +119,7 @@ export function DirectoryList({
               <DirectoryRow
                 icon="briefcase"
                 title={item.developer.name}
-                hint={ltr(item.developer.nameEn)}
+                hint={item.developer.nameEn !== item.developer.name ? ltr(item.developer.nameEn) : undefined}
                 facts={
                   counts([
                     ['المشاريع', item.developer.projects],

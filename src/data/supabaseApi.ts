@@ -247,6 +247,12 @@ export const supabaseApi: JeeraApi = {
     return (data as BuildingRow[]).map(toBuilding);
   },
 
+  async suggestDeveloper(name) {
+    const { data, error } = await db().rpc('suggest_developer', { p_name: name });
+    if (error) fail(error);
+    return data as string;
+  },
+
   async getDirectory() {
     const [areas, developers] = await Promise.all([db().rpc('directory_areas'), db().rpc('directory_developers')]);
     if (areas.error) fail(areas.error);
@@ -337,7 +343,7 @@ export const supabaseApi: JeeraApi = {
   },
 
   async listDevelopers() {
-    const { data, error } = await db().from('developers').select('id, name, name_ar, aliases, about').limit(1000);
+    const { data, error } = await db().from('developers').select('id, name, name_ar, aliases, about').order('name_ar').limit(1000);
     if (error) fail(error);
     const developers = (data as { id: string; name: string; name_ar: string; aliases: string; about: string }[])
       .map((d): Developer => ({

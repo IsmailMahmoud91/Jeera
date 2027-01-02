@@ -148,6 +148,15 @@ export const mockApi: JeeraApi = {
     });
   },
 
+  async suggestDeveloper(name) {
+    const clean = name.trim().replace(/\s+/g, ' ');
+    const known = SEED_DEVELOPERS.find((d) => [d.name, d.nameEn].some((n) => normalize(n) === normalize(clean)));
+    if (known) return known.id;
+    const id = `dev-added-${Date.now()}`;
+    SEED_DEVELOPERS.push({ id, name: clean, nameEn: clean });
+    return id;
+  },
+
   async getDirectory() {
     const buildings = await allBuildings();
     return {
