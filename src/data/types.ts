@@ -19,7 +19,8 @@ export interface Building {
   /** City, then the area inside it. An area name can repeat across cities (e.g. بيت الوطن). */
   city: City;
   area: string;
-  status: BuildingStatus;
+  /** Left out when the source does not say. */
+  status?: BuildingStatus;
   /** Free text: "Q4 2029" or "مارس ٢٠٢٦" */
   delivery?: string;
   /** Verified members in the building's WhatsApp group. 0 means no group yet. */

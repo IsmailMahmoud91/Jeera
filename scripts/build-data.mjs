@@ -82,6 +82,13 @@ where b.project_id is null and b.city = p.city and not p.needs_street
   and public.jeera_normalize(b.place) in (public.jeera_normalize(p.name), public.jeera_normalize(p.name_ar));
 
 -- Buildings their developer has published.
+update public.buildings b set status = v.status::public.building_status
+from (values
+${rows(buildings.map((b) => [b.city, b.place, b.label, b.status]))}
+) as v (city, place, label, status)
+where b.created_by is null and b.members = 0 and b.city = v.city and b.place = v.place and b.building_label = v.label
+  and b.status is distinct from v.status::public.building_status;
+
 insert into public.buildings (kind, building_label, place, city, area, status, developer_id, project_id, review_status, created_by)
 select p.kind, v.label, p.name, p.city, p.area, v.status::public.building_status, d.id, p.id, 'approved', null
 from (values

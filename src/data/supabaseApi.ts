@@ -54,7 +54,7 @@ const toBuilding = (r: BuildingRow): Building => ({
   projectId: r.project_id ?? undefined,
   city: r.city as City,
   area: r.area,
-  status: r.status,
+  status: r.status ?? undefined,
   delivery: r.delivery ?? undefined,
   members: r.members,
 });
@@ -366,21 +366,19 @@ export const supabaseApi: JeeraApi = {
   },
 
   async addBuilding(input) {
-    const { data, error } = await db()
-      .from('buildings')
-      .insert({
-        kind: input.kind,
-        building_label: input.buildingLabel,
-        place: input.place,
-        developer_id: input.developerId && isUuid(input.developerId) ? input.developerId : null,
-        city: input.city,
-        area: input.area,
-        status: input.status,
-      })
-      .select(BUILDING_COLS)
-      .single();
+    const { data, error } = await db().rpc('add_place_building', {
+      p_kind: input.kind,
+      p_name: input.place,
+      p_city: input.city,
+      p_area: input.area,
+      p_number: input.buildingLabel.replace(/^عمارة /, ''),
+      p_status: input.status,
+      p_developer: input.developerId && isUuid(input.developerId) ? input.developerId : null,
+    });
     if (error) fail(error);
-    return toBuilding(data as BuildingRow);
+    const building = await this.getBuilding(data as string);
+    if (!building) throw new ApiError('unknown');
+    return building;
   },
 
   async submitRequest(input) {

@@ -221,6 +221,9 @@ White Residence|وايت ريزيدنس|Upwyde Developments|u|
 Yellow Residence|يلو ريزيدنس|Urbnlanes Development|u|
 ZED East|زيد إيست|Ora Developers|u|
 Zomra East|زمرة إيست|Nations of Sky|u|التجمع الخامس
+Yasmine New Cairo|ياسمين توليدو|Toledo Developments|?|
+New Rehab|نيو رحاب|Toledo Developments|?|
+Al Mostashareen|المستشارين|Toledo Developments|?|
 @القاهرة
 Alaire|ألير|Al Ahly Sabbour|o|مدينة المستقبل
 Aliva|أليفا|Mountain View|u|مدينة المستقبل

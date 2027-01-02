@@ -1,4 +1,4 @@
-# Real buildings a developer has published. city | project or district | number | developer | d delivered, u under construction
+# Real buildings a developer has published. city | project or district | number | developer | d delivered, u under construction, ? the source does not say
 القاهرة الجديدة|الحي الخامس J|١٨|Kandeel Developments|d
 القاهرة الجديدة|نورث هاوس|B161|Kandeel Developments|d
 القاهرة الجديدة|النرجس الجديدة|G72|Kandeel Developments|u
@@ -7,18 +7,133 @@
 القاهرة الجديدة|الحي الأول - بيت الوطن|I143|Extreme Real Estate|u
 القاهرة الجديدة|الحي الخامس E|٢٠|Extreme Real Estate|u
 القاهرة الجديدة|نورث هاوس|G42|Better Life|u
-القاهرة الجديدة|بيت الوطن|D37|Artal Developments|d
-القاهرة الجديدة|بيت الوطن|E49|Artal Developments|d
-القاهرة الجديدة|بيت الوطن|F57|Artal Developments|d
-القاهرة الجديدة|بيت الوطن|C232|Artal Developments|d
-القاهرة الجديدة|بيت الوطن|J229|Elite Home Developments|d
+القاهرة الجديدة|بيت الوطن|D37|Artal Developments|?
+القاهرة الجديدة|بيت الوطن|E49|Artal Developments|?
+القاهرة الجديدة|بيت الوطن|F57|Artal Developments|?
+القاهرة الجديدة|بيت الوطن|C232|Artal Developments|?
 القاهرة الجديدة|الحي الثامن - بيت الوطن|D33|Extreme Real Estate|u
-القاهرة الجديدة|الحي الأول - بيت الوطن|G212|Extreme Real Estate|u
-القاهرة الجديدة|الحي الخامس J|١٩٥|Extreme Real Estate|u
-القاهرة الجديدة|الحي الخامس A|٤٣|Extreme Real Estate|u
-القاهرة الجديدة|الحي الخامس M|٣٤|Extreme Real Estate|u
-القاهرة الجديدة|شمال الرحاب|G68|Golden Square Developments|u
-القاهرة الجديدة|الحي السادس - بيت الوطن|G18|Golden Square Developments|u
-القاهرة الجديدة|النرجس الجديدة|E51|Golden Square Developments|u
-القاهرة الجديدة|النرجس الجديدة|298|Alarabia Developments|u
+القاهرة الجديدة|الحي الأول - بيت الوطن|G212|Extreme Real Estate|?
+القاهرة الجديدة|الحي الخامس J|١٩٥|Extreme Real Estate|?
+القاهرة الجديدة|الحي الخامس A|٤٣|Extreme Real Estate|?
+القاهرة الجديدة|الحي الخامس M|٣٤|Extreme Real Estate|?
+القاهرة الجديدة|شمال الرحاب|G68|Golden Square Developments|?
+القاهرة الجديدة|الحي السادس - بيت الوطن|G18|Golden Square Developments|?
+القاهرة الجديدة|النرجس الجديدة|E51|Golden Square Developments|?
+القاهرة الجديدة|النرجس الجديدة|298|Alarabia Developments|?
 القاهرة الجديدة|الحي الأول - بيت الوطن|E9|Better Life|d
+القاهرة الجديدة|الحي الأول - بيت الوطن|I134|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|I60|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|E102|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|G56|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|G11|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|E148|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|E149|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|D7|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|B36|Elite Home Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|I119|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|E98|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|M78|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|E176|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|L18|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|F77|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J252|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J292|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J229|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|M100|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|M99|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|M19|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|L61|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J293|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J247|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|G1|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|F82|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|F92|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J101|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|L31|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|I149|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|H106|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|K17|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|I15|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|L52|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|H97|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|B45|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|N70|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|M40|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|H114|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|F72|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|F54|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|F37|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|F11|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|E61|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|B46|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|B11|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|A67|Elite Home Developments|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|A17|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|G99|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|L16|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|N42|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|B252|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|D10|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|B27|Elite Home Developments|?
+القاهرة الجديدة|الحي السادس - بيت الوطن|E111|Elite Home Developments|?
+القاهرة الجديدة|الحي الثامن - بيت الوطن|J156|Elite Home Developments|?
+القاهرة الجديدة|الحي الثامن - بيت الوطن|B22|Elite Home Developments|?
+القاهرة الجديدة|الحي الخامس N|79|Elite Home Developments|?
+القاهرة الجديدة|الحي الخامس G|70|Elite Home Developments|?
+القاهرة الجديدة|الحي الخامس C|55|Elite Home Developments|?
+القاهرة الجديدة|الحي السابع B|250|Elite Home Developments|?
+القاهرة الجديدة|الحي السابع D|163|Elite Home Developments|?
+القاهرة الجديدة|الحي السابع D|184|Elite Home Developments|?
+القاهرة الجديدة|الحي السابع D|2|Elite Home Developments|?
+القاهرة الجديدة|الحي السابع B|187|Elite Home Developments|?
+القاهرة الجديدة|الأوركيد - بيت الوطن|B59|Elite Home Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A133|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|C15|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|C91|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|C18|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|D427|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|D309|Elite Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|E36|Elite Home Developments|?
+القاهرة الجديدة|الأندلس|170|Elite Home Developments|?
+القاهرة الجديدة|الأندلس|65|Elite Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|C21|I Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|H7|I Home Developments|?
+القاهرة الجديدة|الحي السادس - بيت الوطن|I14|I Home Developments|?
+القاهرة الجديدة|الحي السادس - بيت الوطن|E57|I Home Developments|?
+القاهرة الجديدة|الحي الخامس D|2|I Home Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|B183|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|J98|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|F127|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|G59|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|G60|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|I106|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|I47|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|E166|I Home Developments|?
+القاهرة الجديدة|بيت الوطن|J237|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|G195|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|G79|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|B73|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|B74|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|D135|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|D136|I Home Developments|?
+القاهرة الجديدة|النرجس الجديدة|D137|I Home Developments|?
+القاهرة الجديدة|القرنفل|11|I Home Developments|?
+القاهرة الجديدة|القرنفل|65|I Home Developments|?
+القاهرة الجديدة|القرنفل|القصر|I Home Developments|?
+القاهرة الجديدة|اللوتس|42|I Home Developments|?
+القاهرة الجديدة|اللوتس|الصرح ١|I Home Developments|?
+القاهرة الجديدة|اللوتس|الصرح ٢|I Home Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|E182|Golden Square Developments|?
+القاهرة الجديدة|اللوتس الجديدة|238|Golden Square Developments|?
+القاهرة الجديدة|شمال الرحاب|G69|Golden Square Developments|?
+القاهرة الجديدة|النرجس عمارات|255|Golden Square Developments|?
+القاهرة الجديدة|النرجس الجديدة|D418|Golden Square Developments|?
+القاهرة الجديدة|جاردينيا هايتس|ق87|Golden Square Developments|?
+القاهرة الجديدة|جاردينيا هايتس|ي32|Golden Square Developments|?
+القاهرة الجديدة|الأوركيد - بيت الوطن|A100|Rawafed|?
+القاهرة الجديدة|الأوركيد - بيت الوطن|A179|Rawafed|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A113|Rawafed|?
+القاهرة الجديدة|النرجس الجديدة|A60|Rawafed|?
+القاهرة الجديدة|الحي الثامن - بيت الوطن|I114|Extreme Real Estate|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|I18|Extreme Real Estate|?
+القاهرة الجديدة|الحي الخامس D|50|Urbana Development|?

@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DirectoryList, buildingRows } from '@/components/DirectoryList';
 import type { Row } from '@/components/DirectoryList';
 import { Segments } from '@/components/Segments';
-import { BackLink, T } from '@/components/ui';
+import { BackLink, Button, Card, T } from '@/components/ui';
 import { api } from '@/data/api';
 import { CITIES, ltr } from '@/data/types';
 import type { Building, Developer, Project } from '@/data/types';
@@ -85,6 +85,18 @@ export default function DeveloperScreen() {
               onChange={setTab}
             />
           </View>
+        }
+        footer={
+          developer ? (
+            <Card style={{ gap: 10 }}>
+              <T weight="semi">{`ساكن في عمارة أو كمبوند من ${developer.name} ومش لاقيه؟`}</T>
+              <Button
+                label="ضيف عمارتك"
+                variant="secondary"
+                onPress={() => router.push({ pathname: '/add-building', params: { developerId: id } })}
+              />
+            </Card>
+          ) : undefined
         }
         empty={
           state === 'failed'

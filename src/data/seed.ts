@@ -67,7 +67,7 @@ const PUBLISHED_BUILDINGS: Building[] = catalog.buildings.map((b, i) => ({
   projectId: SEED_PROJECTS.find((p) => p.city === b.city && p.name === b.place)?.id,
   city: b.city as Building['city'],
   area: b.area,
-  status: b.status as Building['status'],
+  status: (b.status ?? undefined) as Building['status'],
   members: 0,
 }));
 

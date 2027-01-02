@@ -7,9 +7,11 @@ import type { Building } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
 export const statusTag = (b: Building) =>
-  b.status === 'delivered'
-    ? ({ label: 'متسلّمة', tone: 'mint' } as const)
-    : ({ label: 'تحت الإنشاء', tone: 'amber' } as const);
+  !b.status
+    ? null
+    : b.status === 'delivered'
+      ? ({ label: 'متسلّمة', tone: 'mint' } as const)
+      : ({ label: 'تحت الإنشاء', tone: 'amber' } as const);
 
 export const buildingTitle = (b: Building) => `${b.buildingLabel} · ${b.place}`;
 
@@ -43,7 +45,7 @@ export function BuildingCard({ building, onPress }: { building: Building; onPres
           <T weight="semi" size={13} color={hasGroup ? colors.primary : colors.muted} style={{ flexShrink: 1 }}>
             {groupLine(building)}
           </T>
-          <Tag label={tag.label} tone={tag.tone} />
+          {tag ? <Tag label={tag.label} tone={tag.tone} /> : null}
         </View>
       </View>
     </Pressable>

@@ -543,7 +543,7 @@ The Waterway Developments|ذا ووتر واي|واتر واي Waterway|
 Tiba Rose|طيبة روز||
 Tibia Developments|تيبيا||
 Times Developments|تايمز||
-Toledo Developments|توليدو||عماير في بيت الوطن
+Toledo Developments|توليدو|طليطلة توليدو العقارية|عماير في بيت الوطن والأندلس والنرجس والقرنفل
 Torec Developments|توريك||
 Town Writers|تاون رايترز||
 Travco Properties|ترافكو||
@@ -556,7 +556,7 @@ United for Development|يونايتد للتطوير||
 Upturn Development|أبتيرن||
 Upwyde Developments|أبوايد||
 Urban Development|أوربان للتطوير||
-Urbana Development|أوربانا||
+Urbana Development|أوربانا|اوربانا|عماير في بيت الوطن
 Urbnlanes Development|أوربن لينز||
 V Development|في ديفلوبمنتس||
 VAI Developments|فاي||
@@ -597,3 +597,4 @@ Zaytoun Development|زيتون||
 Zein Developments|زين||
 ZG Developments|زد جي||
 Zodiac Development|زودياك||
+I Home Developments|آي هوم|iHome اي هوم ايهوم AM Group|عماير في بيت الوطن والنرجس الجديدة والقرنفل واللوتس وشمال الرحاب ونورث هاوس

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { colors } from '@/theme';
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
 
 export default function AddBuilding() {
+  const params = useLocalSearchParams<{ developerId?: string }>();
   const [kind, setKind] = useState<BuildingKind>('compound');
   const [place, setPlace] = useState('');
   const [number, setNumber] = useState('');
@@ -23,9 +24,9 @@ export default function AddBuilding() {
     setCity(next);
     setArea(CITY_AREAS[next][0]);
   };
-  const [status, setStatus] = useState<BuildingStatus>('under_construction');
+  const [status, setStatus] = useState<BuildingStatus>('delivered');
   const [developers, setDevelopers] = useState<Developer[]>([]);
-  const [developerId, setDeveloperId] = useState<string | undefined>(undefined);
+  const [developerId, setDeveloperId] = useState<string | undefined>(params.developerId || undefined);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -66,20 +67,20 @@ export default function AddBuilding() {
         <>
           {error ? (
             <T size={13} color={colors.danger} center>
-              العمارة ما اتضافتش. جرّب تاني.
+              العمارة ما اتضافتش. اتأكد إن الاسم والرقم حروف وأرقام بس، ومن النت، وجرّب تاني.
             </T>
           ) : null}
           <Button label="ضيف العمارة وكمّل" onPress={submit} disabled={!ready || busy} />
         </>
       }
     >
-      <BackLink label="رجوع للبحث" />
+      <BackLink />
       <View style={{ gap: 6 }}>
         <T weight="bold" size={26}>
           ضيف عمارة جديدة
         </T>
         <T size={14} color={colors.muted}>
-          مش لاقي عمارتك؟ ضيفها، وهتتراجع قبل ما تظهر للكل.
+          اكتب اسم الكمبوند أو المكان ورقم عمارتك، وهتظهر لجيرانك على طول.
         </T>
       </View>
 

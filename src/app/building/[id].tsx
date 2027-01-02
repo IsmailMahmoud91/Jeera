@@ -52,7 +52,7 @@ export default function BuildingScreen() {
   const tag = statusTag(building);
   const hasGroup = building.members > 0;
   const dateLabel =
-    building.status === 'delivered' ? 'الحالة' : building.kind === 'standalone' ? 'تسليم الأرض' : 'الاستلام المتوقع';
+    building.status !== 'under_construction' ? 'الحالة' : building.kind === 'standalone' ? 'تسليم الأرض' : 'الاستلام المتوقع';
 
   return (
     <Screen scroll style={{ gap: 16 }}>
@@ -60,7 +60,7 @@ export default function BuildingScreen() {
       <View style={{ gap: 8 }}>
         <View style={styles.head}>
           <Facade lit={litWindows(building.members)} size={72} ground={colors.surface} />
-          <Tag label={tag.label} tone={tag.tone} />
+          {tag ? <Tag label={tag.label} tone={tag.tone} /> : null}
         </View>
         <T weight="bold" size={26}>
           {buildingTitle(building)}
@@ -85,7 +85,7 @@ export default function BuildingScreen() {
           <T size={12} color={colors.muted}>
             {dateLabel}
           </T>
-          <T weight="semi">{building.delivery ?? (building.status === 'delivered' ? 'متسلّمة' : 'تحت الإنشاء')}</T>
+          <T weight="semi">{building.delivery ?? (building.status === 'delivered' ? 'متسلّمة' : building.status ? 'تحت الإنشاء' : 'مش مؤكدة')}</T>
         </Card>
       </View>
       <View style={styles.group}>
