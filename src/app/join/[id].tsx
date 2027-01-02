@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { buildingTitle } from '@/components/BuildingCard';
+import { Icon } from '@/components/Icon';
 import { Button, Field, Notice, OptionRow, Screen, T } from '@/components/ui';
 import { ApiError, api } from '@/data/api';
 import { ROLES, ROLE_HINT, UNIT_TYPES, proofLabelFor, unitFieldFor } from '@/data/types';
@@ -200,6 +201,9 @@ export default function JoinScreen() {
             onPress={pickProof}
             style={[styles.proof, proofUri ? styles.proofDone : null]}
           >
+            <View style={styles.proofIcon}>
+              <Icon name={proofUri ? 'check' : 'upload'} size={26} color={colors.primary} />
+            </View>
             <T weight="semi" size={16} color={colors.primary} center>
               {proofUri ? 'الصورة اترفعت · دوس للتغيير' : proofLabelFor(role)}
             </T>
@@ -219,8 +223,9 @@ export default function JoinScreen() {
 function BackButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.back}>
+      <Icon name="back" size={20} color={colors.primary} />
       <T weight="semi" size={15} color={colors.primary}>
-        ‹ رجوع
+        رجوع
       </T>
     </Pressable>
   );
@@ -228,15 +233,16 @@ function BackButton({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  back: { minHeight: 44, justifyContent: 'center' },
+  back: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
   progress: { flexDirection: 'row', gap: 6 },
   bar: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.border },
   barOn: { backgroundColor: colors.primary },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   half: { flexBasis: '47%', flexGrow: 1 },
   proof: {
-    minHeight: 120,
+    minHeight: 140,
     padding: 16,
+    gap: 10,
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
@@ -246,4 +252,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   proofDone: { borderStyle: 'solid', backgroundColor: colors.mint },
+  proofIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.mint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

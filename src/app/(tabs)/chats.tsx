@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { RoomAvatar } from '@/components/Avatar';
 import { Button, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatRoom } from '@/data/types';
@@ -53,18 +54,21 @@ export default function Chats() {
             onPress={() => router.push({ pathname: '/chat/[id]', params: { id: item.id } })}
             style={({ pressed }) => [styles.room, pressed && { opacity: 0.85 }]}
           >
-            <View style={[styles.avatar, item.kind === 'area' && styles.avatarArea]}>
-              <T weight="semi" size={13} color={item.kind === 'area' ? colors.amberFg : colors.onPrimary} center>
-                {item.kind === 'area' ? 'منطقة' : 'عمارة'}
-              </T>
-            </View>
+            <RoomAvatar kind={item.kind} size={52} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <View style={styles.row}>
                 <T weight="semi" size={16} numberOfLines={1} style={{ flexShrink: 1 }}>
                   {item.title}
                 </T>
+                {item.kind === 'area' ? (
+                  <View style={styles.badge}>
+                    <T weight="semi" size={11} color={colors.amberFg}>
+                      كوميونتي
+                    </T>
+                  </View>
+                ) : null}
                 {item.lastAt ? (
-                  <T size={12} color={colors.muted}>
+                  <T size={12} color={colors.muted} style={{ marginStart: 'auto' }}>
                     {clockTime(item.lastAt)}
                   </T>
                 ) : null}
@@ -112,16 +116,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarArea: { backgroundColor: colors.amberBg },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  badge: { paddingVertical: 1, paddingHorizontal: 8, borderRadius: 9, backgroundColor: colors.amberBg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   empty: {
     gap: 10,
     padding: 20,

@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import type { StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/Icon';
 import { colors, fonts, radius, space } from '@/theme';
 
 type Weight = keyof typeof fonts;
@@ -233,8 +234,9 @@ export function BackLink({ label = 'رجوع' }: { label?: string }) {
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/search'))}
       style={styles.back}
     >
-      <T weight="semi" size={14} color={colors.primary}>
-        {`‹ ${label}`}
+      <Icon name="back" size={20} color={colors.primary} />
+      <T weight="semi" size={15} color={colors.primary}>
+        {label}
       </T>
     </Pressable>
   );
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 16,
   },
-  back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  back: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: {
     padding: space.lg,
     borderRadius: radius.lg,

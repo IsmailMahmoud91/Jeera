@@ -14,6 +14,7 @@ import {
   FlatList,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -22,6 +23,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar, RoomAvatar, toneFor } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
 import { Button, Field, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatMessage, ChatRoom } from '@/data/types';
@@ -54,6 +57,7 @@ export default function ChatScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadingOlder = useRef(false);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -88,6 +92,8 @@ export default function ChatScreen() {
   const playback = useAudioPlayerStatus(player);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  // The bar follows our own start and stop, not the recorder's delayed status.
+  const [recordingOn, setRecordingOn] = useState(false);
 
   // When a voice message reaches its end, its button goes back to "play".
   useEffect(() => {
@@ -97,6 +103,7 @@ export default function ChatScreen() {
   const stopRecording = useCallback(
     async (send: boolean) => {
       const seconds = recording.durationMillis / 1000;
+      setRecordingOn(false);
       try {
         await recorder.stop();
         // Hand the speaker back, so playback is not routed to the earpiece.
@@ -187,7 +194,7 @@ export default function ChatScreen() {
   };
 
   const startRecording = async () => {
-    if (preparing || recording.isRecording) return;
+    if (preparing || recordingOn) return;
     setError(null);
     setPreparing(true);
     try {
@@ -201,6 +208,7 @@ export default function ChatScreen() {
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      setRecordingOn(true);
     } catch {
       setError('ما قدرناش نبدأ التسجيل. جرّب تاني.');
     } finally {
@@ -263,11 +271,10 @@ export default function ChatScreen() {
       {/* The app draws edge to edge, so Android no longer resizes the screen for the keyboard by itself. */}
       <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
         <View style={styles.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={back} style={styles.headerBack}>
-            <T weight="semi" size={22} color={colors.primary}>
-              ‹
-            </T>
+          <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={back} style={styles.iconButton}>
+            <Icon name="back" color={colors.primary} />
           </Pressable>
+          <RoomAvatar kind={room.kind} size={42} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <T weight="semi" size={17} numberOfLines={1}>
               {room.title}
@@ -280,8 +287,12 @@ export default function ChatScreen() {
 
         {messages && all.length === 0 ? (
           <View style={styles.empty}>
+            <RoomAvatar kind={room.kind} size={64} />
+            <T weight="semi" size={17} center>
+              لسه مفيش رسايل
+            </T>
             <T color={colors.muted} center>
-              لسه مفيش رسايل. ابدأ انت وسلّم على جيرانك.
+              ابدأ انت وسلّم على جيرانك.
             </T>
           </View>
         ) : (
@@ -297,20 +308,27 @@ export default function ChatScreen() {
               // The list is newest first, so the message before this one in time is the next index.
               const previous = all[index + 1];
               const newDay = !previous || dayLabel(previous.createdAt) !== dayLabel(item.createdAt);
+              // Consecutive messages from one person read as a group: name and picture once.
+              const startsGroup =
+                newDay || previous.mine !== item.mine || senderKey(previous) !== senderKey(item);
               return (
-                <View>
+                <View style={{ marginTop: startsGroup ? 10 : 2 }}>
                   {newDay ? (
-                    <T size={12} color={colors.muted} center style={styles.day}>
-                      {dayLabel(item.createdAt)}
-                    </T>
+                    <View style={styles.day}>
+                      <T size={12} weight="medium" color={colors.muted} center>
+                        {dayLabel(item.createdAt)}
+                      </T>
+                    </View>
                   ) : null}
                   <Bubble
                     message={item}
+                    startsGroup={startsGroup}
                     open={selected === item.id}
                     confirmDelete={confirmDelete}
                     playing={playingId === item.id && playback.playing}
                     position={playingId === item.id ? playback.currentTime : 0}
                     onTogglePlay={() => togglePlay(item)}
+                    onOpenImage={() => item.imageUrl && setViewing(item.imageUrl)}
                     onPress={() => {
                       setConfirmDelete(false);
                       setSelected(selected === item.id ? null : item.id);
@@ -335,6 +353,7 @@ export default function ChatScreen() {
 
         {replyTo ? (
           <View style={styles.pending}>
+            <Icon name="reply" size={20} color={colors.primary} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <T weight="semi" size={13} color={colors.primary}>
                 {`رد على ${replyTo.mine ? 'رسالتك' : replyTo.senderName}`}
@@ -343,7 +362,14 @@ export default function ChatScreen() {
                 {replyTo.audioSeconds ? 'رسالة صوتية' : replyTo.body || 'صورة'}
               </T>
             </View>
-            <CloseButton label="الغي الرد" onPress={() => setReplyTo(null)} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="الغي الرد"
+              onPress={() => setReplyTo(null)}
+              style={styles.iconButton}
+            >
+              <Icon name="close" size={20} color={colors.muted} />
+            </Pressable>
           </View>
         ) : null}
 
@@ -353,21 +379,26 @@ export default function ChatScreen() {
             <T size={13} color={colors.muted} style={{ flex: 1 }}>
               صورة جاهزة للإرسال
             </T>
-            <CloseButton label="شيل الصورة" onPress={() => setImageUri(null)} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="شيل الصورة"
+              onPress={() => setImageUri(null)}
+              style={styles.iconButton}
+            >
+              <Icon name="close" size={20} color={colors.muted} />
+            </Pressable>
           </View>
         ) : null}
 
-        {recording.isRecording ? (
+        {recordingOn ? (
           <View style={styles.composer}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="الغي التسجيل"
               onPress={() => stopRecording(false)}
-              style={styles.cancelRecording}
+              style={[styles.round, styles.roundDanger]}
             >
-              <T weight="semi" size={15} color={colors.danger} center>
-                الغي
-              </T>
+              <Icon name="trash" color={colors.danger} />
             </Pressable>
             <View style={styles.recording} accessibilityLiveRegion="polite">
               <View style={styles.recordingDot} />
@@ -379,19 +410,20 @@ export default function ChatScreen() {
               accessibilityRole="button"
               accessibilityLabel="ابعت الرسالة الصوتية"
               onPress={() => stopRecording(true)}
-              style={styles.send}
+              style={[styles.round, styles.roundPrimary]}
             >
-              <T weight="semi" size={15} color={colors.onPrimary} center>
-                ابعت
-              </T>
+              <Icon name="send" color={colors.onPrimary} />
             </Pressable>
           </View>
         ) : (
           <View style={styles.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="ابعت صورة" onPress={pickImage} style={styles.attach}>
-              <T weight="semi" size={24} color={colors.primary} center>
-                +
-              </T>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="ابعت صورة"
+              onPress={pickImage}
+              style={[styles.round, styles.roundSoft]}
+            >
+              <Icon name="image" color={colors.primary} />
             </Pressable>
             <TextInput
               accessibilityLabel="اكتب رسالة"
@@ -409,11 +441,9 @@ export default function ChatScreen() {
                 accessibilityLabel="سجّل رسالة صوتية"
                 disabled={preparing || sending}
                 onPress={startRecording}
-                style={[styles.send, (preparing || sending) && { opacity: 0.45 }]}
+                style={[styles.round, styles.roundPrimary, (preparing || sending) && { opacity: 0.45 }]}
               >
-                <T weight="semi" size={15} color={colors.onPrimary} center>
-                  سجّل
-                </T>
+                <Icon name="mic" color={colors.onPrimary} />
               </Pressable>
             ) : (
               <Pressable
@@ -422,50 +452,72 @@ export default function ChatScreen() {
                 accessibilityState={{ disabled: !canSend }}
                 disabled={!canSend}
                 onPress={send}
-                style={[styles.send, !canSend && { opacity: 0.45 }]}
+                style={[styles.round, styles.roundPrimary, !canSend && { opacity: 0.45 }]}
               >
-                <T weight="semi" size={15} color={colors.onPrimary} center>
-                  ابعت
-                </T>
+                <Icon name="send" color={colors.onPrimary} />
               </Pressable>
             )}
           </View>
         )}
       </KeyboardAvoidingView>
+
+      <Modal visible={viewing !== null} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
+        <View style={styles.viewer}>
+          {viewing ? (
+            <Image source={{ uri: viewing }} accessibilityLabel="الصورة بالحجم الكامل" resizeMode="contain" style={styles.viewerImage} />
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="اقفل الصورة"
+            onPress={() => setViewing(null)}
+            style={styles.viewerClose}
+          >
+            <Icon name="close" color="#FFFFFF" />
+          </Pressable>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const OFFLINE = 'مفيش اتصال. هنحاول تاني لوحدنا.';
 
-function CloseButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.close}>
-      <T weight="semi" size={20} color={colors.muted} center>
-        ×
-      </T>
-    </Pressable>
-  );
-}
+/** Tells one sender from another when grouping consecutive messages. */
+const senderKey = (m: ChatMessage) => (m.mine ? 'me' : `${m.senderName}|${m.senderTag}`);
+
+// The shape of a voice message: fixed for each message, so it does not jump between refreshes.
+const BARS = 26;
+const waveform = (seed: string) => {
+  let h = 7;
+  return Array.from({ length: BARS }, (_, i) => {
+    h = (h * 33 + seed.charCodeAt(i % seed.length) + i * 17) >>> 0;
+    return 6 + (h % 17);
+  });
+};
 
 function Bubble({
   message,
+  startsGroup,
   open,
   confirmDelete,
   playing,
   position,
   onTogglePlay,
+  onOpenImage,
   onPress,
   onReply,
   onDelete,
 }: {
   message: ChatMessage;
+  /** First of a run of messages from the same person: shows who is talking. */
+  startsGroup: boolean;
   open: boolean;
   confirmDelete: boolean;
   playing: boolean;
   /** Seconds played so far, when this is the message being played. */
   position: number;
   onTogglePlay: () => void;
+  onOpenImage: () => void;
   onPress: () => void;
   onReply: () => void;
   onDelete: () => void;
@@ -473,89 +525,123 @@ function Bubble({
   const mine = message.mine;
   const fg = mine ? colors.onPrimary : colors.ink;
   const soft = mine ? '#DAD7F3' : colors.muted;
+  const tone = toneFor(message.senderName);
+  const played = message.audioSeconds ? Math.min(1, position / message.audioSeconds) : 0;
   return (
     // In a right-to-left row the start is the right edge: other people's messages sit
-    // there, and the person's own sit on the left, as Arabic chat apps do.
+    // there with their picture, and the person's own sit on the left, as Arabic chat apps do.
     <View style={[styles.line, mine ? styles.lineMine : styles.lineTheirs]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint="يفتح اختيارات الرسالة"
-        disabled={message.deleted}
-        onPress={onPress}
-        style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}
-      >
-        {!mine ? (
-          <T weight="semi" size={13} color={colors.primary}>
-            {message.senderTag ? `${message.senderName} · ${message.senderTag}` : message.senderName}
-          </T>
-        ) : null}
-        {message.replyTo && !message.deleted ? (
-          <View style={[styles.quote, mine && styles.quoteMine]}>
-            <T weight="semi" size={12} color={mine ? colors.onPrimary : colors.primary}>
-              {message.replyTo.senderName}
+      {!mine ? (
+        <View style={styles.avatarSlot}>{startsGroup ? <Avatar name={message.senderName} size={34} /> : null}</View>
+      ) : null}
+      <View style={[styles.stack, mine ? styles.stackMine : styles.stackTheirs]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="يفتح اختيارات الرسالة"
+          disabled={message.deleted}
+          onPress={onPress}
+          style={[
+            styles.bubble,
+            mine ? styles.bubbleMine : styles.bubbleTheirs,
+            startsGroup && (mine ? styles.tailMine : styles.tailTheirs),
+            open && styles.bubbleOpen,
+          ]}
+        >
+          {!mine && startsGroup ? (
+            <T weight="semi" size={13} color={tone}>
+              {message.senderName}
+              {message.senderTag ? (
+                <T size={12} color={colors.muted}>
+                  {` · ${message.senderTag}`}
+                </T>
+              ) : null}
             </T>
-            <T size={13} color={soft} numberOfLines={2}>
-              {message.replyTo.text}
-            </T>
-          </View>
-        ) : null}
-        {message.imageUrl ? (
-          <Image source={{ uri: message.imageUrl }} accessibilityLabel="صورة في الرسالة" style={styles.image} />
-        ) : null}
-        {message.audioSeconds && !message.deleted ? (
-          <View style={styles.voice}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={playing ? 'وقّف الرسالة الصوتية' : 'شغّل الرسالة الصوتية'}
-              disabled={!message.audioUrl}
-              onPress={onTogglePlay}
-              style={[styles.play, mine && styles.playMine, !message.audioUrl && { opacity: 0.45 }]}
-            >
-              <T weight="semi" size={14} color={mine ? colors.primary : colors.onPrimary} center>
-                {playing ? 'وقّف' : 'شغّل'}
+          ) : null}
+          {message.replyTo && !message.deleted ? (
+            <View style={[styles.quote, mine && styles.quoteMine]}>
+              <T weight="semi" size={12} color={mine ? colors.onPrimary : colors.primary}>
+                {message.replyTo.senderName}
               </T>
-            </Pressable>
-            <View style={{ gap: 2 }}>
-              <T weight="semi" size={14} color={fg}>
-                رسالة صوتية
-              </T>
-              <T size={13} color={soft}>
-                {playing || position > 0
-                  ? `${mmss(position)} / ${mmss(message.audioSeconds)}`
-                  : mmss(message.audioSeconds)}
+              <T size={13} color={soft} numberOfLines={2}>
+                {message.replyTo.text}
               </T>
             </View>
-          </View>
-        ) : null}
-        {message.deleted ? (
-          <T size={14} color={soft} style={{ fontStyle: 'italic' }}>
-            الرسالة دي اتمسحت
-          </T>
-        ) : message.body ? (
-          <T size={16} color={fg}>
-            {message.body}
-          </T>
-        ) : null}
-        <T size={11} color={soft}>
-          {clockTime(message.createdAt)}
-        </T>
-      </Pressable>
-      {open && !message.deleted ? (
-        <View style={styles.actions}>
-          <Pressable accessibilityRole="button" onPress={onReply} style={styles.action}>
-            <T weight="semi" size={14} color={colors.primary}>
-              رد
-            </T>
-          </Pressable>
-          {message.canDelete ? (
-            <Pressable accessibilityRole="button" onPress={onDelete} style={styles.action}>
-              <T weight="semi" size={14} color={colors.danger}>
-                {confirmDelete ? 'متأكد؟ امسح' : 'امسح'}
-              </T>
+          ) : null}
+          {message.imageUrl ? (
+            <Pressable accessibilityRole="imagebutton" accessibilityLabel="افتح الصورة" onPress={onOpenImage}>
+              <Image source={{ uri: message.imageUrl }} accessibilityLabel="صورة في الرسالة" style={styles.image} />
             </Pressable>
           ) : null}
-        </View>
-      ) : null}
+          {message.audioSeconds && !message.deleted ? (
+            <View style={styles.voice}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={playing ? 'وقّف الرسالة الصوتية' : 'شغّل الرسالة الصوتية'}
+                disabled={!message.audioUrl}
+                onPress={onTogglePlay}
+                style={[styles.play, mine && styles.playMine, !message.audioUrl && { opacity: 0.45 }]}
+              >
+                <Icon name={playing ? 'pause' : 'play'} size={22} color={mine ? colors.primary : colors.onPrimary} />
+              </Pressable>
+              <View style={{ gap: 4 }}>
+                <View style={styles.wave} accessibilityElementsHidden importantForAccessibility="no">
+                  {waveform(message.id).map((height, i) => (
+                    <View
+                      key={i}
+                      style={{
+                        width: 3,
+                        height,
+                        borderRadius: 2,
+                        backgroundColor:
+                          i / BARS < played
+                            ? mine
+                              ? colors.light
+                              : colors.primary
+                            : mine
+                              ? 'rgba(255, 255, 255, 0.45)'
+                              : colors.window,
+                      }}
+                    />
+                  ))}
+                </View>
+                <T size={12} color={soft}>
+                  {playing || position > 0 ? mmss(position) : mmss(message.audioSeconds)}
+                </T>
+              </View>
+            </View>
+          ) : null}
+          {message.deleted ? (
+            <T size={14} color={soft} style={{ fontStyle: 'italic' }}>
+              الرسالة دي اتمسحت
+            </T>
+          ) : message.body ? (
+            <T size={16} color={fg} style={{ lineHeight: 24 }}>
+              {message.body}
+            </T>
+          ) : null}
+          <T size={11} color={soft} style={styles.time}>
+            {clockTime(message.createdAt)}
+          </T>
+        </Pressable>
+        {open && !message.deleted ? (
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" onPress={onReply} style={styles.action}>
+              <Icon name="reply" size={18} color={colors.primary} />
+              <T weight="semi" size={14} color={colors.primary}>
+                رد
+              </T>
+            </Pressable>
+            {message.canDelete ? (
+              <Pressable accessibilityRole="button" onPress={onDelete} style={styles.action}>
+                <Icon name="trash" size={18} color={colors.danger} />
+                <T weight="semi" size={14} color={colors.danger}>
+                  {confirmDelete ? 'متأكد؟ امسح' : 'امسح'}
+                </T>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -581,15 +667,18 @@ function NamePrompt({ onSaved, onBack }: { onSaved: (name: string) => void; onBa
 
   return (
     <SafeAreaView style={[styles.safe, { padding: 20, gap: 16 }]}>
-      <Pressable accessibilityRole="button" onPress={onBack} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <T weight="semi" size={15} color={colors.primary}>
-          ‹ رجوع
-        </T>
+      <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={onBack} style={styles.iconButton}>
+        <Icon name="back" color={colors.primary} />
       </Pressable>
-      <T weight="bold" size={26}>
+      <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+        <Avatar name={ok ? value : 'جار'} size={84} />
+      </View>
+      <T weight="bold" size={26} center>
         جيرانك يعرفوك باسم إيه؟
       </T>
-      <T color={colors.muted}>الاسم ده بيظهر جنب رسايلك. رقم موبايلك مش بيظهر لحد.</T>
+      <T color={colors.muted} center>
+        الاسم ده بيظهر جنب رسايلك. رقم موبايلك مش بيظهر لحد.
+      </T>
       <Field label="الاسم" value={value} onChangeText={setValue} placeholder="مثال: م. أحمد" maxLength={40} />
       {failed ? (
         <T size={13} color={colors.danger}>
@@ -607,24 +696,40 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
+    gap: 8,
+    paddingHorizontal: 8,
     paddingVertical: 8,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  headerBack: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  messages: { paddingHorizontal: 14, paddingVertical: 12, gap: 8 },
-  day: { marginVertical: 8 },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  messages: { paddingHorizontal: 12, paddingVertical: 12 },
+  day: {
+    alignSelf: 'center',
+    marginBottom: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: colors.mint,
+  },
   // Kept outside the inverted list, which would flip it differently on each platform.
-  empty: { flex: 1, padding: 24, justifyContent: 'flex-end' },
-  line: { maxWidth: '84%', gap: 4 },
-  lineTheirs: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-  lineMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  bubble: { gap: 4, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.md },
+  empty: { flex: 1, padding: 24, gap: 8, alignItems: 'center', justifyContent: 'center' },
+  line: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  lineTheirs: { justifyContent: 'flex-start' },
+  lineMine: { justifyContent: 'flex-end' },
+  avatarSlot: { width: 34, alignSelf: 'flex-start' },
+  stack: { maxWidth: '78%', gap: 4 },
+  stackTheirs: { alignItems: 'flex-start' },
+  stackMine: { alignItems: 'flex-end' },
+  bubble: { gap: 4, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 18 },
   bubbleTheirs: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   bubbleMine: { backgroundColor: colors.primary },
+  // The first bubble of a group points at its sender with one tighter corner.
+  tailTheirs: { borderTopStartRadius: 6 },
+  tailMine: { borderTopEndRadius: 6 },
+  bubbleOpen: { opacity: 0.88 },
+  time: { alignSelf: 'flex-end' },
   quote: {
     paddingVertical: 4,
     paddingHorizontal: 8,
@@ -634,29 +739,10 @@ const styles = StyleSheet.create({
     borderStartColor: colors.primary,
   },
   quoteMine: { backgroundColor: 'rgba(255, 255, 255, 0.16)', borderStartColor: colors.light },
-  image: { width: 220, height: 165, borderRadius: 12, backgroundColor: colors.mint },
-  actions: { flexDirection: 'row', gap: 6 },
-  action: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-  },
-  pending: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: colors.mint,
-  },
-  thumb: { width: 44, height: 44, borderRadius: 10 },
-  voice: { flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 170 },
+  image: { width: 230, height: 172, borderRadius: 12, backgroundColor: colors.mint },
+  voice: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   play: {
-    width: 56,
+    width: 44,
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.primary,
@@ -664,45 +750,52 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playMine: { backgroundColor: colors.surface },
-  recording: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46 },
-  recordingDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.danger },
-  cancelRecording: {
-    minHeight: 46,
-    paddingHorizontal: 16,
-    borderRadius: 23,
+  wave: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 24 },
+  actions: { flexDirection: 'row', gap: 6 },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
-    justifyContent: 'center',
+    borderColor: colors.border,
   },
-  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  pending: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    backgroundColor: colors.mint,
+  },
+  thumb: { width: 44, height: 44, borderRadius: 10 },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  attach: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.mint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  roundPrimary: { backgroundColor: colors.primary },
+  roundSoft: { backgroundColor: colors.mint },
+  roundDanger: { backgroundColor: colors.dangerBg },
   input: {
     flex: 1,
     minWidth: 0,
-    minHeight: 46,
+    minHeight: 48,
     maxHeight: 120,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 23,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     backgroundColor: colors.bg,
     color: colors.ink,
     fontFamily: fonts.regular,
@@ -710,11 +803,19 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     writingDirection: 'rtl',
   },
-  send: {
-    minHeight: 46,
-    paddingHorizontal: 16,
-    borderRadius: 23,
-    backgroundColor: colors.primary,
+  recording: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48 },
+  recordingDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.danger },
+  viewer: { flex: 1, backgroundColor: 'rgba(12, 10, 32, 0.96)', alignItems: 'center', justifyContent: 'center' },
+  viewerImage: { width: '100%', height: '100%' },
+  viewerClose: {
+    position: 'absolute',
+    top: 44,
+    end: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    alignItems: 'center',
     justifyContent: 'center',
   },
 });

@@ -4,6 +4,7 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
+import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { Button, Notice, OptionRow, T } from '@/components/ui';
@@ -96,21 +97,38 @@ export default function Search() {
               </T>
             </View>
             <View style={styles.searchRow}>
-              <TextInput
-                accessibilityLabel="اسم المشروع، المنطقة أو رقم العمارة"
-                value={query}
-                onChangeText={setQuery}
-                placeholder="مثال: بيت الوطن، عمارة ١٢"
-                placeholderTextColor={colors.muted}
-                returnKeyType="search"
-                style={styles.input}
-              />
-              <Button
-                label={active.length ? `فلتر · ${toArabicDigits(active.length)}` : 'فلتر'}
-                variant={active.length ? 'primary' : 'secondary'}
+              <View style={styles.inputBox}>
+                <Icon name="search" size={22} color={colors.muted} />
+                <TextInput
+                  accessibilityLabel="اسم المشروع، المنطقة أو رقم العمارة"
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="مثال: بيت الوطن، عمارة ١٢"
+                  placeholderTextColor={colors.muted}
+                  returnKeyType="search"
+                  style={styles.input}
+                />
+                {query ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="امسح البحث"
+                    onPress={() => setQuery('')}
+                    style={styles.clear}
+                  >
+                    <Icon name="close" size={18} color={colors.muted} />
+                  </Pressable>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole="button"
                 onPress={() => setSheetOpen(true)}
-                style={styles.filterButton}
-              />
+                style={[styles.filterButton, active.length ? styles.filterOn : null]}
+              >
+                <Icon name="filter" size={20} color={active.length ? colors.onPrimary : colors.primary} />
+                <T weight="semi" size={15} color={active.length ? colors.onPrimary : colors.primary}>
+                  {active.length ? `فلتر · ${toArabicDigits(active.length)}` : 'فلتر'}
+                </T>
+              </Pressable>
             </View>
             {active.length ? (
               <View style={styles.chips}>
@@ -123,8 +141,9 @@ export default function Search() {
                     style={styles.activeChip}
                   >
                     <T weight="semi" size={14} color={colors.primary}>
-                      {`${f.label}  ×`}
+                      {f.label}
                     </T>
+                    <Icon name="close" size={16} color={colors.primary} />
                   </Pressable>
                 ))}
               </View>
@@ -169,7 +188,8 @@ export default function Search() {
         }
         ListFooterComponent={
           <Pressable accessibilityRole="button" onPress={() => router.push('/add-building')} style={styles.add}>
-            <T weight="semi" size={15} color={colors.primary} center>
+            <Icon name="plus" size={20} color={colors.primary} />
+            <T weight="semi" size={15} color={colors.primary}>
               مش لاقي عمارتك؟ ضيف عمارة جديدة
             </T>
           </Pressable>
@@ -294,29 +314,52 @@ const styles = StyleSheet.create({
   list: { padding: 20, paddingBottom: 28, gap: 10 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: {
+  inputBox: {
     flex: 1,
     minWidth: 0,
     height: 54,
-    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingStart: 14,
+    paddingEnd: 6,
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.primary,
     backgroundColor: colors.surface,
+  },
+  clear: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    height: 50,
     color: colors.ink,
     fontFamily: fonts.regular,
     fontSize: 16,
     textAlign: 'right',
     writingDirection: 'rtl',
   },
-  filterButton: { minHeight: 54, paddingHorizontal: 16, borderRadius: radius.md },
+  filterButton: {
+    height: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
+  filterOn: { backgroundColor: colors.primary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   activeChip: {
     minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 14,
     borderRadius: 22,
     backgroundColor: colors.mint,
-    justifyContent: 'center',
   },
   empty: {
     gap: 10,
@@ -334,7 +377,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.dashed,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(28, 25, 64, 0.4)', direction: 'rtl' },
   sheet: {
