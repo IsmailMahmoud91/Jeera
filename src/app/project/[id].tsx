@@ -3,10 +3,11 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BuildingCard } from '@/components/BuildingCard';
+import { DirectoryLinks } from '@/components/DirectoryRow';
 import { PROJECT_STATUS } from '@/components/ProjectCard';
 import { BackLink, Button, Card, Chip, Field, Screen, T } from '@/components/ui';
 import { api } from '@/data/api';
-import { KIND_LABEL, STRUCTURES, locationLine, ltr, toBuildingNames } from '@/data/types';
+import { KIND_LABEL, STRUCTURES, ltr, toBuildingNames } from '@/data/types';
 import type { Building, BuildingStatus, Project, Structure } from '@/data/types';
 import { colors, toArabicDigits } from '@/theme';
 
@@ -74,21 +75,25 @@ export default function ProjectScreen() {
 
   const facts = [
     project.kind === 'compound' ? KIND_LABEL.compound : 'منطقة',
-    project.area === project.nameAr ? project.city : locationLine(project),
     project.status ? PROJECT_STATUS[project.status] : null,
   ].filter(Boolean);
 
   return (
     <Screen scroll style={{ gap: 16 }}>
-      <BackLink label="رجوع للبحث" />
+      <BackLink />
       <View style={{ gap: 4 }}>
         <T weight="bold" size={26}>
           {project.nameAr}
         </T>
         {project.name !== project.nameAr ? <T color={colors.muted}>{ltr(project.name)}</T> : null}
         <T color={colors.muted}>{facts.join(' · ')}</T>
-        {project.developer ? <T color={colors.muted}>{`المطوّر: ${project.developer}`}</T> : null}
       </View>
+      <DirectoryLinks
+        city={project.city}
+        area={project.area}
+        developerId={project.developerId}
+        developer={project.developer}
+      />
 
       <Card style={{ gap: 14 }}>
         <T weight="bold" size={18}>

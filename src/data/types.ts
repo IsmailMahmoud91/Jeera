@@ -122,6 +122,26 @@ export interface Project {
 /** Keeps "97 Hills" in its own order inside Arabic text, which would turn it into "Hills 97". */
 export const ltr = (text: string) => `\u2066${text}\u2069`;
 
+/** What the home screen's directory lists, with how much is inside each entry. */
+export interface AreaSummary {
+  city: City;
+  area: string;
+  compounds: number;
+  districts: number;
+  buildings: number;
+}
+export interface DeveloperSummary extends Developer {
+  projects: number;
+  buildings: number;
+}
+export interface Directory {
+  areas: AreaSummary[];
+  developers: DeveloperSummary[];
+}
+
+/** An area's name for people; what we could not place yet is the rest of its city. */
+export const areaName = (a: { city: City; area: string }) => (a.area === OTHER_AREA ? `باقي ${a.city}` : a.area);
+
 export interface ProjectPage {
   projects: Project[];
   total: number;

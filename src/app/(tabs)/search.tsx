@@ -1,129 +1,204 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BuildingCard } from '@/components/BuildingCard';
+import { DirectoryList, areaFacts, buildingRows, projectRows } from '@/components/DirectoryList';
+import type { Row } from '@/components/DirectoryList';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
-import { ProjectCard } from '@/components/ProjectCard';
+import { SearchBox } from '@/components/SearchBox';
 import { SearchPicker, matchesChoice } from '@/components/SearchPicker';
+import { Segments } from '@/components/Segments';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { Button, Notice, OptionRow, T } from '@/components/ui';
 import { api } from '@/data/api';
-import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
-import { splitBuildingQuery } from '@/data/normalize';
-import type { Building, BuildingKind, City, Developer, Project, ProjectPage } from '@/data/types';
+import { normalize, searchWords, splitBuildingQuery } from '@/data/normalize';
+import { CITIES, CITY_AREAS, KIND_LABEL, areaName } from '@/data/types';
+import type { Building, BuildingKind, City, Developer, Directory, ProjectPage } from '@/data/types';
 import { usePendingInvite } from '@/state/createDraft';
-import { colors, fonts, radius, toArabicDigits } from '@/theme';
+import { colors, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
+const PAGE = 40;
+const NO_PROJECTS: ProjectPage = { projects: [], total: 0 };
 
 type Filters = { kind?: BuildingKind; city?: City; area?: string; developerId?: string };
-type Row =
-  | { type: 'heading'; key: string; text: string }
-  | { type: 'note'; key: string; text: string }
-  | { type: 'project'; key: string; project: Project }
-  | { type: 'building'; key: string; building: Building };
+type Tab = 'areas' | 'projects' | 'developers' | 'buildings';
+interface Found {
+  compounds: ProjectPage;
+  districts: ProjectPage;
+  buildings: Building[];
+}
 
-export default function Search() {
+/** Home: the whole directory in four tabs. Typing or filtering narrows every tab at once. */
+export default function Home() {
   const pendingInvite = usePendingInvite();
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>({});
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [results, setResults] = useState<Building[] | null>(null);
-  const [page, setPage] = useState<ProjectPage>({ projects: [], total: 0 });
+  const [directory, setDirectory] = useState<Directory>({ areas: [], developers: [] });
+  const [found, setFound] = useState<Found | null>(null);
+  const [limit, setLimit] = useState(PAGE);
   const [tick, setTick] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [developers, setDevelopers] = useState<Developer[]>([]);
+  const [picked, setPicked] = useState<{ tab: Tab; query: string } | null>(null);
   const { kind, city, area, developerId } = filters;
-
-  // Without the list the screen still works: only the developer filter is missing.
-  useEffect(() => {
-    api
-      .listDevelopers()
-      .then(setDevelopers)
-      .catch(() => undefined);
-  }, []);
+  const filtered = Boolean(kind || city || developerId);
+  const typed = query.trim() !== '';
 
   // Re-run when coming back to the tab, so a building the user just added shows up.
   useFocusEffect(useCallback(() => setTick((t) => t + 1), []));
 
   useEffect(() => {
     let alive = true;
+    api
+      .getDirectory()
+      .then((d) => alive && setDirectory(d))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [tick]);
+
+  useEffect(() => {
+    let alive = true;
     const wanted = { kind, city, area, developerId };
-    Promise.all([api.searchBuildings(query, wanted), api.searchProjects(query, wanted)])
-      .then(([found, projects]) => {
+    const projects = (k: BuildingKind) =>
+      kind && kind !== k ? Promise.resolve(NO_PROJECTS) : api.searchProjects(query, { ...wanted, kind: k }, limit);
+    Promise.all([projects('compound'), projects('standalone'), api.searchBuildings(query, wanted)])
+      .then(([compounds, districts, buildings]) => {
         if (!alive) return;
-        setResults(found);
-        setPage(projects);
+        setFound({ compounds, districts, buildings });
         setFailed(false);
+        // Zero here means a compound or an area is missing from our data.
+        api.noteSearch(query, wanted, compounds.total + districts.total + buildings.length);
       })
       .catch(() => {
         if (!alive) return;
-        setResults([]);
-        setPage({ projects: [], total: 0 });
+        setFound({ compounds: NO_PROJECTS, districts: NO_PROJECTS, buildings: [] });
         setFailed(true);
       });
     return () => {
       alive = false;
     };
-  }, [query, kind, city, area, developerId, tick]);
+  }, [query, kind, city, area, developerId, limit, tick]);
 
+  const search = (text: string) => {
+    setQuery(text);
+    setLimit(PAGE);
+  };
+  const filter = (next: Filters) => {
+    setFilters(next);
+    setLimit(PAGE);
+  };
   const clear = () => {
-    setQuery('');
-    setFilters({});
+    search('');
+    filter({});
   };
 
-  // "عمارة ١٢ ميفيدا": the number goes along to the project's page.
+  // "عمارة ١٢ ميفيدا": the number goes along to the page where the building is opened.
   const asked = useMemo(() => splitBuildingQuery(query), [query]);
 
-  // Typing a name is looking for a project; typing a number, or nothing, shows buildings first.
-  const rows = useMemo<Row[]>(() => {
-    if (!results) return [];
-    const lit = results.filter((b) => b.members > 0);
-    const dark = results.filter((b) => b.members === 0);
-    const section = (key: string, text: string, list: Building[]): Row[] =>
-      list.length
+  const areas = useMemo(() => {
+    const words = asked.withoutNumber.length ? asked.withoutNumber : searchWords(query);
+    return directory.areas.filter((a) => {
+      if (a.compounds + a.districts + a.buildings === 0) return false;
+      if (kind === 'compound' || developerId) return false;
+      if (city && a.city !== city) return false;
+      if (area && a.area !== area) return false;
+      const hay = normalize(`${areaName(a)} ${a.city}`);
+      return !typed || words.every((w) => hay.includes(w));
+    });
+  }, [directory, asked, query, typed, kind, city, area, developerId]);
+  const developers = directory.developers.filter((d) => !typed || matchesChoice(d, query));
+
+  const rows = useMemo<Record<Tab, Row[]> | null>(() => {
+    if (!found) return null;
+    const more = (page: ProjectPage): Row[] =>
+      page.total > page.projects.length
         ? [
-            { type: 'heading', key, text: `${text} · ${toArabicDigits(list.length)}` },
-            ...list.map((building): Row => ({ type: 'building', key: building.id, building })),
+            {
+              type: 'more',
+              key: 'more',
+              text: `اعرض كمان · باقي ${toArabicDigits(page.total - page.projects.length)}`,
+              onPress: () => setLimit((l) => l + PAGE),
+            },
           ]
         : [];
-    const buildings = [...section('lit', 'ليها مجموعة', lit), ...section('dark', 'لسه من غير مجموعة', dark)];
-    const projects: Row[] = page.projects.length
-      ? [
-          { type: 'heading', key: 'projects', text: `مشاريع ومناطق · ${toArabicDigits(page.total)}` },
-          ...page.projects.map((project): Row => ({ type: 'project', key: project.id, project })),
-          ...(page.total > page.projects.length
-            ? [{ type: 'note', key: 'more', text: 'دي أول النتايج بس. اكتب الاسم عشان توصل لمشروعك.' } as const]
-            : []),
-        ]
-      : [];
-    return query.trim() && !asked.number ? [...projects, ...buildings] : [...buildings, ...projects];
-  }, [results, page, query, asked]);
+    const cities: Row[] = CITIES.map((c) => {
+      const inside = directory.areas.filter((a) => a.city === c);
+      const sum = (key: 'compounds' | 'buildings') => inside.reduce((n, a) => n + a[key], 0);
+      const facts = areaFacts({ compounds: sum('compounds'), districts: 0, buildings: sum('buildings') });
+      const areaCount = inside.filter((a) => a.compounds + a.districts + a.buildings > 0).length;
+      return {
+        type: 'city',
+        key: c,
+        city: c,
+        facts: [`المناطق: ${toArabicDigits(areaCount)}`, facts].filter(Boolean).join(' · '),
+      };
+    });
+    // A district named after its own area is already listed as that area.
+    const districts = found.districts.projects.filter((p) => !p.needsStreet);
+    return {
+      areas:
+        typed || filtered
+          ? [
+              ...areas.map((a): Row => ({ type: 'area', key: `${a.city}/${a.area}`, area: a, showCity: true })),
+              ...(districts.length
+                ? [{ type: 'heading', key: 'districts', text: 'أحياء' } as const, ...projectRows(districts)]
+                : []),
+            ]
+          : cities,
+      projects: [...projectRows(found.compounds.projects), ...more(found.compounds)],
+      developers: developers.map((developer) => ({ type: 'developer', key: developer.id, developer })),
+      buildings: buildingRows(found.buildings),
+    };
+  }, [found, directory, areas, developers, typed, filtered]);
 
-  const developer = developers.find((d) => d.id === developerId);
+  const tabs: { key: Tab; label: string; count?: number }[] = [
+    {
+      key: 'areas',
+      label: 'المناطق',
+      count: found
+        ? areas.length + (typed || filtered ? found.districts.projects.filter((p) => !p.needsStreet).length : 0)
+        : undefined,
+    },
+    { key: 'projects', label: 'المشاريع', count: found?.compounds.total },
+    // A filter describes a building, not a company.
+    ...(filtered ? [] : [{ key: 'developers' as const, label: 'المطوّرين', count: developers.length }]),
+    { key: 'buildings', label: 'العماير', count: found?.buildings.length },
+  ];
+  const countOf = (key: Tab) => tabs.find((t) => t.key === key)?.count ?? 0;
+  // Where a search lands by itself: a typed number is a building, an area's exact name is that area.
+  const exactArea = typed && areas.some((a) => normalize(a.area) === normalize(query));
+  const order: Tab[] =
+    asked.number && countOf('buildings')
+      ? ['buildings']
+      : exactArea || !(typed || filtered)
+        ? ['areas']
+        : ['projects', 'areas', 'developers', 'buildings'];
+  const tab: Tab =
+    picked && tabs.some((t) => t.key === picked.tab) && (picked.query === query || countOf(picked.tab) > 0)
+      ? picked.tab
+      : (order.find((k) => countOf(k) > 0) ?? 'areas');
+
+  const developer = directory.developers.find((d) => d.id === developerId);
   const active = [
-    kind ? { label: KIND_LABEL[kind], remove: () => setFilters({ ...filters, kind: undefined }) } : null,
-    city ? { label: city, remove: () => setFilters({ ...filters, city: undefined, area: undefined }) } : null,
-    area ? { label: area, remove: () => setFilters({ ...filters, area: undefined }) } : null,
+    kind ? { label: KIND_LABEL[kind], remove: () => filter({ ...filters, kind: undefined }) } : null,
+    city ? { label: city, remove: () => filter({ ...filters, city: undefined, area: undefined }) } : null,
+    area ? { label: area, remove: () => filter({ ...filters, area: undefined }) } : null,
     developer
-      ? { label: `المطوّر: ${developer.name}`, remove: () => setFilters({ ...filters, developerId: undefined }) }
+      ? { label: `المطوّر: ${developer.name}`, remove: () => filter({ ...filters, developerId: undefined }) }
       : null,
   ].filter((f) => f !== null);
 
-  // Typing a developer's name offers a one-tap way to see everything they built.
-  const suggested = developer || query.trim().length < 2 ? [] : developers.filter((d) => matchesChoice(d, query)).slice(0, 2);
-
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
-      <FlatList
-        data={rows}
-        keyExtractor={(row) => row.key}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
+      <DirectoryList
+        rows={rows && rows[tab]}
+        asked={asked}
+        header={
           <View style={{ gap: 14 }}>
             <UpdateBanner />
             {pendingInvite ? (
@@ -136,28 +211,12 @@ export default function Search() {
               </T>
             </View>
             <View style={styles.searchRow}>
-              <View style={styles.inputBox}>
-                <Icon name="search" size={22} color={colors.muted} />
-                <TextInput
-                  accessibilityLabel="اسم المشروع، المطوّر، المنطقة أو رقم العمارة"
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="مثال: بيت الوطن، بالم هيلز"
-                  placeholderTextColor={colors.muted}
-                  returnKeyType="search"
-                  style={styles.input}
-                />
-                {query ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="امسح البحث"
-                    onPress={() => setQuery('')}
-                    style={styles.clear}
-                  >
-                    <Icon name="close" size={18} color={colors.muted} />
-                  </Pressable>
-                ) : null}
-              </View>
+              <SearchBox
+                label="اسم المشروع، المطوّر، المنطقة أو رقم العمارة"
+                placeholder="مثال: بيت الوطن، بالم هيلز"
+                value={query}
+                onChange={search}
+              />
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setSheetOpen(true)}
@@ -165,7 +224,7 @@ export default function Search() {
               >
                 <Icon name="filter" size={20} color={active.length ? colors.onPrimary : colors.primary} />
                 <T weight="semi" size={15} color={active.length ? colors.onPrimary : colors.primary}>
-                  {active.length ? `فلتر · ${toArabicDigits(active.length)}` : 'فلتر'}
+                  {active.length ? `تصفية · ${toArabicDigits(active.length)}` : 'تصفية'}
                 </T>
               </Pressable>
             </View>
@@ -175,7 +234,7 @@ export default function Search() {
                   <Pressable
                     key={f.label}
                     accessibilityRole="button"
-                    accessibilityLabel={`شيل فلتر ${f.label}`}
+                    accessibilityLabel={`شيل ${f.label} من التصفية`}
                     onPress={f.remove}
                     style={styles.activeChip}
                   >
@@ -187,83 +246,23 @@ export default function Search() {
                 ))}
               </View>
             ) : null}
-            {suggested.map((d) => (
-              <Pressable
-                key={d.id}
-                accessibilityRole="button"
-                onPress={() => {
-                  setQuery('');
-                  setFilters({ ...filters, developerId: d.id });
-                }}
-                style={styles.suggest}
-              >
-                <Icon name="building" size={20} color={colors.primary} />
-                <T weight="semi" size={14} color={colors.primary} style={{ flex: 1 }}>
-                  {`كل عمارات المطوّر ${d.name}`}
-                </T>
-                <T size={12} color={colors.muted}>
-                  {d.nameEn}
-                </T>
-              </Pressable>
-            ))}
-            {results && !failed ? (
-              <T weight="semi" size={13} color={colors.muted}>
-                {`العماير: ${toArabicDigits(results.length)} · المشاريع والمناطق: ${toArabicDigits(page.total)}`}
-              </T>
-            ) : null}
+            <Segments items={tabs} value={tab} onChange={(key) => setPicked({ tab: key, query })} />
           </View>
         }
-        renderItem={({ item }) =>
-          item.type === 'heading' ? (
-            <T weight="semi" size={14} style={{ marginTop: 6 }}>
-              {item.text}
-            </T>
-          ) : item.type === 'note' ? (
-            <T size={13} color={colors.muted} center>
-              {item.text}
-            </T>
-          ) : item.type === 'project' ? (
-            <ProjectCard
-              project={item.project}
-              onPress={() =>
-                router.push({
-                  pathname: '/project/[id]',
-                  params: {
-                    id: item.project.id,
-                    // A digit that is part of the project's own name is not a building number.
-                    number: asked.number && !`${item.project.name} ${item.project.nameAr}`.includes(asked.number) ? asked.number : '',
-                    structure: asked.structure ?? '',
-                  },
-                })
+        empty={
+          failed
+            ? {
+                title: 'ما قدرناش نجيب البيانات',
+                text: 'اتأكد من النت وجرّب تاني.',
+                action: { label: 'جرّب تاني', onPress: () => setTick((t) => t + 1) },
               }
-            />
-          ) : (
-            <BuildingCard
-              building={item.building}
-              onPress={() => router.push({ pathname: '/building/[id]', params: { id: item.building.id } })}
-            />
-          )
+            : {
+                title: 'مش لاقيين حاجة بالاسم ده',
+                text: 'جرّب اسم تاني أو غيّر التصفية. ولو عمارتك مش موجودة، ضيفها.',
+                action: { label: 'ابدأ من الأول', onPress: clear },
+              }
         }
-        ListEmptyComponent={
-          results ? (
-            <View style={styles.empty}>
-              <T weight="semi" center>
-                {failed ? 'ما قدرناش نجيب العماير' : 'مش لاقيين حاجة بالاسم ده'}
-              </T>
-              <T size={13} color={colors.muted} center>
-                {failed
-                  ? 'اتأكد من النت وجرّب تاني.'
-                  : 'جرّب اسم تاني أو غيّر الفلتر. ولو عمارتك مش موجودة، ضيفها.'}
-              </T>
-              <Button
-                label={failed ? 'جرّب تاني' : 'امسح الفلاتر'}
-                variant="secondary"
-                onPress={failed ? () => setTick((t) => t + 1) : clear}
-              />
-            </View>
-          ) : undefined
-        }
-        ListFooterComponent={
+        footer={
           <Pressable accessibilityRole="button" onPress={() => router.push('/add-building')} style={styles.add}>
             <Icon name="plus" size={20} color={colors.primary} />
             <T weight="semi" size={15} color={colors.primary}>
@@ -275,10 +274,10 @@ export default function Search() {
       <FilterSheet
         open={sheetOpen}
         value={filters}
-        developers={developers}
+        developers={directory.developers}
         onClose={() => setSheetOpen(false)}
         onApply={(next) => {
-          setFilters(next);
+          filter(next);
           setSheetOpen(false);
         }}
       />
@@ -309,11 +308,11 @@ function FilterSheet({
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable accessibilityLabel="اقفل الفلتر" style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable accessibilityLabel="اقفل التصفية" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.sheet}>
           <View style={styles.grabber} />
           <T weight="bold" size={22}>
-            عمارتك فين؟
+            تصفية النتايج
           </T>
           <ScrollView
             contentContainerStyle={{ gap: 10 }}
@@ -393,7 +392,7 @@ function FilterSheet({
               </>
             ) : null}
           </ScrollView>
-          <Button label="اعرض العمارات" onPress={() => onApply(draft)} />
+          <Button label="اعرض النتايج" onPress={() => onApply(draft)} />
         </View>
       </View>
     </Modal>
@@ -402,34 +401,8 @@ function FilterSheet({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg, direction: 'rtl' },
-  list: { padding: 20, paddingBottom: 28, gap: 10 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  inputBox: {
-    flex: 1,
-    minWidth: 0,
-    height: 54,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingStart: 14,
-    paddingEnd: 6,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    backgroundColor: colors.surface,
-  },
-  clear: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    height: 50,
-    color: colors.ink,
-    fontFamily: fonts.regular,
-    fontSize: 16,
-    textAlign: 'right',
-    writingDirection: 'rtl',
-  },
   filterButton: {
     height: 54,
     flexDirection: 'row',
@@ -451,14 +424,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 22,
     backgroundColor: colors.mint,
-  },
-  empty: {
-    gap: 10,
-    padding: 20,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.dashed,
   },
   add: {
     marginTop: 8,
@@ -484,15 +449,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border },
-  suggest: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.mint,
-  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   half: { flexBasis: '47%', flexGrow: 1 },
 });

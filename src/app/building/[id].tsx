@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { buildingTitle, statusTag } from '@/components/BuildingCard';
+import { DirectoryLinks } from '@/components/DirectoryRow';
 import { Facade, litWindows } from '@/components/Logo';
 import { BackLink, Button, Card, Screen, T, Tag } from '@/components/ui';
 import { api } from '@/data/api';
-import { KIND_LABEL, locationLine } from '@/data/types';
+import { KIND_LABEL } from '@/data/types';
 import type { Building } from '@/data/types';
 import { colors, radius, toArabicDigits } from '@/theme';
 
@@ -59,10 +60,15 @@ export default function BuildingScreen() {
         <T weight="bold" size={26}>
           {buildingTitle(building)}
         </T>
-        <T color={colors.muted}>
-          {building.subtitle ? `${locationLine(building)} · ${building.subtitle}` : locationLine(building)}
-        </T>
       </View>
+      <DirectoryLinks
+        projectId={building.projectId}
+        projectName={building.place}
+        city={building.city}
+        area={building.area}
+        developerId={building.developerId}
+        developer={building.subtitle}
+      />
       <View style={styles.facts}>
         <Card style={styles.fact}>
           <T size={12} color={colors.muted}>

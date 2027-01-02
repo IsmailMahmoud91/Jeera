@@ -4,7 +4,7 @@ import { ApiError } from './errors';
 import type { JeeraApi } from './api';
 import { normalize, rankProjects, searchWords, splitBuildingQuery } from './normalize';
 import { DEMO_INVITE_LINK, SEED_BUILDINGS, SEED_DEVELOPERS, SEED_PROJECTS } from './seed';
-import { OTHER_AREA, toBuildingNames } from './types';
+import { CITIES, CITY_AREAS, OTHER_AREA, toBuildingNames } from './types';
 import type { Building, ChatMessage, ChatRoom, JoinRequest, Project } from './types';
 
 /**
@@ -148,7 +148,35 @@ export const mockApi: JeeraApi = {
     });
   },
 
-  async searchProjects(query, filters = {}) {
+  async getDirectory() {
+    const buildings = await allBuildings();
+    return {
+      areas: CITIES.flatMap((city) =>
+        CITY_AREAS[city].map((area) => {
+          const inside = (x: { city: string; area: string }) => x.city === city && x.area === area;
+          const projects = SEED_PROJECTS.filter(inside);
+          return {
+            city,
+            area,
+            compounds: projects.filter((p) => p.kind === 'compound').length,
+            districts: projects.filter((p) => p.kind === 'standalone').length,
+            buildings: buildings.filter(inside).length,
+          };
+        }),
+      ),
+      developers: SEED_DEVELOPERS.map((d) => ({
+        ...d,
+        projects: SEED_PROJECTS.filter((p) => p.developerId === d.id).length,
+        buildings: buildings.filter((b) => b.developerId === d.id).length,
+      })),
+    };
+  },
+
+  noteSearch() {
+    // Nobody reads search notes in demo mode.
+  },
+
+  async searchProjects(query, filters = {}, limit = 40) {
     const { words, withoutNumber, number } = splitBuildingQuery(query);
     const run = (wanted: string[]) =>
       SEED_PROJECTS.filter((p) => {
@@ -162,7 +190,7 @@ export const mockApi: JeeraApi = {
       });
     let found = run(words);
     if (!found.length && number && withoutNumber.length) found = run(withoutNumber);
-    return { projects: rankProjects(found, withoutNumber).slice(0, 40), total: found.length };
+    return { projects: rankProjects(found, withoutNumber).slice(0, limit), total: found.length };
   },
 
   async getProject(id) {

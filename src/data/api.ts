@@ -6,6 +6,7 @@ import type {
   ChatMessage,
   ChatRoom,
   Developer,
+  Directory,
   OpenBuildingInput,
   Project,
   ProjectPage,
@@ -41,7 +42,11 @@ export interface JeeraApi {
   /** Every developer people can search or filter by, in name order. */
   listDevelopers(): Promise<Developer[]>;
   /** Compounds and districts. A building number in the query is ignored when no project carries it. */
-  searchProjects(query: string, filters?: SearchFilters): Promise<ProjectPage>;
+  searchProjects(query: string, filters?: SearchFilters, limit?: number): Promise<ProjectPage>;
+  /** Every area and developer, with counts. */
+  getDirectory(): Promise<Directory>;
+  /** Notes what was searched and how much came back, so missing places can be added. */
+  noteSearch(query: string, filters: SearchFilters, results: number): void;
   getProject(id: string): Promise<Project | null>;
   /** Buildings people already opened inside a project. */
   listProjectBuildings(projectId: string): Promise<Building[]>;

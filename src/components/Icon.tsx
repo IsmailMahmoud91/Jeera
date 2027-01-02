@@ -17,7 +17,10 @@ export type IconName =
   | 'building'
   | 'people'
   | 'check'
-  | 'plus';
+  | 'plus'
+  | 'forward'
+  | 'pin'
+  | 'briefcase';
 
 /**
  * The app's icon set, drawn on a 24-unit grid with one stroke weight so they sit together.
@@ -78,6 +81,18 @@ export function Icon({ name, size = 24, color }: { name: IconName; size?: number
         <>
           <Circle cx={9} cy={8} r={3.2} {...line} />
           <Path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3A6 6 0 0 1 21 20" {...line} />
+        </>
+      ) : name === 'forward' ? (
+        <Path d="m15 5-7 7 7 7" {...line} />
+      ) : name === 'pin' ? (
+        <>
+          <Path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" {...line} />
+          <Circle cx={12} cy={9.5} r={2.5} {...line} />
+        </>
+      ) : name === 'briefcase' ? (
+        <>
+          <Rect x={3} y={8} width={18} height={12} rx={2.5} {...line} />
+          <Path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M3 13h18" {...line} />
         </>
       ) : name === 'check' ? (
         <Path d="m5 12.5 4.5 4.5L19 7.5" {...line} />

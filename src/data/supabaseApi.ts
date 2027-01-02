@@ -5,7 +5,8 @@ import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { rankProjects, searchWords, splitBuildingQuery } from './normalize';
 import { supabase } from './supabase';
-import type { Building, ChatMessage, ChatRoom, City, Developer, JoinRequest, Project, Role, SearchFilters, UnitType } from './types';
+import { CITIES, CITY_AREAS } from './types';
+import type { AreaSummary, Building, ChatMessage, ChatRoom, City, Developer, JoinRequest, Project, Role, SearchFilters, UnitType } from './types';
 
 const PROOFS = 'proofs';
 const CHAT = 'chat';
@@ -235,7 +236,7 @@ export const supabaseApi: JeeraApi = {
       .order('members', { ascending: false })
       .order('place')
       .order('building_label')
-      .limit(60);
+      .limit(200);
     if (filters.kind) q = q.eq('kind', filters.kind);
     if (filters.city) q = q.eq('city', filters.city);
     if (filters.city && filters.area) q = q.eq('area', filters.area);
@@ -246,10 +247,38 @@ export const supabaseApi: JeeraApi = {
     return (data as BuildingRow[]).map(toBuilding);
   },
 
-  async searchProjects(query, filters = {}) {
+  async getDirectory() {
+    const [areas, developers] = await Promise.all([db().rpc('directory_areas'), db().rpc('directory_developers')]);
+    if (areas.error) fail(areas.error);
+    if (developers.error) fail(developers.error);
+    const counts = new Map((areas.data as AreaSummary[]).map((a) => [`${a.city}/${a.area}`, a]));
+    return {
+      // Our own order, which starts with the areas people ask for most.
+      areas: CITIES.flatMap((city) => CITY_AREAS[city].map((area) => counts.get(`${city}/${area}`))).filter(
+        (a) => a !== undefined,
+      ),
+      developers: (
+        developers.data as { id: string; name: string; name_ar: string; projects: number; buildings: number }[]
+      )
+        .map((d) => ({
+          id: d.id,
+          name: d.name_ar || d.name,
+          nameEn: d.name,
+          projects: d.projects,
+          buildings: d.buildings,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'ar')),
+    };
+  },
+
+  noteSearch(query, filters, results) {
+    logSearch(query, filters, results);
+  },
+
+  async searchProjects(query, filters = {}, limit = 40) {
     const { words, withoutNumber, number } = splitBuildingQuery(query);
     const run = async (wanted: string[]) => {
-      let q = db().from('projects').select(PROJECT_COLS, { count: 'exact' }).order('name_ar').limit(200);
+      let q = db().from('projects').select(PROJECT_COLS, { count: 'exact' }).order('name_ar').limit(Math.max(200, limit));
       if (filters.kind) q = q.eq('kind', filters.kind);
       if (filters.city) q = q.eq('city', filters.city);
       if (filters.city && filters.area) q = q.eq('area', filters.area);
@@ -258,13 +287,10 @@ export const supabaseApi: JeeraApi = {
       const { data, error, count } = await q;
       if (error) fail(error);
       const found = (data as unknown as ProjectRow[]).map(toProject);
-      return { projects: rankProjects(found, withoutNumber).slice(0, 40), total: count ?? found.length };
+      return { projects: rankProjects(found, withoutNumber).slice(0, limit), total: count ?? found.length };
     };
     const page = await run(words);
-    const found = !page.total && number && withoutNumber.length ? await run(withoutNumber) : page;
-    // Zero here means a compound or area is missing from the catalogue.
-    logSearch(query, filters, found.total);
-    return found;
+    return !page.total && number && withoutNumber.length ? run(withoutNumber) : page;
   },
 
   async getProject(id) {
