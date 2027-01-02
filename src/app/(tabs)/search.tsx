@@ -4,21 +4,27 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
-import { DeveloperPicker, matchesDeveloper } from '@/components/DeveloperPicker';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { ProjectCard } from '@/components/ProjectCard';
+import { SearchPicker, matchesChoice } from '@/components/SearchPicker';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { Button, Notice, OptionRow, T } from '@/components/ui';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
-import type { Building, BuildingKind, City, Developer } from '@/data/types';
+import { splitBuildingQuery } from '@/data/normalize';
+import type { Building, BuildingKind, City, Developer, Project, ProjectPage } from '@/data/types';
 import { usePendingInvite } from '@/state/createDraft';
 import { colors, fonts, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
 
 type Filters = { kind?: BuildingKind; city?: City; area?: string; developerId?: string };
-type Row = { type: 'heading'; key: string; text: string } | { type: 'building'; key: string; building: Building };
+type Row =
+  | { type: 'heading'; key: string; text: string }
+  | { type: 'note'; key: string; text: string }
+  | { type: 'project'; key: string; project: Project }
+  | { type: 'building'; key: string; building: Building };
 
 export default function Search() {
   const pendingInvite = usePendingInvite();
@@ -26,6 +32,7 @@ export default function Search() {
   const [filters, setFilters] = useState<Filters>({});
   const [sheetOpen, setSheetOpen] = useState(false);
   const [results, setResults] = useState<Building[] | null>(null);
+  const [page, setPage] = useState<ProjectPage>({ projects: [], total: 0 });
   const [tick, setTick] = useState(0);
   const [failed, setFailed] = useState(false);
   const [developers, setDevelopers] = useState<Developer[]>([]);
@@ -44,16 +51,18 @@ export default function Search() {
 
   useEffect(() => {
     let alive = true;
-    api
-      .searchBuildings(query, { kind, city, area, developerId })
-      .then((found) => {
+    const wanted = { kind, city, area, developerId };
+    Promise.all([api.searchBuildings(query, wanted), api.searchProjects(query, wanted)])
+      .then(([found, projects]) => {
         if (!alive) return;
         setResults(found);
+        setPage(projects);
         setFailed(false);
       })
       .catch(() => {
         if (!alive) return;
         setResults([]);
+        setPage({ projects: [], total: 0 });
         setFailed(true);
       });
     return () => {
@@ -66,7 +75,10 @@ export default function Search() {
     setFilters({});
   };
 
-  // Buildings that already have a group come first, under their own heading.
+  // "عمارة ١٢ ميفيدا": the number goes along to the project's page.
+  const asked = useMemo(() => splitBuildingQuery(query), [query]);
+
+  // Typing a name is looking for a project; typing a number, or nothing, shows buildings first.
   const rows = useMemo<Row[]>(() => {
     if (!results) return [];
     const lit = results.filter((b) => b.members > 0);
@@ -78,8 +90,18 @@ export default function Search() {
             ...list.map((building): Row => ({ type: 'building', key: building.id, building })),
           ]
         : [];
-    return [...section('lit', 'ليها مجموعة', lit), ...section('dark', 'لسه من غير مجموعة', dark)];
-  }, [results]);
+    const buildings = [...section('lit', 'ليها مجموعة', lit), ...section('dark', 'لسه من غير مجموعة', dark)];
+    const projects: Row[] = page.projects.length
+      ? [
+          { type: 'heading', key: 'projects', text: `مشاريع ومناطق · ${toArabicDigits(page.total)}` },
+          ...page.projects.map((project): Row => ({ type: 'project', key: project.id, project })),
+          ...(page.total > page.projects.length
+            ? [{ type: 'note', key: 'more', text: 'دي أول النتايج بس. اكتب الاسم عشان توصل لمشروعك.' } as const]
+            : []),
+        ]
+      : [];
+    return query.trim() && !asked.number ? [...projects, ...buildings] : [...buildings, ...projects];
+  }, [results, page, query, asked]);
 
   const developer = developers.find((d) => d.id === developerId);
   const active = [
@@ -92,7 +114,7 @@ export default function Search() {
   ].filter((f) => f !== null);
 
   // Typing a developer's name offers a one-tap way to see everything they built.
-  const suggested = developer || query.trim().length < 2 ? [] : developers.filter((d) => matchesDeveloper(d, query)).slice(0, 2);
+  const suggested = developer || query.trim().length < 2 ? [] : developers.filter((d) => matchesChoice(d, query)).slice(0, 2);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
@@ -186,7 +208,7 @@ export default function Search() {
             ))}
             {results && !failed ? (
               <T weight="semi" size={13} color={colors.muted}>
-                {`${toArabicDigits(results.length)} نتيجة`}
+                {`العماير: ${toArabicDigits(results.length)} · المشاريع والمناطق: ${toArabicDigits(page.total)}`}
               </T>
             ) : null}
           </View>
@@ -196,6 +218,25 @@ export default function Search() {
             <T weight="semi" size={14} style={{ marginTop: 6 }}>
               {item.text}
             </T>
+          ) : item.type === 'note' ? (
+            <T size={13} color={colors.muted} center>
+              {item.text}
+            </T>
+          ) : item.type === 'project' ? (
+            <ProjectCard
+              project={item.project}
+              onPress={() =>
+                router.push({
+                  pathname: '/project/[id]',
+                  params: {
+                    id: item.project.id,
+                    // A digit that is part of the project's own name is not a building number.
+                    number: asked.number && !`${item.project.name} ${item.project.nameAr}`.includes(asked.number) ? asked.number : '',
+                    structure: asked.structure ?? '',
+                  },
+                })
+              }
+            />
           ) : (
             <BuildingCard
               building={item.building}
@@ -226,7 +267,7 @@ export default function Search() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/add-building')} style={styles.add}>
             <Icon name="plus" size={20} color={colors.primary} />
             <T weight="semi" size={15} color={colors.primary}>
-              مش لاقي عمارتك؟ ضيف عمارة جديدة
+              مش لاقي مشروعك أو منطقتك؟ ضيف عمارتك
             </T>
           </Pressable>
         }
@@ -305,23 +346,15 @@ function FilterSheet({
                 <T weight="semi" size={13} color={colors.muted}>
                   {`المنطقة في ${draft.city}`}
                 </T>
-                <View style={styles.grid}>
-                  <OptionRow
-                    label="كل المناطق"
-                    selected={!draft.area}
-                    onPress={() => setDraft({ ...draft, area: undefined })}
-                    style={styles.half}
-                  />
-                  {CITY_AREAS[draft.city].map((a) => (
-                    <OptionRow
-                      key={a}
-                      label={a}
-                      selected={draft.area === a}
-                      onPress={() => setDraft({ ...draft, area: a })}
-                      style={styles.half}
-                    />
-                  ))}
-                </View>
+                <SearchPicker
+                  key={draft.city}
+                  choices={CITY_AREAS[draft.city].map((a) => ({ id: a, name: a }))}
+                  value={draft.area}
+                  onChange={(a) => setDraft({ ...draft, area: a })}
+                  noneLabel="كل المناطق"
+                  label="دوّر على منطقة"
+                  placeholder="اكتب اسم المنطقة"
+                />
               </>
             ) : null}
             <T weight="semi" size={13} color={colors.muted}>
@@ -349,11 +382,13 @@ function FilterSheet({
                 <T weight="semi" size={13} color={colors.muted}>
                   المطوّر العقاري
                 </T>
-                <DeveloperPicker
-                  developers={developers}
+                <SearchPicker
+                  choices={developers}
                   value={draft.developerId}
                   onChange={(id) => setDraft({ ...draft, developerId: id })}
                   noneLabel="كل المطوّرين"
+                  label="دوّر على مطوّر"
+                  placeholder="اكتب اسم المطوّر، مثال: بالم هيلز"
                 />
               </>
             ) : null}

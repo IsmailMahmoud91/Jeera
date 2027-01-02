@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BackLink, Button, Chip, Field, Screen, T } from '@/components/ui';
-import { DeveloperPicker } from '@/components/DeveloperPicker';
+import { SearchPicker } from '@/components/SearchPicker';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
 import type { BuildingKind, BuildingStatus, City, Developer } from '@/data/types';
@@ -106,7 +106,14 @@ export default function AddBuilding() {
           <T weight="semi" size={13}>
             المطوّر العقاري (اختياري)
           </T>
-          <DeveloperPicker developers={developers} value={developerId} onChange={setDeveloperId} noneLabel="مش عارف" />
+          <SearchPicker
+            choices={developers}
+            value={developerId}
+            onChange={setDeveloperId}
+            noneLabel="مش عارف"
+            label="دوّر على مطوّر"
+            placeholder="اكتب اسم المطوّر، مثال: بالم هيلز"
+          />
         </View>
       ) : null}
       <Field label="رقم العمارة" value={number} onChangeText={setNumber} placeholder="مثال: ١٤٢" />
@@ -126,11 +133,14 @@ export default function AddBuilding() {
         <T weight="semi" size={13}>
           {`المنطقة في ${city}`}
         </T>
-        <View style={styles.chips}>
-          {CITY_AREAS[city].map((a) => (
-            <Chip key={a} label={a} selected={area === a} onPress={() => setArea(a)} />
-          ))}
-        </View>
+        <SearchPicker
+          key={city}
+          choices={CITY_AREAS[city].map((a) => ({ id: a, name: a }))}
+          value={area}
+          onChange={(a) => a && setArea(a)}
+          label="دوّر على منطقة"
+          placeholder="اكتب اسم المنطقة"
+        />
       </View>
 
       <View style={{ gap: 6 }}>

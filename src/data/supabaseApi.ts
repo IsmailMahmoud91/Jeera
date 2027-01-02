@@ -3,14 +3,14 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { ApiError } from './errors';
 import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
-import { searchWords } from './normalize';
+import { rankProjects, searchWords, splitBuildingQuery } from './normalize';
 import { supabase } from './supabase';
-import type { Building, ChatMessage, ChatRoom, City, Developer, JoinRequest, Role, SearchFilters, UnitType } from './types';
+import type { Building, ChatMessage, ChatRoom, City, Developer, JoinRequest, Project, Role, SearchFilters, UnitType } from './types';
 
 const PROOFS = 'proofs';
 const CHAT = 'chat';
 const BUILDING_COLS =
-  'id, kind, building_label, place, subtitle, developer_id, city, area, status, delivery, members';
+  'id, kind, building_label, place, subtitle, developer_id, project_id, city, area, status, delivery, members';
 const REQUEST_COLS =
   'id, building_id, mode, unit_type, unit, role, proof_path, invite_link, status, reject_reason, created_at';
 
@@ -21,6 +21,7 @@ interface BuildingRow {
   place: string;
   subtitle: string;
   developer_id: string | null;
+  project_id: string | null;
   city: string;
   area: string;
   status: Building['status'];
@@ -49,11 +50,41 @@ const toBuilding = (r: BuildingRow): Building => ({
   place: r.place,
   subtitle: r.subtitle,
   developerId: r.developer_id ?? undefined,
+  projectId: r.project_id ?? undefined,
   city: r.city as City,
   area: r.area,
   status: r.status,
   delivery: r.delivery ?? undefined,
   members: r.members,
+});
+
+const PROJECT_COLS =
+  'id, kind, name, name_ar, developer_id, status, city, area, needs_street, developers (name, name_ar)';
+
+interface ProjectRow {
+  id: string;
+  kind: Project['kind'];
+  name: string;
+  name_ar: string;
+  developer_id: string | null;
+  status: Project['status'] | null;
+  city: string;
+  area: string;
+  needs_street: boolean;
+  developers: { name: string; name_ar: string } | null;
+}
+
+const toProject = (r: ProjectRow): Project => ({
+  id: r.id,
+  kind: r.kind,
+  name: r.name,
+  nameAr: r.name_ar,
+  developer: r.developers ? r.developers.name_ar || r.developers.name : '',
+  developerId: r.developer_id ?? undefined,
+  status: r.status ?? undefined,
+  city: r.city as City,
+  area: r.area,
+  needsStreet: r.needs_street,
 });
 
 const toRequest = (r: RequestRow): JoinRequest => ({
@@ -212,8 +243,60 @@ export const supabaseApi: JeeraApi = {
     for (const word of searchWords(query)) q = q.ilike('search_text', `%${escapeLike(word)}%`);
     const { data, error } = await q;
     if (error) fail(error);
-    logSearch(query, filters, data.length);
     return (data as BuildingRow[]).map(toBuilding);
+  },
+
+  async searchProjects(query, filters = {}) {
+    const { words, withoutNumber, number } = splitBuildingQuery(query);
+    const run = async (wanted: string[]) => {
+      let q = db().from('projects').select(PROJECT_COLS, { count: 'exact' }).order('name_ar').limit(200);
+      if (filters.kind) q = q.eq('kind', filters.kind);
+      if (filters.city) q = q.eq('city', filters.city);
+      if (filters.city && filters.area) q = q.eq('area', filters.area);
+      if (filters.developerId && isUuid(filters.developerId)) q = q.eq('developer_id', filters.developerId);
+      for (const word of wanted) q = q.ilike('search_text', `%${escapeLike(word)}%`);
+      const { data, error, count } = await q;
+      if (error) fail(error);
+      const found = (data as unknown as ProjectRow[]).map(toProject);
+      return { projects: rankProjects(found, withoutNumber).slice(0, 40), total: count ?? found.length };
+    };
+    const page = await run(words);
+    const found = !page.total && number && withoutNumber.length ? await run(withoutNumber) : page;
+    // Zero here means a compound or area is missing from the catalogue.
+    logSearch(query, filters, found.total);
+    return found;
+  },
+
+  async getProject(id) {
+    if (!isUuid(id)) return null;
+    const { data, error } = await db().from('projects').select(PROJECT_COLS).eq('id', id).maybeSingle();
+    if (error) fail(error);
+    return data ? toProject(data as unknown as ProjectRow) : null;
+  },
+
+  async listProjectBuildings(projectId) {
+    if (!isUuid(projectId)) return [];
+    const { data, error } = await db()
+      .from('buildings')
+      .select(BUILDING_COLS)
+      .eq('project_id', projectId)
+      .order('members', { ascending: false })
+      .order('building_label')
+      .limit(60);
+    if (error) fail(error);
+    return (data as BuildingRow[]).map(toBuilding);
+  },
+
+  async openBuilding(input) {
+    const { data, error } = await db().rpc('open_building', {
+      p_project: input.projectId,
+      p_structure: input.structure,
+      p_number: input.number,
+      p_street: input.street ?? '',
+      p_status: input.status ?? null,
+    });
+    if (error) fail(error);
+    return data as string;
   },
 
   async listDevelopers() {

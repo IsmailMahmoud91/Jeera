@@ -4,37 +4,47 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { OptionRow, T } from '@/components/ui';
 import { normalize, searchWords } from '@/data/normalize';
-import type { Developer } from '@/data/types';
 import { colors, fonts, radius } from '@/theme';
 
 const SHOWN = 6;
 
-/** Whether what was typed names this developer, in Arabic or English. */
-export const matchesDeveloper = (d: Developer, text: string) => {
+export interface Choice {
+  id: string;
+  name: string;
+  nameEn?: string;
+}
+
+/** Whether what was typed names this choice, in Arabic or English. */
+export const matchesChoice = (d: Choice, text: string) => {
   const words = searchWords(text);
-  const hay = normalize(`${d.name} ${d.nameEn}`);
+  const hay = normalize(`${d.name} ${d.nameEn ?? ''}`);
   return words.length > 0 && words.every((w) => hay.includes(w));
 };
 
 /**
- * Pick one developer from a long list: a few are shown, and typing narrows them.
- * `noneLabel` is the choice for "no developer", worded by the screen that uses it.
+ * Pick one thing from a long list: a few are shown, and typing narrows them.
+ * `noneLabel` is the choice for "none of them"; leave it out when one must be picked.
  */
-export function DeveloperPicker({
-  developers,
+export function SearchPicker({
+  choices,
   value,
   onChange,
   noneLabel,
+  label,
+  placeholder,
 }: {
-  developers: Developer[];
+  choices: Choice[];
   value?: string;
   onChange: (id?: string) => void;
-  noneLabel: string;
+  noneLabel?: string;
+  /** What is being looked for, for screen readers. */
+  label: string;
+  placeholder: string;
 }) {
   const [text, setText] = useState('');
-  const found = text.trim() ? developers.filter((d) => matchesDeveloper(d, text)) : developers;
+  const found = text.trim() ? choices.filter((d) => matchesChoice(d, text)) : choices;
   // The chosen one stays in view even when it is far down the list.
-  const chosen = developers.find((d) => d.id === value);
+  const chosen = choices.find((d) => d.id === value);
   const shown = [...(chosen ? [chosen] : []), ...found.filter((d) => d.id !== value)].slice(0, SHOWN);
 
   return (
@@ -42,16 +52,18 @@ export function DeveloperPicker({
       <View style={styles.box}>
         <Icon name="search" size={20} color={colors.muted} />
         <TextInput
-          accessibilityLabel="دوّر على مطوّر"
+          accessibilityLabel={label}
           value={text}
           onChangeText={setText}
-          placeholder="اكتب اسم المطوّر، مثال: بالم هيلز"
+          placeholder={placeholder}
           placeholderTextColor={colors.muted}
           style={styles.input}
         />
       </View>
       <View style={styles.grid}>
-        <OptionRow label={noneLabel} selected={!value} onPress={() => onChange(undefined)} style={styles.half} />
+        {noneLabel ? (
+          <OptionRow label={noneLabel} selected={!value} onPress={() => onChange(undefined)} style={styles.half} />
+        ) : null}
         {shown.map((d) => (
           <OptionRow
             key={d.id}
@@ -65,11 +77,11 @@ export function DeveloperPicker({
       </View>
       {text.trim() && found.length === 0 ? (
         <T size={13} color={colors.muted}>
-          مفيش مطوّر بالاسم ده عندنا لسه.
+          مفيش حاجة بالاسم ده عندنا لسه.
         </T>
       ) : found.length > shown.length ? (
         <T size={13} color={colors.muted}>
-          اكتب الاسم عشان تلاقي باقي المطوّرين.
+          اكتب الاسم عشان تلاقي الباقي.
         </T>
       ) : null}
     </View>

@@ -34,7 +34,7 @@ export default function BuildingScreen() {
   if (building === null) {
     return (
       <Screen>
-        <BackLink label="رجوع للبحث" />
+        <BackLink />
         <T weight="bold" size={22}>
           ما قدرناش نفتح العمارة دي
         </T>
@@ -50,7 +50,7 @@ export default function BuildingScreen() {
 
   return (
     <Screen scroll style={{ gap: 16 }}>
-      <BackLink label="رجوع للبحث" />
+      <BackLink />
       <View style={{ gap: 8 }}>
         <View style={styles.head}>
           <Facade lit={litWindows(building.members)} size={72} ground={colors.surface} />

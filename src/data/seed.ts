@@ -1,5 +1,6 @@
 import { normalize } from './normalize';
-import type { Building, Developer } from './types';
+import catalog from './catalog.json';
+import type { Building, Developer, Project } from './types';
 
 /**
  * Demo seed. Project and sector names are real (collected from public listings and
@@ -27,44 +28,30 @@ const RAW_BUILDINGS: Building[] = [
 /** Placeholder invite shown in demo mode after approval. Not a real group. */
 export const DEMO_INVITE_LINK = 'https://chat.whatsapp.com/';
 
-/** A starting list. Keep in sync with the rows inserted in supabase/migrations/0006_developers.sql. */
-const DEVELOPER_NAMES: [en: string, ar: string][] = [
-  ['Palm Hills', 'بالم هيلز'],
-  ['SODIC', 'سوديك'],
-  ['Emaar Misr', 'إعمار مصر'],
-  ['Talaat Moustafa Group', 'طلعت مصطفى'],
-  ['Mountain View', 'ماونتن ڤيو'],
-  ['Hyde Park Developments', 'هايد بارك'],
-  ['Orascom Development', 'أوراسكوم للتنمية'],
-  ['Ora Developers', 'أورا'],
-  ['Hassan Allam Properties', 'حسن علام'],
-  ['Madinet Masr', 'مدينة مصر'],
-  ['Tatweer Misr', 'تطوير مصر'],
-  ['Al Ahly Sabbour', 'الأهلي صبور'],
-  ['Misr Italia Properties', 'مصر إيطاليا'],
-  ['La Vista Developments', 'لافيستا'],
-  ['Marakez', 'مراكز'],
-  ['City Edge Developments', 'سيتي إيدج'],
-  ['LMD', 'إل إم دي'],
-  ['IL Cazar Developments', 'الكازار'],
-  ['Dorra Group', 'درة'],
-  ['Iwan Developments', 'إيوان'],
-  ['Al Marasem Development', 'المراسم'],
-  ['New Giza', 'نيو جيزة'],
-  ['Inertia', 'إنرشيا'],
-  ['Khozam Developments', 'خزام'],
-  ['The Marq', 'ذا مارك'],
-  ['Amlak', 'أملاك'],
-];
+/** The same catalogue the database gets, generated from data/ by scripts/build-data.mjs. */
+const developerId = (en: string) => `dev-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-export const SEED_DEVELOPERS: Developer[] = DEVELOPER_NAMES.map(([en, ar]) => ({
-  id: `dev-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-  name: ar,
-  nameEn: en,
-})).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+export const SEED_DEVELOPERS: Developer[] = catalog.developers
+  .map(({ en, ar }) => ({ id: developerId(en), name: ar, nameEn: en }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 
-/** The sample buildings name their developer in English; link each to its row. */
+export const SEED_PROJECTS: Project[] = catalog.projects.map((p, i) => ({
+  id: `project-${i}`,
+  kind: p.kind as Project['kind'],
+  name: p.name,
+  nameAr: p.nameAr,
+  developer: SEED_DEVELOPERS.find((d) => d.nameEn === p.developer)?.name ?? '',
+  developerId: p.developer ? developerId(p.developer) : undefined,
+  status: (p.status ?? undefined) as Project['status'],
+  city: p.city as Project['city'],
+  area: p.area,
+  needsStreet: p.street,
+}));
+
+/** The sample buildings take their project's developer. */
 export const SEED_BUILDINGS: Building[] = RAW_BUILDINGS.map((b) => {
-  const developer = SEED_DEVELOPERS.find((d) => normalize(d.nameEn) === normalize(b.subtitle));
-  return developer ? { ...b, subtitle: developer.name, developerId: developer.id } : b;
+  const project = SEED_PROJECTS.find((p) => p.city === b.city && normalize(p.name) === normalize(b.place));
+  return project
+    ? { ...b, projectId: project.id, subtitle: project.developer, developerId: project.developerId }
+    : { ...b, subtitle: '' };
 });

@@ -5,7 +5,7 @@ name: Over-the-air update
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**']
+    paths: ['src/**', 'assets/**', 'data/**']
   workflow_dispatch:
 
 concurrency:

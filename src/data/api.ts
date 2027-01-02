@@ -6,6 +6,9 @@ import type {
   ChatMessage,
   ChatRoom,
   Developer,
+  OpenBuildingInput,
+  Project,
+  ProjectPage,
   JoinRequest,
   NewChatMessage,
   NewBuildingInput,
@@ -37,6 +40,13 @@ export interface JeeraApi {
   searchBuildings(query: string, filters?: SearchFilters): Promise<Building[]>;
   /** Every developer people can search or filter by, in name order. */
   listDevelopers(): Promise<Developer[]>;
+  /** Compounds and districts. A building number in the query is ignored when no project carries it. */
+  searchProjects(query: string, filters?: SearchFilters): Promise<ProjectPage>;
+  getProject(id: string): Promise<Project | null>;
+  /** Buildings people already opened inside a project. */
+  listProjectBuildings(projectId: string): Promise<Building[]>;
+  /** The building with this number in the project, made on the spot if nobody asked for it before. */
+  openBuilding(input: OpenBuildingInput): Promise<string>;
   getBuilding(id: string): Promise<Building | null>;
   addBuilding(input: NewBuildingInput): Promise<Building>;
 

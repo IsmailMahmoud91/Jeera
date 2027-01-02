@@ -2,9 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ApiError } from './errors';
 import type { JeeraApi } from './api';
-import { normalize, searchWords } from './normalize';
-import { DEMO_INVITE_LINK, SEED_BUILDINGS, SEED_DEVELOPERS } from './seed';
-import type { Building, ChatMessage, ChatRoom, JoinRequest } from './types';
+import { normalize, rankProjects, searchWords, splitBuildingQuery } from './normalize';
+import { DEMO_INVITE_LINK, SEED_BUILDINGS, SEED_DEVELOPERS, SEED_PROJECTS } from './seed';
+import { OTHER_AREA, toBuildingNames } from './types';
+import type { Building, ChatMessage, ChatRoom, JoinRequest, Project } from './types';
 
 /**
  * Demo backend: everything stays on this device and there are no other users.
@@ -96,6 +97,9 @@ const preview = (m: StoredMessage) =>
 const roomMessages = (roomId: string, stored: Record<string, StoredMessage[]>): StoredMessage[] =>
   [...(stored[roomId] ?? []), ...welcome(roomId)].sort((x, y) => y.createdAt - x.createdAt);
 
+const projectHay = (p?: Project) =>
+  p ? `${p.name} ${p.nameAr} ${p.name.replace(/ /g, '')} ${p.nameAr.replace(/ /g, '')}` : '';
+
 const listeners = new Set<(phone: string | null) => void>();
 const emit = (phone: string | null) => listeners.forEach((l) => l(phone));
 
@@ -138,10 +142,63 @@ export const mockApi: JeeraApi = {
       if (words.length === 0) return true;
       const developer = SEED_DEVELOPERS.find((d) => d.id === b.developerId);
       const hay = normalize(
-        `${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle} ${developer?.nameEn ?? ''}`,
+        `${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle} ${developer?.nameEn ?? ''} ${projectHay(SEED_PROJECTS.find((p) => p.id === b.projectId))}`,
       );
       return words.every((w) => hay.includes(w));
     });
+  },
+
+  async searchProjects(query, filters = {}) {
+    const { words, withoutNumber, number } = splitBuildingQuery(query);
+    const run = (wanted: string[]) =>
+      SEED_PROJECTS.filter((p) => {
+        if (filters.kind && p.kind !== filters.kind) return false;
+        if (filters.city && p.city !== filters.city) return false;
+        if (filters.city && filters.area && p.area !== filters.area) return false;
+        if (filters.developerId && p.developerId !== filters.developerId) return false;
+        const english = SEED_DEVELOPERS.find((d) => d.id === p.developerId)?.nameEn ?? '';
+        const hay = normalize(`${projectHay(p)} ${p.area} ${p.city} ${p.developer} ${english}`);
+        return wanted.every((w) => hay.includes(w));
+      });
+    let found = run(words);
+    if (!found.length && number && withoutNumber.length) found = run(withoutNumber);
+    return { projects: rankProjects(found, withoutNumber).slice(0, 40), total: found.length };
+  },
+
+  async getProject(id) {
+    return SEED_PROJECTS.find((p) => p.id === id) ?? null;
+  },
+
+  async listProjectBuildings(projectId) {
+    return (await allBuildings()).filter((b) => b.projectId === projectId);
+  },
+
+  async openBuilding(input) {
+    const project = SEED_PROJECTS.find((p) => p.id === input.projectId);
+    const names = project && toBuildingNames(project, input);
+    if (!project || !names) throw new ApiError('unknown');
+    const same = (await allBuildings()).find(
+      (b) =>
+        b.city === project.city &&
+        normalize(b.buildingLabel) === normalize(names.label) &&
+        normalize(b.place) === normalize(names.place),
+    );
+    if (same) return same.id;
+    const building: Building = {
+      id: `user-${Date.now()}`,
+      kind: project.kind,
+      buildingLabel: names.label,
+      place: names.place,
+      subtitle: project.developer,
+      developerId: project.developerId,
+      projectId: project.id,
+      city: project.city,
+      area: project.area,
+      status: input.status ?? (project.status === 'under_construction' ? 'under_construction' : 'delivered'),
+      members: 0,
+    };
+    await writeJson(K_BUILDINGS, [building, ...(await readJson<Building[]>(K_BUILDINGS, []))]);
+    return building.id;
   },
 
   async listDevelopers() {
@@ -270,7 +327,7 @@ export const mockApi: JeeraApi = {
         title: `${b.buildingLabel} · ${b.place}`,
         subtitle: `${b.area} · ${b.city}`,
       };
-      const area: ChatRoom = { id: `a:${b.city}:${b.area}`, kind: 'area', title: `جيران ${b.area}`, subtitle: b.city };
+      const area: ChatRoom = { id: `a:${b.city}:${b.area}`, kind: 'area', title: `جيران ${b.area === OTHER_AREA ? b.city : b.area}`, subtitle: b.city };
       for (const room of [own, area]) {
         if (rooms.some((r) => r.id === room.id)) continue;
         const last = roomMessages(room.id, stored).find((m) => !m.deleted);

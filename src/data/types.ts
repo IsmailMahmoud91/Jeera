@@ -1,3 +1,5 @@
+import areas from '../../data/areas.json';
+
 /** How the building is organised. Where it is (e.g. Beit Al Watan) is the area, not the kind. */
 export type BuildingKind = 'compound' | 'standalone';
 export type BuildingStatus = 'under_construction' | 'delivered';
@@ -13,6 +15,7 @@ export interface Building {
   /** The developer's name as shown to people, or empty when the building has none. */
   subtitle: string;
   developerId?: string;
+  projectId?: string;
   /** City, then the area inside it. An area name can repeat across cities (e.g. بيت الوطن). */
   city: City;
   area: string;
@@ -23,24 +26,25 @@ export interface Building {
   members: number;
 }
 
-export const CITIES = ['القاهرة الجديدة', 'الشيخ زايد', '٦ أكتوبر', 'القاهرة'] as const;
+export const CITIES = [
+  'القاهرة الجديدة',
+  'القاهرة',
+  'الجيزة',
+  'الشيخ زايد',
+  '٦ أكتوبر',
+  'العاصمة الجديدة',
+  'القليوبية',
+] as const;
 export type City = (typeof CITIES)[number];
 
 export const OTHER_AREA = 'مناطق أخرى';
 
-/**
- * Areas inside each city. Keep in sync with the public.areas rows in supabase/migrations.
- * A starting list: extend it as the real building data is imported.
- */
-export const CITY_AREAS: Record<City, readonly string[]> = {
-  'القاهرة الجديدة': ['بيت الوطن', 'التجمع الأول', 'التجمع الخامس', 'التجمع السادس', OTHER_AREA],
-  'الشيخ زايد': ['بيت الوطن', 'زايد الجديدة', 'أحياء الشيخ زايد', OTHER_AREA],
-  '٦ أكتوبر': ['بيت الوطن', 'طريق الواحات', 'حدائق أكتوبر', 'أكتوبر الجديدة', OTHER_AREA],
-  'القاهرة': ['مدينة المستقبل', 'الشروق', 'هليوبوليس الجديدة', 'مصر الجديدة', OTHER_AREA],
-};
+/** Areas inside each city, from data/areas.json. The database gets the same list (scripts/build-data.mjs). */
+export const CITY_AREAS: Record<City, readonly string[]> = areas;
 
-/** "بيت الوطن · القاهرة الجديدة" */
-export const locationLine = (b: { city: City; area: string }) => `${b.area} · ${b.city}`;
+/** "بيت الوطن · القاهرة الجديدة", or just the city when the area is not one of ours. */
+export const locationLine = (b: { city: City; area: string }) =>
+  b.area === OTHER_AREA ? b.city : `${b.area} · ${b.city}`;
 
 /** What the person has in the building. Keep in sync with the unit_type check in supabase/migrations. */
 export const UNIT_TYPES = [
@@ -95,6 +99,56 @@ export interface Developer {
   /** As the company writes it, e.g. "Palm Hills". */
   nameEn: string;
 }
+
+/**
+ * What people search for first: a compound, or a district of individually built buildings.
+ * Their own building is opened inside it by number, because no list of building numbers exists.
+ */
+export interface Project {
+  id: string;
+  kind: BuildingKind;
+  /** As it is written on the gate: usually English for a compound. */
+  name: string;
+  nameAr: string;
+  developer: string;
+  developerId?: string;
+  status?: 'delivered' | 'partial' | 'under_construction';
+  city: City;
+  area: string;
+  /** An ordinary city area, where a building needs its street as well as its number. */
+  needsStreet: boolean;
+}
+
+/** Keeps "97 Hills" in its own order inside Arabic text, which would turn it into "Hills 97". */
+export const ltr = (text: string) => `\u2066${text}\u2069`;
+
+export interface ProjectPage {
+  projects: Project[];
+  total: number;
+}
+
+export const STRUCTURES = ['عمارة', 'فيلا', 'برج'] as const;
+export type Structure = (typeof STRUCTURES)[number];
+
+export interface OpenBuildingInput {
+  projectId: string;
+  structure: Structure;
+  number: string;
+  street?: string;
+  status?: BuildingStatus;
+}
+
+/** The names a building gets, as public.open_building() writes them. null when something is missing. */
+export const toBuildingNames = (project: Project, input: Omit<OpenBuildingInput, 'projectId'>) => {
+  const number = input.number.trim().replace(/\s+/g, ' ').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const street = (input.street ?? '').trim().replace(/\s+/g, ' ').replace(/^شارع /, '');
+  if (!/^[٠-٩A-Za-zء-ي][٠-٩A-Za-zء-ي /-]{0,11}$/.test(number)) return null;
+  if (project.needsStreet && street.length < 2) return null;
+  return {
+    label: `${input.structure} ${number}`,
+    place: project.needsStreet ? `شارع ${street}، ${project.name}` : project.name,
+  };
+};
 
 export interface NewBuildingInput {
   kind: BuildingKind;
