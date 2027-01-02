@@ -8,6 +8,10 @@ on:
     paths: ['src/**', 'assets/**', 'data/**']
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 concurrency:
   group: ota-${{ github.ref }}
   cancel-in-progress: false
@@ -22,6 +26,28 @@ jobs:
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      # New screens may need the new database. Send them only after this push's migrations worked.
+      - name: Wait for the database
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- supabase/migrations 2>/dev/null; then echo "No database change."; exit 0; fi
+          for i in $(seq 1 40); do
+            state=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow supabase.yml --commit "$GITHUB_SHA" --limit 1 --json status,conclusion -q '.[0] | .status + " " + (.conclusion // "")')
+            echo "$state"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "::error::The database update failed, so the app was not updated. Re-run 'Database migrations', then this workflow."; exit 1 ;;
+            esac
+            sleep 10
+          done
+          # Nothing ran: the push only touched files the database workflow ignores, or it is stuck.
+          echo "::error::The database update did not finish in time."; exit 1
 
       - name: Skip until updates are configured
         id: ready

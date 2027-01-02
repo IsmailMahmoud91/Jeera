@@ -27,7 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Looking up the tool's latest version sometimes hits GitHub's rate limit, so try again once.
       - uses: supabase/setup-cli@v1
+        id: cli
+        continue-on-error: true
+        with:
+          version: latest
+
+      - if: steps.cli.outcome == 'failure'
+        run: sleep 45
+
+      - uses: supabase/setup-cli@v1
+        if: steps.cli.outcome == 'failure'
         with:
           version: latest
 
