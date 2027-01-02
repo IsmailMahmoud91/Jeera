@@ -10,8 +10,9 @@ export interface Building {
   buildingLabel: string;
   /** Compound name, or the sector / district for a standalone building, e.g. "شمال بيت الوطن C" */
   place: string;
-  /** Optional extra line, e.g. the developer */
+  /** The developer's name as shown to people, or empty when the building has none. */
   subtitle: string;
+  developerId?: string;
   /** City, then the area inside it. An area name can repeat across cities (e.g. بيت الوطن). */
   city: City;
   area: string;
@@ -86,8 +87,18 @@ export interface NewRequestInput {
   inviteLink?: string;
 }
 
+/** A real-estate developer. Keep in sync with public.developers in supabase/migrations. */
+export interface Developer {
+  id: string;
+  /** The name people see: Arabic when we have it. */
+  name: string;
+  /** As the company writes it, e.g. "Palm Hills". */
+  nameEn: string;
+}
+
 export interface NewBuildingInput {
   kind: BuildingKind;
+  developerId?: string;
   buildingLabel: string;
   place: string;
   city: City;
@@ -100,6 +111,7 @@ export interface SearchFilters {
   city?: City;
   /** Only meaningful together with city. */
   area?: string;
+  developerId?: string;
 }
 
 export const KIND_LABEL: Record<BuildingKind, string> = {

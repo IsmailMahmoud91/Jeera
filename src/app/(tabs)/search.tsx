@@ -4,19 +4,20 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BuildingCard } from '@/components/BuildingCard';
+import { DeveloperPicker, matchesDeveloper } from '@/components/DeveloperPicker';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { Button, Notice, OptionRow, T } from '@/components/ui';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
-import type { Building, BuildingKind, City } from '@/data/types';
+import type { Building, BuildingKind, City, Developer } from '@/data/types';
 import { usePendingInvite } from '@/state/createDraft';
 import { colors, fonts, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
 
-type Filters = { kind?: BuildingKind; city?: City; area?: string };
+type Filters = { kind?: BuildingKind; city?: City; area?: string; developerId?: string };
 type Row = { type: 'heading'; key: string; text: string } | { type: 'building'; key: string; building: Building };
 
 export default function Search() {
@@ -27,7 +28,16 @@ export default function Search() {
   const [results, setResults] = useState<Building[] | null>(null);
   const [tick, setTick] = useState(0);
   const [failed, setFailed] = useState(false);
-  const { kind, city, area } = filters;
+  const [developers, setDevelopers] = useState<Developer[]>([]);
+  const { kind, city, area, developerId } = filters;
+
+  // Without the list the screen still works: only the developer filter is missing.
+  useEffect(() => {
+    api
+      .listDevelopers()
+      .then(setDevelopers)
+      .catch(() => undefined);
+  }, []);
 
   // Re-run when coming back to the tab, so a building the user just added shows up.
   useFocusEffect(useCallback(() => setTick((t) => t + 1), []));
@@ -35,7 +45,7 @@ export default function Search() {
   useEffect(() => {
     let alive = true;
     api
-      .searchBuildings(query, { kind, city, area })
+      .searchBuildings(query, { kind, city, area, developerId })
       .then((found) => {
         if (!alive) return;
         setResults(found);
@@ -49,7 +59,7 @@ export default function Search() {
     return () => {
       alive = false;
     };
-  }, [query, kind, city, area, tick]);
+  }, [query, kind, city, area, developerId, tick]);
 
   const clear = () => {
     setQuery('');
@@ -71,11 +81,18 @@ export default function Search() {
     return [...section('lit', 'ليها مجموعة', lit), ...section('dark', 'لسه من غير مجموعة', dark)];
   }, [results]);
 
+  const developer = developers.find((d) => d.id === developerId);
   const active = [
     kind ? { label: KIND_LABEL[kind], remove: () => setFilters({ ...filters, kind: undefined }) } : null,
     city ? { label: city, remove: () => setFilters({ ...filters, city: undefined, area: undefined }) } : null,
     area ? { label: area, remove: () => setFilters({ ...filters, area: undefined }) } : null,
+    developer
+      ? { label: `المطوّر: ${developer.name}`, remove: () => setFilters({ ...filters, developerId: undefined }) }
+      : null,
   ].filter((f) => f !== null);
+
+  // Typing a developer's name offers a one-tap way to see everything they built.
+  const suggested = developer || query.trim().length < 2 ? [] : developers.filter((d) => matchesDeveloper(d, query)).slice(0, 2);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
@@ -100,10 +117,10 @@ export default function Search() {
               <View style={styles.inputBox}>
                 <Icon name="search" size={22} color={colors.muted} />
                 <TextInput
-                  accessibilityLabel="اسم المشروع، المنطقة أو رقم العمارة"
+                  accessibilityLabel="اسم المشروع، المطوّر، المنطقة أو رقم العمارة"
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="مثال: بيت الوطن، عمارة ١٢"
+                  placeholder="مثال: بيت الوطن، بالم هيلز"
                   placeholderTextColor={colors.muted}
                   returnKeyType="search"
                   style={styles.input}
@@ -148,6 +165,25 @@ export default function Search() {
                 ))}
               </View>
             ) : null}
+            {suggested.map((d) => (
+              <Pressable
+                key={d.id}
+                accessibilityRole="button"
+                onPress={() => {
+                  setQuery('');
+                  setFilters({ ...filters, developerId: d.id });
+                }}
+                style={styles.suggest}
+              >
+                <Icon name="building" size={20} color={colors.primary} />
+                <T weight="semi" size={14} color={colors.primary} style={{ flex: 1 }}>
+                  {`كل عمارات المطوّر ${d.name}`}
+                </T>
+                <T size={12} color={colors.muted}>
+                  {d.nameEn}
+                </T>
+              </Pressable>
+            ))}
             {results && !failed ? (
               <T weight="semi" size={13} color={colors.muted}>
                 {`${toArabicDigits(results.length)} نتيجة`}
@@ -198,6 +234,7 @@ export default function Search() {
       <FilterSheet
         open={sheetOpen}
         value={filters}
+        developers={developers}
         onClose={() => setSheetOpen(false)}
         onApply={(next) => {
           setFilters(next);
@@ -212,11 +249,13 @@ export default function Search() {
 function FilterSheet({
   open,
   value,
+  developers,
   onClose,
   onApply,
 }: {
   open: boolean;
   value: Filters;
+  developers: Developer[];
   onClose: () => void;
   onApply: (next: Filters) => void;
 }) {
@@ -235,7 +274,11 @@ function FilterSheet({
           <T weight="bold" size={22}>
             عمارتك فين؟
           </T>
-          <ScrollView contentContainerStyle={{ gap: 10 }} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={{ gap: 10 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             <T weight="semi" size={13} color={colors.muted}>
               المدينة
             </T>
@@ -301,6 +344,19 @@ function FilterSheet({
                 />
               ))}
             </View>
+            {developers.length ? (
+              <>
+                <T weight="semi" size={13} color={colors.muted}>
+                  المطوّر العقاري
+                </T>
+                <DeveloperPicker
+                  developers={developers}
+                  value={draft.developerId}
+                  onChange={(id) => setDraft({ ...draft, developerId: id })}
+                  noneLabel="كل المطوّرين"
+                />
+              </>
+            ) : null}
           </ScrollView>
           <Button label="اعرض العمارات" onPress={() => onApply(draft)} />
         </View>
@@ -393,6 +449,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   grabber: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  suggest: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.mint,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   half: { flexBasis: '47%', flexGrow: 1 },
 });

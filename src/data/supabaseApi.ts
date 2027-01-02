@@ -5,11 +5,12 @@ import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { searchWords } from './normalize';
 import { supabase } from './supabase';
-import type { Building, ChatMessage, ChatRoom, City, JoinRequest, Role, SearchFilters, UnitType } from './types';
+import type { Building, ChatMessage, ChatRoom, City, Developer, JoinRequest, Role, SearchFilters, UnitType } from './types';
 
 const PROOFS = 'proofs';
 const CHAT = 'chat';
-const BUILDING_COLS = 'id, kind, building_label, place, subtitle, city, area, status, delivery, members';
+const BUILDING_COLS =
+  'id, kind, building_label, place, subtitle, developer_id, city, area, status, delivery, members';
 const REQUEST_COLS =
   'id, building_id, mode, unit_type, unit, role, proof_path, invite_link, status, reject_reason, created_at';
 
@@ -19,6 +20,7 @@ interface BuildingRow {
   building_label: string;
   place: string;
   subtitle: string;
+  developer_id: string | null;
   city: string;
   area: string;
   status: Building['status'];
@@ -46,6 +48,7 @@ const toBuilding = (r: BuildingRow): Building => ({
   buildingLabel: r.building_label,
   place: r.place,
   subtitle: r.subtitle,
+  developerId: r.developer_id ?? undefined,
   city: r.city as City,
   area: r.area,
   status: r.status,
@@ -99,6 +102,9 @@ let searchLogTimer: ReturnType<typeof setTimeout> | undefined;
  * places are missing. Only the last search is kept once typing has stopped, and a
  * failure here never affects the search itself.
  */
+// Filled by listDevelopers, so a logged search can name the developer it was narrowed to.
+const developerNames = new Map<string, string>();
+
 function logSearch(query: string, filters: SearchFilters, results: number) {
   clearTimeout(searchLogTimer);
   const text = query.trim().slice(0, 80);
@@ -106,7 +112,13 @@ function logSearch(query: string, filters: SearchFilters, results: number) {
   searchLogTimer = setTimeout(() => {
     db()
       .from('search_logs')
-      .insert({ query: text, city: filters.city ?? null, area: filters.area ?? null, results })
+      .insert({
+        query: text,
+        city: filters.city ?? null,
+        area: filters.area ?? null,
+        developer: developerNames.get(filters.developerId ?? '') ?? null,
+        results,
+      })
       .then(
         () => undefined,
         () => undefined,
@@ -196,11 +208,22 @@ export const supabaseApi: JeeraApi = {
     if (filters.kind) q = q.eq('kind', filters.kind);
     if (filters.city) q = q.eq('city', filters.city);
     if (filters.city && filters.area) q = q.eq('area', filters.area);
+    if (filters.developerId && isUuid(filters.developerId)) q = q.eq('developer_id', filters.developerId);
     for (const word of searchWords(query)) q = q.ilike('search_text', `%${escapeLike(word)}%`);
     const { data, error } = await q;
     if (error) fail(error);
     logSearch(query, filters, data.length);
     return (data as BuildingRow[]).map(toBuilding);
+  },
+
+  async listDevelopers() {
+    const { data, error } = await db().from('developers').select('id, name, name_ar').limit(500);
+    if (error) fail(error);
+    const developers = (data as { id: string; name: string; name_ar: string }[])
+      .map((d): Developer => ({ id: d.id, name: d.name_ar || d.name, nameEn: d.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    for (const d of developers) developerNames.set(d.id, d.nameEn);
+    return developers;
   },
 
   async getBuilding(id) {
@@ -217,6 +240,7 @@ export const supabaseApi: JeeraApi = {
         kind: input.kind,
         building_label: input.buildingLabel,
         place: input.place,
+        developer_id: input.developerId && isUuid(input.developerId) ? input.developerId : null,
         city: input.city,
         area: input.area,
         status: input.status,

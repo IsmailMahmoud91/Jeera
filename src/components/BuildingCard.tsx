@@ -42,6 +42,11 @@ export function BuildingCard({ building, onPress }: { building: Building; onPres
             {groupLine(building)}
           </T>
         </View>
+        {building.subtitle ? (
+          <T size={13} color={colors.muted} numberOfLines={1}>
+            {`المطوّر: ${building.subtitle}`}
+          </T>
+        ) : null}
       </View>
     </Pressable>
   );

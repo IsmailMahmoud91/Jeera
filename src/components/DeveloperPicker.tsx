@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { OptionRow, T } from '@/components/ui';
+import { normalize, searchWords } from '@/data/normalize';
+import type { Developer } from '@/data/types';
+import { colors, fonts, radius } from '@/theme';
+
+const SHOWN = 6;
+
+/** Whether what was typed names this developer, in Arabic or English. */
+export const matchesDeveloper = (d: Developer, text: string) => {
+  const words = searchWords(text);
+  const hay = normalize(`${d.name} ${d.nameEn}`);
+  return words.length > 0 && words.every((w) => hay.includes(w));
+};
+
+/**
+ * Pick one developer from a long list: a few are shown, and typing narrows them.
+ * `noneLabel` is the choice for "no developer", worded by the screen that uses it.
+ */
+export function DeveloperPicker({
+  developers,
+  value,
+  onChange,
+  noneLabel,
+}: {
+  developers: Developer[];
+  value?: string;
+  onChange: (id?: string) => void;
+  noneLabel: string;
+}) {
+  const [text, setText] = useState('');
+  const found = text.trim() ? developers.filter((d) => matchesDeveloper(d, text)) : developers;
+  // The chosen one stays in view even when it is far down the list.
+  const chosen = developers.find((d) => d.id === value);
+  const shown = [...(chosen ? [chosen] : []), ...found.filter((d) => d.id !== value)].slice(0, SHOWN);
+
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={styles.box}>
+        <Icon name="search" size={20} color={colors.muted} />
+        <TextInput
+          accessibilityLabel="دوّر على مطوّر"
+          value={text}
+          onChangeText={setText}
+          placeholder="اكتب اسم المطوّر، مثال: بالم هيلز"
+          placeholderTextColor={colors.muted}
+          style={styles.input}
+        />
+      </View>
+      <View style={styles.grid}>
+        <OptionRow label={noneLabel} selected={!value} onPress={() => onChange(undefined)} style={styles.half} />
+        {shown.map((d) => (
+          <OptionRow
+            key={d.id}
+            label={d.name}
+            hint={d.nameEn}
+            selected={value === d.id}
+            onPress={() => onChange(d.id)}
+            style={styles.half}
+          />
+        ))}
+      </View>
+      {text.trim() && found.length === 0 ? (
+        <T size={13} color={colors.muted}>
+          مفيش مطوّر بالاسم ده عندنا لسه.
+        </T>
+      ) : found.length > shown.length ? (
+        <T size={13} color={colors.muted}>
+          اكتب الاسم عشان تلاقي باقي المطوّرين.
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: {
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  half: { flexBasis: '47%', flexGrow: 1 },
+});

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError } from './errors';
 import type { JeeraApi } from './api';
 import { normalize, searchWords } from './normalize';
-import { DEMO_INVITE_LINK, SEED_BUILDINGS } from './seed';
+import { DEMO_INVITE_LINK, SEED_BUILDINGS, SEED_DEVELOPERS } from './seed';
 import type { Building, ChatMessage, ChatRoom, JoinRequest } from './types';
 
 /**
@@ -134,10 +134,18 @@ export const mockApi: JeeraApi = {
       if (filters.kind && b.kind !== filters.kind) return false;
       if (filters.city && b.city !== filters.city) return false;
       if (filters.city && filters.area && b.area !== filters.area) return false;
+      if (filters.developerId && b.developerId !== filters.developerId) return false;
       if (words.length === 0) return true;
-      const hay = normalize(`${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle}`);
+      const developer = SEED_DEVELOPERS.find((d) => d.id === b.developerId);
+      const hay = normalize(
+        `${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle} ${developer?.nameEn ?? ''}`,
+      );
       return words.every((w) => hay.includes(w));
     });
+  },
+
+  async listDevelopers() {
+    return SEED_DEVELOPERS;
   },
 
   async getBuilding(id) {
@@ -150,7 +158,8 @@ export const mockApi: JeeraApi = {
       kind: input.kind,
       buildingLabel: input.buildingLabel,
       place: input.place,
-      subtitle: '',
+      subtitle: SEED_DEVELOPERS.find((d) => d.id === input.developerId)?.name ?? '',
+      developerId: input.developerId,
       city: input.city,
       area: input.area,
       status: input.status,

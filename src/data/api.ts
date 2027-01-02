@@ -5,6 +5,7 @@ import type {
   Building,
   ChatMessage,
   ChatRoom,
+  Developer,
   JoinRequest,
   NewChatMessage,
   NewBuildingInput,
@@ -34,6 +35,8 @@ export interface JeeraApi {
 
   // ---- buildings
   searchBuildings(query: string, filters?: SearchFilters): Promise<Building[]>;
+  /** Every developer people can search or filter by, in name order. */
+  listDevelopers(): Promise<Developer[]>;
   getBuilding(id: string): Promise<Building | null>;
   addBuilding(input: NewBuildingInput): Promise<Building>;
 

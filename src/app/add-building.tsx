@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BackLink, Button, Chip, Field, Screen, T } from '@/components/ui';
+import { DeveloperPicker } from '@/components/DeveloperPicker';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
-import type { BuildingKind, BuildingStatus, City } from '@/data/types';
+import type { BuildingKind, BuildingStatus, City, Developer } from '@/data/types';
 import { colors } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
@@ -23,7 +24,16 @@ export default function AddBuilding() {
     setArea(CITY_AREAS[next][0]);
   };
   const [status, setStatus] = useState<BuildingStatus>('under_construction');
+  const [developers, setDevelopers] = useState<Developer[]>([]);
+  const [developerId, setDeveloperId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api
+      .listDevelopers()
+      .then(setDevelopers)
+      .catch(() => undefined);
+  }, []);
   const [error, setError] = useState(false);
 
   const ready = place.trim() !== '' && number.trim() !== '';
@@ -34,6 +44,8 @@ export default function AddBuilding() {
     setError(false);
     try {
       const building = await api.addBuilding({
+        // A standalone building has no developer, whatever was picked before switching kind.
+        developerId: kind === 'compound' ? developerId : undefined,
         kind,
         place: place.trim(),
         buildingLabel: `عمارة ${number.trim()}`,
@@ -89,6 +101,14 @@ export default function AddBuilding() {
         onChangeText={setPlace}
         placeholder={kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: شمال بيت الوطن C'}
       />
+      {kind === 'compound' && developers.length ? (
+        <View style={{ gap: 6 }}>
+          <T weight="semi" size={13}>
+            المطوّر العقاري (اختياري)
+          </T>
+          <DeveloperPicker developers={developers} value={developerId} onChange={setDeveloperId} noneLabel="مش عارف" />
+        </View>
+      ) : null}
       <Field label="رقم العمارة" value={number} onChangeText={setNumber} placeholder="مثال: ١٤٢" />
 
       <View style={{ gap: 6 }}>
