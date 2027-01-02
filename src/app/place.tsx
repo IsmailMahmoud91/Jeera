@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DirectoryList, buildingRows, projectRows } from '@/components/DirectoryList';
+import { DirectoryList, buildingsByPlace, projectsByArea } from '@/components/DirectoryList';
 import type { Row } from '@/components/DirectoryList';
 import { matchesChoice } from '@/components/SearchPicker';
 import { SearchBox } from '@/components/SearchBox';
@@ -69,9 +69,10 @@ export default function PlaceScreen() {
 
   const rows: Record<Tab, Row[]> = {
     areas: shownAreas.map((a) => ({ type: 'area', key: a.area, area: a, showCity: false })),
-    buildings: buildingRows(shownBuildings),
-    projects: projectRows(compounds),
-    districts: projectRows(districts),
+    buildings: buildingsByPlace(shownBuildings),
+    // Inside one area every compound shares the heading, so only a whole city needs them.
+    projects: projectsByArea(compounds, buildings).filter((r) => !area || r.type !== 'heading'),
+    districts: projectsByArea(districts, buildings).filter((r) => !area || r.type !== 'heading'),
   };
 
   return (

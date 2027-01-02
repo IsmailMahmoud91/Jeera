@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BackLink, Button, Chip, Field, Screen, T } from '@/components/ui';
+import { ProjectCard } from '@/components/ProjectCard';
 import { SearchPicker } from '@/components/SearchPicker';
 import { api } from '@/data/api';
 import { CITIES, CITY_AREAS, KIND_LABEL } from '@/data/types';
-import type { BuildingKind, BuildingStatus, City, Developer } from '@/data/types';
+import type { BuildingKind, BuildingStatus, City, Developer, Project } from '@/data/types';
 import { colors } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
@@ -36,6 +37,24 @@ export default function AddBuilding() {
       .catch(() => undefined);
   }, []);
   const [error, setError] = useState(false);
+
+  // Before a new place is made, show the ones we have under that name.
+  const [known, setKnown] = useState<Project[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const name = place.trim();
+    const timer = setTimeout(() => {
+      if (name.length < 2) return setKnown([]);
+      api
+        .searchProjects(name, {}, 3)
+        .then((page) => alive && setKnown(page.projects))
+        .catch(() => undefined);
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [place]);
 
   const ready = place.trim() !== '' && number.trim() !== '';
 
@@ -101,6 +120,20 @@ export default function AddBuilding() {
         onChangeText={setPlace}
         placeholder={kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: شمال بيت الوطن C'}
       />
+      {known.length ? (
+        <View style={{ gap: 8 }}>
+          <T weight="semi" size={14}>
+            موجود عندنا قبل كده؟ اختاره بدل ما تضيفه تاني
+          </T>
+          {known.map((p) => (
+            <ProjectCard
+              key={p.id}
+              project={p}
+              onPress={() => router.push({ pathname: '/project/[id]', params: { id: p.id, number } })}
+            />
+          ))}
+        </View>
+      ) : null}
       {developers.length ? (
         <View style={{ gap: 6 }}>
           <T weight="semi" size={13}>

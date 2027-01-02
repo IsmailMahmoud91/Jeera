@@ -51,3 +51,17 @@ export const rankProjects = <P extends { name: string; nameAr: string }>(project
   };
   return [...projects].sort((a, b) => score(a) - score(b) || a.nameAr.localeCompare(b.nameAr, 'ar'));
 };
+
+/**
+ * What makes two building labels the same building: "عمارة J 195", "عمارة j-195" and
+ * "عمارة J١٩٥". Must stay identical to public.jeera_building_key() in
+ * supabase/migrations/0020_same_building.sql.
+ */
+export const buildingKey = (label: string) => normalize(label).replace(/[\s-]+/g, '');
+
+/** "126C" and "C126" are usually one plot written two ways: worth asking, not worth assuming. */
+export const looseNumber = (number: string) => {
+  const key = buildingKey(number);
+  const m = /^(\d+)([a-zء-ي])$/.exec(key);
+  return m ? `${m[2]}${m[1]}` : key;
+};

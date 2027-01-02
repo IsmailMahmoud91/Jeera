@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ApiError } from './errors';
 import type { JeeraApi } from './api';
-import { normalize, rankProjects, searchWords, splitBuildingQuery } from './normalize';
+import { buildingKey, normalize, rankProjects, searchWords, splitBuildingQuery } from './normalize';
 import { SEED_BUILDINGS, SEED_DEVELOPERS, SEED_PROJECTS } from './seed';
 import { CITIES, CITY_AREAS, OTHER_AREA, toBuildingNames } from './types';
 import type { Building, ChatMessage, ChatRoom, JoinRequest, Project } from './types';
@@ -218,7 +218,7 @@ export const mockApi: JeeraApi = {
     const same = (await allBuildings()).find(
       (b) =>
         b.city === project.city &&
-        normalize(b.buildingLabel) === normalize(names.label) &&
+        buildingKey(b.buildingLabel) === buildingKey(names.label) &&
         normalize(b.place) === normalize(names.place),
     );
     if (same) return same.id;
@@ -233,7 +233,7 @@ export const mockApi: JeeraApi = {
       projectId: project.id,
       city: project.city,
       area: project.area,
-      status: input.status ?? (project.status === 'under_construction' ? 'under_construction' : 'delivered'),
+      status: input.status ?? (project.status === 'under_construction' || project.status === 'delivered' ? project.status : undefined),
       members: 0,
     };
     await writeJson(K_BUILDINGS, [building, ...(await readJson<Building[]>(K_BUILDINGS, []))]);
@@ -249,6 +249,22 @@ export const mockApi: JeeraApi = {
   },
 
   async addBuilding(input) {
+    const known = SEED_PROJECTS.find(
+      (p) =>
+        p.city === input.city && !p.needsStreet && [p.name, p.nameAr].some((n) => buildingKey(n) === buildingKey(input.place)),
+    );
+    if (known) {
+      const number = input.buildingLabel.replace(/^عمارة /, '');
+      const id = await this.openBuilding({ ...input, projectId: known.id, structure: 'عمارة', number });
+      return (await this.getBuilding(id)) as Building;
+    }
+    const same = (await allBuildings()).find(
+      (b) =>
+        b.city === input.city &&
+        buildingKey(b.buildingLabel) === buildingKey(input.buildingLabel) &&
+        buildingKey(b.place) === buildingKey(input.place),
+    );
+    if (same) return same;
     const building: Building = {
       id: `user-${Date.now()}`,
       kind: input.kind,

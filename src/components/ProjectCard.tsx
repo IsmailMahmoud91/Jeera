@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { T } from '@/components/ui';
 import { locationLine, ltr } from '@/data/types';
 import type { Project } from '@/data/types';
-import { colors, radius } from '@/theme';
+import { colors, radius, toArabicDigits } from '@/theme';
 
 export const PROJECT_STATUS: Record<NonNullable<Project['status']>, string> = {
   delivered: 'متسلّم',
@@ -13,11 +13,21 @@ export const PROJECT_STATUS: Record<NonNullable<Project['status']>, string> = {
 };
 
 /** A compound or a district: the step before a person's own building. */
-export function ProjectCard({ project, onPress }: { project: Project; onPress: () => void }) {
+export function ProjectCard({
+  project,
+  buildings = 0,
+  onPress,
+}: {
+  project: Project;
+  /** How many of its buildings are in the app, when the page knows. */
+  buildings?: number;
+  onPress: () => void;
+}) {
   const facts = [
     // An area that stands for itself would only repeat its own name.
     project.area === project.nameAr ? project.city : locationLine(project),
     project.status ? PROJECT_STATUS[project.status] : null,
+    buildings ? `العماير:\u00A0${toArabicDigits(buildings)}` : null,
   ].filter(Boolean);
   return (
     <Pressable

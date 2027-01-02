@@ -233,7 +233,7 @@ export const supabaseApi: JeeraApi = {
       .order('members', { ascending: false })
       .order('place')
       .order('building_label')
-      .limit(200);
+      .limit(1000);
     if (filters.kind) q = q.eq('kind', filters.kind);
     if (filters.city) q = q.eq('city', filters.city);
     if (filters.city && filters.area) q = q.eq('area', filters.area);
@@ -321,7 +321,7 @@ export const supabaseApi: JeeraApi = {
       .eq('project_id', projectId)
       .order('members', { ascending: false })
       .order('building_label')
-      .limit(60);
+      .limit(1000);
     if (error) fail(error);
     return (data as BuildingRow[]).map(toBuilding);
   },

@@ -47,6 +47,13 @@ const buildings = lines('buildings.txt').map((l) => l.split('|')).map(([c, place
   return { city: c, area: project.area, kind: project.kind, place, label: `عمارة ${digits(number)}`, developer, status: STATUS[status] };
 });
 
+const seen = new Map();
+for (const b of buildings) {
+  const key = `${b.city}|${b.place}|${b.label.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/[\s-]+/g, '')}`;
+  if (seen.has(key)) fail(`the same building twice: ${b.place} ${b.label} (${seen.get(key)} / ${b.developer})`);
+  seen.set(key, b.developer);
+}
+
 writeFileSync(new URL('../src/data/catalog.json', import.meta.url), JSON.stringify({ developers, projects, buildings }));
 
 const q = (v) => (v === null ? 'null' : typeof v === 'boolean' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);

@@ -19,7 +19,16 @@ export const buildingTitle = (b: Building) => `${b.buildingLabel} · ${b.place}`
 export const groupLine = (b: Building) =>
   b.members > 0 ? `${toArabicDigits(b.members)} جار منوّرين` : 'لسه ضلمة';
 
-export function BuildingCard({ building, onPress }: { building: Building; onPress: () => void }) {
+export function BuildingCard({
+  building,
+  onPress,
+  under,
+}: {
+  building: Building;
+  onPress: () => void;
+  /** What the heading above already says, so a long list does not repeat it on every card. */
+  under?: 'place' | 'place and developer';
+}) {
   const tag = statusTag(building);
   const hasGroup = building.members > 0;
   return (
@@ -31,12 +40,14 @@ export function BuildingCard({ building, onPress }: { building: Building; onPres
       <Facade lit={litWindows(building.members)} />
       <View style={styles.body}>
         <T weight="semi" size={16}>
-          {buildingTitle(building)}
+          {under ? building.buildingLabel : buildingTitle(building)}
         </T>
-        <T size={13} color={colors.muted}>
-          {locationLine(building)}
-        </T>
-        {building.subtitle ? (
+        {under ? null : (
+          <T size={13} color={colors.muted}>
+            {locationLine(building)}
+          </T>
+        )}
+        {building.subtitle && under !== 'place and developer' ? (
           <T size={13} color={colors.muted} numberOfLines={1}>
             {`المطوّر: ${building.subtitle}`}
           </T>
