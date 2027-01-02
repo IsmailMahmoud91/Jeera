@@ -28,19 +28,6 @@
       "expo-router",
       "expo-font",
       [
-        "expo-share-intent",
-        {
-          "iosActivationRules": {
-            "NSExtensionActivationSupportsText": true,
-            "NSExtensionActivationSupportsWebURLWithMaxCount": 1
-          },
-          "androidIntentFilters": [
-            "text/*"
-          ],
-          "iosShareExtensionDisplayName": "جيرة"
-        }
-      ],
-      [
         "expo-audio",
         {
           "microphonePermission": "جيرة محتاجة الميكروفون عشان تسجّل رسالة صوتية لجيرانك."
@@ -53,23 +40,6 @@
     "backgroundColor": "#DAD6F1",
     "extra": {
       "eas": {
-        "build": {
-          "experimental": {
-            "ios": {
-              "appExtensions": [
-                {
-                  "targetName": "ShareExtension",
-                  "bundleIdentifier": "app.jeera.mobile.share-extension",
-                  "entitlements": {
-                    "com.apple.security.application-groups": [
-                      "group.app.jeera.mobile"
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        },
         "projectId": "35df6317-ef5a-4b94-b7da-40b80e219072"
       }
     },

@@ -16,7 +16,7 @@ type StepId = 'unit' | 'role' | 'proof';
 /**
  * Join an existing group, or create the first one when the building has none.
  * One question per screen: the unit, the person's role, and the proof. A new group is
- * created straight away with its own chat; a WhatsApp link can be added later by the admin.
+ * created straight away with its own chat.
  */
 export default function JoinScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

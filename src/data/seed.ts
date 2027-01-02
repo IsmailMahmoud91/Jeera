@@ -25,8 +25,6 @@ const RAW_BUILDINGS: Building[] = [
   { id: 'zayed-h8-7', kind: 'standalone', buildingLabel: 'عمارة ٧', place: 'الحي التامن', subtitle: '', city: 'الشيخ زايد', area: 'أحياء الشيخ زايد', status: 'delivered', members: 0 },
 ];
 
-/** Placeholder invite shown in demo mode after approval. Not a real group. */
-export const DEMO_INVITE_LINK = 'https://chat.whatsapp.com/';
 
 /** The same catalogue the database gets, generated from data/ by scripts/build-data.mjs. */
 const developerId = (en: string) => `dev-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;

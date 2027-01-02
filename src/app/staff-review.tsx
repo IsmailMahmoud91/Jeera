@@ -8,7 +8,7 @@ export default function StaffReview() {
   return (
     <ReviewList
       title="مراجعة المجموعات الجديدة"
-      subtitle="اتأكد من الإثبات. رابط الواتساب اختياري، ولو موجود اتأكد إنه لمجموعة العمارة فعلاً."
+      subtitle="اتأكد إن الإثبات للعمارة دي فعلاً قبل ما تقبل."
       emptyText="مفيش مجموعات جديدة مستنية مراجعة."
       load={load}
     />

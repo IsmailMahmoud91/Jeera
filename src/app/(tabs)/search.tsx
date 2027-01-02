@@ -16,7 +16,6 @@ import { api } from '@/data/api';
 import { normalize, searchWords, splitBuildingQuery } from '@/data/normalize';
 import { CITIES, CITY_AREAS, KIND_LABEL, areaName } from '@/data/types';
 import type { Building, BuildingKind, City, Developer, Directory, ProjectPage } from '@/data/types';
-import { usePendingInvite } from '@/state/createDraft';
 import { colors, radius, toArabicDigits } from '@/theme';
 
 const KINDS = Object.keys(KIND_LABEL) as BuildingKind[];
@@ -33,7 +32,6 @@ interface Found {
 
 /** Home: the whole directory in four tabs. Typing or filtering narrows every tab at once. */
 export default function Home() {
-  const pendingInvite = usePendingInvite();
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<Filters>({});
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -208,9 +206,6 @@ export default function Home() {
         header={
           <View style={{ gap: 14 }}>
             <UpdateBanner />
-            {pendingInvite ? (
-              <Notice>معاك رابط مجموعة واتساب جاهز. افتح «لوحة المشرف» لعمارتك من «مجموعاتي»، والرابط هيتحط لوحده.</Notice>
-            ) : null}
             <View style={styles.brand}>
               <Logo size={32} />
               <T weight="bold" size={22} color={colors.primary}>

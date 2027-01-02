@@ -2,12 +2,10 @@ import { BalooBhaijaan2_800ExtraBold } from '@expo-google-fonts/baloo-bhaijaan-2
 import { Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold } from '@expo-google-fonts/tajawal';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { ShareIntentProvider } from 'expo-share-intent';
 import { StatusBar } from 'expo-status-bar';
 import { I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ShareCatcher } from '@/components/ShareCatcher';
 import { SessionProvider } from '@/state/session';
 import { colors } from '@/theme';
 
@@ -27,14 +25,11 @@ export default function RootLayout() {
   if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
-    <ShareIntentProvider>
     <SafeAreaProvider>
       <SessionProvider>
-        <ShareCatcher />
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       </SessionProvider>
     </SafeAreaProvider>
-    </ShareIntentProvider>
   );
 }

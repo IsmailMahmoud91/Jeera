@@ -1,4 +1,3 @@
-import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -66,22 +65,7 @@ export default function StatusScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [request, setRequest] = useState<JoinRequest | null | undefined>(undefined);
   const [building, setBuilding] = useState<Building | null>(null);
-  const [linkError, setLinkError] = useState(false);
-  const [hasWhatsApp, setHasWhatsApp] = useState(false);
   const [chatError, setChatError] = useState(false);
-
-  const approved = request?.status === 'approved';
-  useEffect(() => {
-    if (!approved) return;
-    let alive = true;
-    api
-      .getInviteLink(id)
-      .then((link) => alive && setHasWhatsApp(Boolean(link)))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [approved, id]);
 
   useEffect(() => {
     let alive = true;
@@ -140,14 +124,6 @@ export default function StatusScreen() {
           : 'اتقبلت في المجموعة'
         : 'الطلب ما اتقبلش';
 
-  const openGroup = async () => {
-    setLinkError(false);
-    const link = await api.getInviteLink(request.id).catch(() => null);
-    if (!link) return setLinkError(true);
-    const url = link.startsWith('http') ? link : `https://${link}`;
-    Linking.openURL(url).catch(() => setLinkError(true));
-  };
-
   const openChat = async () => {
     setChatError(false);
     const rooms = await api.listChatRooms().catch(() => []);
@@ -162,9 +138,6 @@ export default function StatusScreen() {
       footer={
         <>
           {request.status === 'approved' ? <Button label="افتح شات العمارة" onPress={openChat} /> : null}
-          {request.status === 'approved' && hasWhatsApp ? (
-            <Button label="افتح مجموعة الواتساب" variant="secondary" onPress={openGroup} />
-          ) : null}
           {request.status === 'rejected' && building ? (
             <Button
               label="ارفع إثبات تاني"
@@ -215,11 +188,6 @@ export default function StatusScreen() {
       {chatError ? (
         <T size={13} color={colors.danger} center>
           ما قدرناش نفتح الشات. اتأكد من النت وجرّب تاني.
-        </T>
-      ) : null}
-      {linkError ? (
-        <T size={13} color={colors.danger} center>
-          ما قدرناش نفتح واتساب. اتأكد إنه متسطب وجرّب تاني.
         </T>
       ) : null}
     </Screen>

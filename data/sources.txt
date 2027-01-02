@@ -8,3 +8,8 @@ Rawafed|rawafed-realestate.com/en/our-projects|2027-01-02|index has area names o
 Maraf Developments||2027-01-02|own website not found yet
 Better Life||2027-01-02|own website not found yet
 Prime Home Developments||2027-01-02|own website not found yet, only resale ads
+# Directory pages read for which company built what (names, company, city, expected year). Each page was cut off near its end.
+(directory)|realestate.eg/en/new-cairo pages 1-10|2027-01-02|to read: page 11 and the tail of each page
+(directory)|realestate.eg/en/sixth-october-city pages 1-2|2027-01-02|to read: pages 3-5
+(directory)|realestate.eg/en/sheikh-zayed pages 1-2|2027-01-02|to read: pages 3-5
+(directory)|realestate.eg/en/sherouk page 1, mostakbal-city|2027-01-02|to read: sherouk page 2, new capital, obour, giza

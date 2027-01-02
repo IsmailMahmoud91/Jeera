@@ -1,7 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
 import { ApiError } from './errors';
-import { parseInvite } from './invite';
 import type { JeeraApi } from './api';
 import { rankProjects, searchWords, splitBuildingQuery } from './normalize';
 import { supabase } from './supabase';
@@ -13,7 +12,7 @@ const CHAT = 'chat';
 const BUILDING_COLS =
   'id, kind, building_label, place, subtitle, developer_id, project_id, city, area, status, delivery, members';
 const REQUEST_COLS =
-  'id, building_id, mode, unit_type, unit, role, proof_path, invite_link, status, reject_reason, created_at';
+  'id, building_id, mode, unit_type, unit, role, proof_path, status, reject_reason, created_at';
 
 interface BuildingRow {
   id: string;
@@ -38,7 +37,6 @@ interface RequestRow {
   unit: string;
   role: string;
   proof_path: string;
-  invite_link: string | null;
   status: JoinRequest['status'];
   reject_reason: string | null;
   created_at: string;
@@ -96,7 +94,6 @@ const toRequest = (r: RequestRow): JoinRequest => ({
   unit: r.unit,
   role: r.role as Role,
   proofUri: r.proof_path,
-  inviteLink: r.invite_link ?? undefined,
   status: r.status,
   rejectReason: r.reject_reason ?? undefined,
   createdAt: Date.parse(r.created_at),
@@ -403,7 +400,6 @@ export const supabaseApi: JeeraApi = {
         unit: input.unit,
         role: input.role,
         proof_path: proofPath,
-        invite_link: input.mode === 'create' && input.inviteLink ? parseInvite(input.inviteLink) : null,
       })
       .select(REQUEST_COLS)
       .single();
@@ -430,13 +426,6 @@ export const supabaseApi: JeeraApi = {
       .order('created_at', { ascending: false });
     if (error) fail(error);
     return (data as RequestRow[]).map(toRequest);
-  },
-
-  async getInviteLink(requestId) {
-    if (!isUuid(requestId)) return null;
-    const { data, error } = await db().rpc('get_invite_link', { p_request: requestId });
-    if (error) fail(error);
-    return (data as string | null) ?? null;
   },
 
   async isStaff() {
@@ -488,21 +477,6 @@ export const supabaseApi: JeeraApi = {
     const { data, error } = await db().storage.from(PROOFS).createSignedUrl(request.proofUri, 300);
     if (error) return null;
     return data.signedUrl;
-  },
-
-  async getGroupInviteLink(buildingId) {
-    if (!isUuid(buildingId)) return null;
-    const { data, error } = await db().from('groups').select('invite_link').eq('building_id', buildingId).maybeSingle();
-    if (error) fail(error);
-    return (data as { invite_link: string | null } | null)?.invite_link ?? null;
-  },
-
-  async setGroupInviteLink(buildingId, link) {
-    const { error } = await db().rpc('set_group_invite_link', {
-      p_building: buildingId,
-      p_link: link ? parseInvite(link) : null,
-    });
-    if (error) fail(error);
   },
 
   async getDisplayName() {

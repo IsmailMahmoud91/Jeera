@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError } from './errors';
 import type { JeeraApi } from './api';
 import { normalize, rankProjects, searchWords, splitBuildingQuery } from './normalize';
-import { DEMO_INVITE_LINK, SEED_BUILDINGS, SEED_DEVELOPERS, SEED_PROJECTS } from './seed';
+import { SEED_BUILDINGS, SEED_DEVELOPERS, SEED_PROJECTS } from './seed';
 import { CITIES, CITY_AREAS, OTHER_AREA, toBuildingNames } from './types';
 import type { Building, ChatMessage, ChatRoom, JoinRequest, Project } from './types';
 
@@ -299,13 +299,6 @@ export const mockApi: JeeraApi = {
     return settled;
   },
 
-  async getInviteLink(requestId) {
-    const req = await mockApi.getRequest(requestId);
-    if (!req || req.status !== 'approved') return null;
-    // A group the demo user started has only the link they gave it, which may be none.
-    return req.mode === 'create' ? (req.inviteLink ?? null) : DEMO_INVITE_LINK;
-  },
-
   async isStaff() {
     return false;
   },
@@ -325,19 +318,6 @@ export const mockApi: JeeraApi = {
 
   async getProofUrl(request) {
     return request.proofUri;
-  },
-
-  async getGroupInviteLink(buildingId) {
-    const mine = (await mockApi.listMyRequests()).find((r) => r.buildingId === buildingId && r.mode === 'create');
-    return mine?.inviteLink ?? null;
-  },
-
-  async setGroupInviteLink(buildingId, link) {
-    const all = await readJson<JoinRequest[]>(K_REQUESTS, []);
-    await writeJson(
-      K_REQUESTS,
-      all.map((r) => (r.buildingId === buildingId && r.mode === 'create' ? { ...r, inviteLink: link ?? undefined } : r)),
-    );
   },
 
   getDisplayName() {

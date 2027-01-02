@@ -224,6 +224,99 @@ Zomra East|زمرة إيست|Nations of Sky|u|التجمع الخامس
 Yasmine New Cairo|ياسمين توليدو|Toledo Developments|?|
 New Rehab|نيو رحاب|Toledo Developments|?|
 Al Mostashareen|المستشارين|Toledo Developments|?|
+Katameya 40|قطامية ٤٠|Katameya Group|u|
+The Yard|ذا يارد|Al Rabat Developments|?|
+Wujood Residence|وجود ريزيدنس|Tharaa Developments|u|
+Wuud Residence|وود ريزيدنس|Tharaa Developments|u|
+Veloria|فيلوريا|Regency Urban Developments|u|
+Sira Community|سيرا كوميونيتي|Methaq Developments|u|
+Vie Collective|فاي كوليكتيف|VAI Developments|u|
+Eleven New Cairo|إليفن القاهرة الجديدة|STM|?|
+Mayan|مايان|STM|u|
+Maxim Country Clubhouse|مكسيم كانتري كلوب هاوس|Maxim Development|u|
+Layan|لايان|LMD|u|
+Les Rois|لي روا|Housing and Real Estate Investment Company|u|
+La Rose|لاروز|La Rose Developments|u|
+Serena Heights|سيرينا هايتس|Bigsco|?|
+Mirage City|ميراج سيتي|MG Holding|?|
+Orla Residence|أورلا ريزيدنس|I Capital Developments|?|
+La Colina East|لا كولينا إيست|Capital Hills Developments|u|
+Livair|ليفير|Emaar Rezk Group|u|
+The Red Residence|ذا ريد ريزيدنس|Al Borouj Misr|u|
+Avenza|أفينزا|Urbana Development|u|
+Avira Residence|أفيرا ريزيدنس|Brouq Developments|u|
+Jazura|جازورا|SAMCO Holding|u|
+Rajj|راج|AWJ Developments|u|
+To-Gther|توجيذر|Golden View|u|
+Rewaq Residence|رواق ريزيدنس|Arabian Mark Developments|u|
+Cavali Residence|كافالي ريزيدنس|Al Basiony Developments|u|
+Klove|كلوف|LARZ Development|u|
+RED G|ريد جي|Jadeer Real Estate|u|
+Garnet Residence|جارنت ريزيدنس|Jadeer Real Estate|u|
+The Residence New Cairo|ذا ريزيدنس القاهرة الجديدة|El Salam Development|u|
+Yardin|ياردن|Mass Developments|u|
+The Vill|ذا فيل|IL Cazar Developments|u|
+Imarrae|إمارا|Wealth Holding|u|
+Wesal|وصال|Founders|u|
+Reel|ريل|Al Riyadh Misr|u|
+Triangle|تراي أنجل|The Waterway Developments|u|
+Kairo|كايرو ووتر واي|The Waterway Developments|u|
+RTM|آر تي إم|The Waterway Developments|u|
+Francia Nile Boulevard|فرانسيا نايل بوليفارد|Nile Developments|u|
+Shababeek|شبابيك|Marquee Developments|u|
+M Signature|إم سيجنتشر|Vantage Urban Developments|u|
+Tru|ترو|UC Developments|u|
+Icon Residence 2|أيكون ريزيدنس ٢|Style Home|u|التجمع الخامس
+The Icon Gardens|ذا أيكون جاردنز|Style Home|?|
+Az Homes|إيه زد هومز|Al Tameer Arabian|u|
+Le Reve|لو ريف|ARCO Development|u|
+Lyon Signature|ليون سيجنتشر|Ahram Developments|u|
+Palm East|بالم إيست|TG Developments|u|
+Concrete New Cairo|كونكريت القاهرة الجديدة|Concrete Developments|u|
+Noble|نوبل|Egyptian Kuwaiti Development|u|
+Zahya Parks|زاهية باركس|Emtelak Development|u|
+The Lark Residence|ذا لارك ريزيدنس|Tamayoz Development|u|
+Morfo|مورفو|Capital Hills Developments|u|
+Zeya|زيا|El Baron Developments|u|
+Isola Centra|إيزولا سنترا|El Masria Group|u|
+Isola Quattro|إيزولا كواترو|El Masria Group|u|
+Hope|هوب|Memaar Al Ashraf|u|
+Raville|رافيل|MDA Group|u|
+Aian|آيان|IL Cazar Developments|u|
+Holm Residence|هولم ريزيدنس|Manaj Real Estate|u|
+Notion|نوشن|Town Writers|u|
+Silvia|سيلفيا|TED Group|?|
+Il Cazar Ville|إل كازار فيل|IL Cazar Developments|?|
+Rivali|ريفالي|SAMCO Holding|?|
+Garden View|جاردن فيو|Dream Town Development|?|
+Alca|ألكا|SAG Developments|?|
+Al Masrawya|المصراوية|Zaghlol Group|?|
+Evora|إيفورا|Egyptian Development|?|
+Evora Residence|إيفورا ريزيدنس|Egyptian Development|?|
+The Median Residence|ذا ميديان ريزيدنس|Ezan Development|u|
+Aster|أستر|Times Developments|?|
+Al Riyadh Secon|الرياض سيكون|Secon|?|
+Al Jazi First|الجازي فيرست|Seldar Misr|?|
+Al Jazi Gardens|الجازي جاردنز|Al Jazi Egypt|?|
+The Annex|ذا أنكس|M Squared|?|
+Trio Villa|تريو فيلا|M Squared|u|
+The Hoft|ذا هوفت|Minka Development|?|
+Tycoon|تايكون|Arabia Holding|?|
+Azadir|أزادير|Orientals for Urban Development|?|
+Cresta Bella Hills|كريستا بيلا هيلز|SAG Developments|?|
+Regents Park|ريجنتس بارك|Al Dawlia Developments|?|
+Century City|سنشري سيتي|Urban Development|?|
+La Nuova Vista|لا نوفا فيستا|Misr Italia Properties|?|
+Jada Iwan|جادة إيوان|Iwan Developments|?|
+Stone Street|ستون ستريت|PRE Developments|?|
+The Marq|ذا مارك|The Address Developments|?|
+Capital Gate|كابيتال جيت|Al Marasem Development|?|
+Taj Sultan|تاج سلطان|Madinet Masr|?|
+Nile New Cairo|نايل القاهرة الجديدة|Nile Developments|u|التجمع السادس
+N Line Suites|إن لاين سويتس|Nawassy Developments|u|التجمع السادس
+Aurevia|أوريفيا|Winvestor Development|u|التجمع السادس
+Illume Residence|إيلوم ريزيدنس|New City Developments|u|التجمع السادس
+East Cairo|إيست كايرو|Leopard Development|u|
 @القاهرة
 Alaire|ألير|Al Ahly Sabbour|o|مدينة المستقبل
 Aliva|أليفا|Mountain View|u|مدينة المستقبل
@@ -298,6 +391,26 @@ Stoda|ستودا|IL Cazar Developments|u|شيراتون
 I Sheraton|آي شيراتون|Winvestor Development|d|شيراتون
 Uptown Cairo|أب تاون كايرو|Emaar Misr|p|المقطم
 Oriana|أوريانا|El Mansour Development|?|المقطم
+The Novelist|ذا نوفيليست|Ghoneim Developments|u|المقطم
+Heaven Gardens|هيفن جاردنز|El Nesr Development|u|مدينة بدر
+Lora|لورا|ElZaeem Developments|u|مدينة بدر
+Aljar Sheraton|الجار شيراتون|Bonyan|u|شيراتون
+Mayan El Shorouk|مايان الشروق|STM|u|الشروق
+Palencia|بالينسيا|Kayan Real Estate|u|الشروق
+May Fair|ماي فير|Talaat Moustafa Group|u|الشروق
+Palm Island|بالم أيلاند|TG Developments|u|الشروق
+Palm Capital|بالم كابيتال|TG Developments|?|الشروق
+Lazzuro|لازورو|Misr Italia Properties|u|مدينة المستقبل
+Laradura|لارادورا|Misr Italia Properties|u|مدينة المستقبل
+Vera|فيرا|ARDIC|?|مدينة المستقبل
+Zizinia|زيزينيا|ARDIC|?|مدينة المستقبل
+Marina Heights|مارينا هايتس|Tharwah Group|?|مدينة المستقبل
+Cavana Springs Sarai|كافانا سبرينجز سراي|Madinet Masr|?|مدينة المستقبل
+Golf Porto Cairo|جولف بورتو كايرو|Amer Group|?|مدينة المستقبل
+La Mirada Mostakbal|لا ميرادا المستقبل|Grand Plaza|?|مدينة المستقبل
+Neopolis|نيوبوليس|Wadi Degla Developments|?|مدينة المستقبل
+The Canyon|ذا كانيون|Maxim Development|?|مدينة المستقبل
+Aria|آريا|LMD|?|مدينة المستقبل
 @الشيخ زايد
 205 Towers|٢٠٥ تاورز|Arkan Palm|u|
 AlKarma 4|الكارما ٤|Alkarma Developments|u|
@@ -388,6 +501,63 @@ Zayard North Strike|زايارد نورث سترايك|Palmier Developments|o|
 Zayed Dunes|زايد ديونز|Dunes Capital Group|d|
 Zayed Regency|زايد ريجنسي|Dunes Capital Group|?|
 ZED West|زيد ويست|Ora Developers|p|
+Zia Park Residence|زيا بارك ريزيدنس|Hills Development|u|
+Cloudside|كلاود سايد|Hills Development|u|
+Infinity|إنفينيتي|Winners Developments|u|زايد الجديدة
+Yuva|يوفا|Urban Edge|u|زايد الجديدة
+Riza|ريزا|Eagles Development|u|
+Via|فيا|Eagles Development|u|
+Lu Zada|لو زادا|Zada Development|u|زايد الجديدة
+D Mile|دي مايل|District 4 Developments|u|
+Rova|روفا|Circle Communities|u|
+Lumin Heights|لومين هايتس|Circle Communities|u|
+Pura Residence|بيورا ريزيدنس|Kafafy Developments|u|
+Calma|كالما|Leaders Developments|u|
+SVN Shades|سيفن شيدز|ZG Developments|u|زايد الجديدة
+Tabah West|طابة ويست|ZG Developments|u|زايد الجديدة
+Summit|ساميت|Ritzy Developments|u|
+One 50|وان فيفتي|El Gabry Developments|u|زايد الجديدة
+Velora|فيلورا|HMD Developments|u|زايد الجديدة
+Kinz|كنز|Madaar Development|u|زايد الجديدة
+Azha New Zayed|أزها زايد الجديدة|Madaar Development|u|زايد الجديدة
+Valea|فاليا|Saudi Group Developments|u|
+One Three One|وان ثري وان|Zaya Development|u|زايد الجديدة
+Belami|بيلامي|Pyramids Rocks Developments|u|زايد الجديدة
+West Line|ويست لاين|Living Lines Developments|u|زايد الجديدة
+Clavel|كلافيل|Gedico Developments|u|زايد الجديدة
+Coy|كوي|Voya Developments|u|
+Ons|أنس|Mabany Edris|u|زايد الجديدة
+Orchida|أوركيدا|Orchida Developments|u|زايد الجديدة
+Ritz New Zayed|ريتز زايد الجديدة|ARQA Developments|u|زايد الجديدة
+Rouh|روح|Al Amaken Developments|u|
+Bona Nova|بونا نوفا|AD Developments|u|
+Villanova Ixia|فيلانوفا إكسيا|Casanova Developments|u|زايد الجديدة
+Tick Hills|تيك هيلز|Casanova Developments|u|زايد الجديدة
+Midtown New Zayed|ميدتاون زايد الجديدة|Better Home|u|زايد الجديدة
+Bliss Gate|بليس جيت|Torec Developments|?|
+Ajan|أجان|Cairo Heights Developments|u|
+Rafts|رافتس|The Ark Developments|u|زايد الجديدة
+Six West|سيكس ويست|SODIC|u|
+One 16|وان سيكستين|SODIC|u|
+Valley View|فالي فيو|Brixton Developments|u|زايد الجديدة
+Jeera|جيرة|Iwan Developments|u|زايد الجديدة
+Bella Vida|بيلا فيدا|Frimo Development|u|زايد الجديدة
+La Place|لا بلاس|Genedy Developments|u|زايد الجديدة
+Upove Community|أبوف كوميونيتي|Contact Development|u|زايد الجديدة
+Elysium|إليسيوم|Line Developments|u|
+Girona|جيرونا|WB Development|u|زايد الجديدة
+Ladera|لاديرا|Merath Developments|u|زايد الجديدة
+Bahja|بهجة|Symphony Developments|u|
+Jumeirah West|جميرا ويست|Jumeirah Egypt|u|
+Pavia|بافيا|Taj Development|u|
+El Karnak New Zayed|الكرنك زايد الجديدة|Karnak Real Estate|u|زايد الجديدة
+Solimar|سوليمار|Solimar Developments|u|زايد الجديدة
+Yamour|يامور|Malvern Developments|u|زايد الجديدة
+Gems|جيمز|VAI Developments|u|زايد الجديدة
+Rovan City|روفان سيتي|EPD Development|u|
+Dejoya Villas|ديجويا فيلاز|Taj Misr Developments|u|زايد الجديدة
+One 33|وان ثيرتي ثري|Badreldin Developments|u|
+La Casa|لا كاسا|Beyond Holding|u|
 @٦ أكتوبر
 31 West|٣١ ويست|M Squared|u|
 Aeon|إيون|Marakez|d|
@@ -470,13 +640,38 @@ Greek Town|جريك تاون|New Dream Developments|?|حدائق أكتوبر
 Brix|بريكس||?|
 Leaves 6 October|ليفز أكتوبر|El Attal Holding|?|
 West Woods|ويست وودز||?|
-Fifty7|فيفتي سيفن||?|
+Fifty7|فيفتي سيفن|Inertia|?|
 NMQ October|إن إم كيو أكتوبر|Melee Development|?|
 Soleya|سوليا|Inertia|?|
 Novella|نوفيلا|Alkarma Developments|?|
 Nyoum Pyramids|نيوم بيراميدز|Arab Developers Holding|?|
 Seven Residence|سيفن ريزيدنس|Harby Group|?|حدائق أكتوبر
 Spire Club Hills|سباير كلوب هيلز|HDP|?|التوسعات الشمالية
+Mena Garden City|مينا جاردن سيتي|Mena Group|?|
+Karma Residence|كارما ريزيدنس|KARMA Construction|?|
+Green 4|جرين ٤|Mabany Edris|?|
+El Patio October|الباتيو أكتوبر|La Vista Developments|?|
+Belle Ville|بيل فيل|Al Gohara Developments|?|
+Botanica|بوتانيكا|Palm Hills|?|
+Malaz|ملاذ|Constructa|u|
+Samaya|سمايا|Nilestone Developments|u|حدائق أكتوبر
+Stay'N Residence|ستاي إن ريزيدنس|A Plus Developments|u|
+Jiran Residence|جيران ريزيدنس|A Plus Developments|u|حدائق أكتوبر
+Pyramids City|بيراميدز سيتي|Pyramids Developments|u|
+Hyde Park West|هايد بارك ويست|Hyde Park Developments|u|
+Elm Tree|إلم تري|ELM Developments|u|
+Ixora|إكسورا|Jora Developments|u|
+FLW Residence|إف إل دبليو ريزيدنس|ZG Developments|u|
+Hayah Residence|حياة ريزيدنس|Jawad Development|u|
+Darvell Residence|دارفيل ريزيدنس|White Eagle Development|u|
+Beta Greens October|بيتا جرينز أكتوبر|Beta Egypt|u|
+Porto Pyramids|بورتو بيراميدز|Amer Group|u|
+West Hills|ويست هيلز|Inertia|u|
+Gul Residence|جول ريزيدنس|Harva Developments|u|حدائق أكتوبر
+West Clay|ويست كلاي|Remal Developments|u|
+Zat Community|ذات كوميونيتي|Voya Developments|u|
+Voya|فويا|Voya Developments|u|
+Villagio|فيلاجيو|Modon Egypt|u|
 @العاصمة الجديدة
 Al Maqsed|المقصد|City Edge Developments|d|
 Armonia|أرمونيا|The Land Developers|p|

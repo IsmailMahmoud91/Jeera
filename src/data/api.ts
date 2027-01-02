@@ -61,8 +61,6 @@ export interface JeeraApi {
   submitRequest(input: NewRequestInput): Promise<JoinRequest>;
   getRequest(id: string): Promise<JoinRequest | null>;
   listMyRequests(): Promise<JoinRequest[]>;
-  /** The WhatsApp invite link, only for an approved request. Null when the group has none. */
-  getInviteLink(requestId: string): Promise<string | null>;
 
   // ---- reviewing (group admins and Jeera staff)
   isStaff(): Promise<boolean>;
@@ -73,10 +71,6 @@ export interface JeeraApi {
   decideRequest(requestId: string, approve: boolean, reason?: string): Promise<JoinRequest>;
   /** A short-lived link to view a request's proof image. */
   getProofUrl(request: JoinRequest): Promise<string | null>;
-  /** The optional WhatsApp link of a group the caller administers. Null when there is none. */
-  getGroupInviteLink(buildingId: string): Promise<string | null>;
-  /** Sets the WhatsApp link, or clears it with null. Group admin only. */
-  setGroupInviteLink(buildingId: string, link: string | null): Promise<void>;
 
   // ---- chat inside the app
   /** The name neighbours see next to the caller's messages. Null until they choose one. */

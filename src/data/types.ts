@@ -23,7 +23,7 @@ export interface Building {
   status?: BuildingStatus;
   /** Free text: "Q4 2029" or "مارس ٢٠٢٦" */
   delivery?: string;
-  /** Verified members in the building's WhatsApp group. 0 means no group yet. */
+  /** Verified members in the building's group. 0 means no group yet. */
   members: number;
 }
 
@@ -75,8 +75,6 @@ export interface JoinRequest {
   unit: string;
   role: Role;
   proofUri: string;
-  /** Only for mode "create": the WhatsApp invite link the admin pasted */
-  inviteLink?: string;
   status: RequestStatus;
   rejectReason?: string;
   createdAt: number;
@@ -89,7 +87,6 @@ export interface NewRequestInput {
   unit: string;
   role: Role;
   proofUri: string;
-  inviteLink?: string;
 }
 
 /** A real-estate developer. Keep in sync with public.developers in supabase/migrations. */
