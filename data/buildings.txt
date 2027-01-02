@@ -333,3 +333,98 @@
 القاهرة الجديدة|نورث هاوس|G132|Al Moasher Real Estate|?
 القاهرة الجديدة|بيت الوطن|I100|Al Moasher Real Estate|?
 القاهرة الجديدة|بيت الوطن|I81|Al Moasher Real Estate|?
+القاهرة الجديدة|المستثمرين الجنوبية|115|Vivienda Developments|d
+القاهرة الجديدة|جاردينيا هايتس|124|Vivienda Developments|d
+القاهرة الجديدة|جاردينيا هايتس|109|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|38|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|63|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|86|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|95|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|130|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|368|Vivienda Developments|d
+القاهرة الجديدة|الأندلس|705|Vivienda Developments|d
+القاهرة الجديدة|النرجس الجديدة|E49|Diar Real Estate Investment|?
+القاهرة الجديدة|النرجس الجديدة|D339|Diar Real Estate Investment|?
+القاهرة الجديدة|شمال الرحاب|A108|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|E84|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|F46|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|E142|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|G38|Diar Real Estate Investment|?
+القاهرة الجديدة|بيت الوطن|A118|Diar Real Estate Investment|?
+القاهرة الجديدة|بيت الوطن|B2|Diar Real Estate Investment|?
+القاهرة الجديدة|بيت الوطن|L45|Diar Real Estate Investment|?
+القاهرة الجديدة|بيت الوطن|B71|Diar Real Estate Investment|?
+القاهرة الجديدة|شمال الرحاب|J1|Tatra Developments|?
+القاهرة الجديدة|شمال الرحاب|M12|Tatra Developments|?
+القاهرة الجديدة|شمال الرحاب|B82|Tatra Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|B71|Tatra Developments|?
+القاهرة الجديدة|بيت الوطن|K187|Tatra Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|C88|Tatra Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A27|Tatra Developments|?
+القاهرة الجديدة|نورث هاوس|B223|Tatra Developments|?
+القاهرة الجديدة|نورث هاوس|G10|Elite Home Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|F74|Al Remal Real Estate|u
+القاهرة|المنطقة الثالثة مجاورة ١ - الشروق|35|Al Remal Real Estate|?
+القاهرة الجديدة|النرجس الجديدة|D275|Dar Development and Project Management|?
+القاهرة الجديدة|النرجس الجديدة|G234|Dar Development and Project Management|?
+القاهرة|الحي الثاني شرق مجاورة ٣ - الشروق|118|Dar Development and Project Management|?
+القاهرة|الحي الرابع مجاورة ٤ - الشروق|92|Dar Development and Project Management|?
+القاهرة|حي النادي - الشروق|24|Dar Development and Project Management|?
+القاهرة|حي النادي - الشروق|25|Dar Development and Project Management|?
+القاهرة|المنطقة السادسة مجاورة ١ - الشروق|52|Alarabia Developments|?
+القاهرة|المنطقة الثامنة مجاورة ٣ - الشروق|159|Alarabia Developments|?
+القاهرة|بيت الوطن B1 - بدر|103|Emaarco Development|?
+القاهرة|بيت الوطن B2 - بدر|60|Emaarco Development|?
+القاهرة|بيت الوطن B2 - بدر|146|Emaarco Development|?
+القاهرة|بيت الوطن B2 - بدر|11|Better Life|?
+القاهرة|الحي المتميز منطقة ١ - بدر|260|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ٣ - بدر|272|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ٨ - بدر|129|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ١٢ - بدر|131|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ١٤ - بدر|136|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ١٤ - بدر|152|Emaarco Development|?
+القاهرة|الحي المتميز منطقة ١٤ - بدر|187|Emaarco Development|?
+الشيخ زايد|Future Compound|B01|Emaarco Development|?
+الشيخ زايد|Future Compound|B02|Emaarco Development|?
+الشيخ زايد|Future Compound|B03|Emaarco Development|?
+الشيخ زايد|Future Compound|B04|Emaarco Development|?
+القاهرة الجديدة|بيت الوطن|A28|Rejan Developments|d
+القاهرة الجديدة|بيت الوطن|J41|Rejan Developments|d
+القاهرة الجديدة|الحي الأول - بيت الوطن|G181|Rejan Developments|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|D24|Rejan Developments|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J61|Rejan Developments|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J138|Rejan Developments|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J242|Rejan Developments|u
+القاهرة الجديدة|الحي الثالث - بيت الوطن|D97|Rejan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|B219|Rejan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|L42|Rejan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|M12|Rejan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|M85|Rejan Developments|u
+القاهرة الجديدة|الحي السادس - بيت الوطن|B76|Rejan Developments|u
+القاهرة الجديدة|الحي الثامن - بيت الوطن|H42|Rejan Developments|u
+القاهرة الجديدة|الحي السابع B|233|Rejan Developments|u
+القاهرة الجديدة|الحي السابع C|16|Rejan Developments|u
+القاهرة الجديدة|الحي الخامس N|45|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|A44|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|B24|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|B42|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|C70|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|D28|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|D317|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|E54|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|F63|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|G50|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|G119|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|K29|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|K86|Rejan Developments|d
+القاهرة الجديدة|النرجس الجديدة|A80|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|B86|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C175|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|D141|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|D278|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|E76|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|G49|Rejan Developments|u
+القاهرة الجديدة|نورث هاوس|D12|Rejan Developments|u
+القاهرة الجديدة|نورث هاوس|D73|Rejan Developments|u
+القاهرة الجديدة|نورث هاوس|D109|Rejan Developments|u
+القاهرة الجديدة|نورث هاوس|D132|Rejan Developments|u

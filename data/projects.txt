@@ -421,6 +421,8 @@ Cleopatra Palace|كليوباترا بالاس|Cleopatra Group|?|الشروق
 Meraki Residence|ميراكي ريزيدنس|Meraki Development|?|الشروق
 City One|سيتي وان|A1 Development|?|الشروق
 @الشيخ زايد
+Future Compound|فيوتشر|Emaarco Development|?|
+Telal Al Guezira|تلال الجزيرة|Siac Developments|d|
 205 Towers|٢٠٥ تاورز|Arkan Palm|u|
 AlKarma 4|الكارما ٤|Alkarma Developments|u|
 AlKarma Kay|الكارما كاي|Alkarma Developments|o|

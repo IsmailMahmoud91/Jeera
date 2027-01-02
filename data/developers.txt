@@ -38,7 +38,7 @@ Al Riyadh Misr|الرياض مصر||
 Al Tameer Arabian|التعمير العربية||
 Al Waheed Developments|الوحيد||
 Al Watania Development|الوطنية||
-Alarabia Developments|العربية للتنمية العقارية|العربية|عماير في بيت الوطن والنرجس الجديدة
+Alarabia Developments|العربية للتنمية العقارية|العربية|عماير في بيت الوطن والنرجس الجديدة والشروق
 Alassema|العاصمة للتطوير||
 Alchemy Developments|ألكيمي||
 Alkarma Developments|الكارما||
@@ -461,7 +461,7 @@ Reedy Group|ريدي جروب||
 Reflect Developments|ريفلكت||
 Regency Urban Developments|ريجنسي للتنمية العمرانية|ريجينسي|
 Regent Signature Developments|ريجنت سيجنتشر||
-Rejan Developments|ريجان||عماير في بيت الوطن
+Rejan Developments|ريجان|ريچان|عماير في بيت الوطن والنرجس الجديدة ونورث هاوس وشمال الرحاب والأندلس واللوتس
 Rekaz Development|ركاز||
 Remal Developments|رمال||
 REMCO Group|ريمكو||
@@ -616,3 +616,7 @@ IMS Developments|آي إم إس|اي ام اس|عماير في بيت الوطن
 Almira Development|الميرا|ألميرا|عماير في بيت الوطن ونورث هاوس والقرنفل
 Beety Development|بيتي|بيتى|عماير في بيت الوطن ونورث هاوس وشمال الرحاب
 Al Moasher Real Estate|المؤشر|المؤشر العقاري|عماير في بيت الوطن ونورث هاوس والنرجس الجديدة والأندلس
+Tatra Developments|تترا|تاترا Tetra|عماير في بيت الوطن ونورث هاوس وشمال الرحاب
+Al Remal Real Estate|الرمال للتنمية العقارية|الرمال Alremal|عماير في بيت الوطن والنرجس والشروق
+Dar Development and Project Management|دار للتنمية وإدارة المشروعات|دار مصر darmisr|عماير في الشروق والنرجس الجديدة
+Emaarco Development|إعماركو|اعماركو Eemarco|عماير في مدينة بدر وكمبوند فيوتشر في الشيخ زايد
