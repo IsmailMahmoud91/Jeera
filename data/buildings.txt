@@ -289,18 +289,18 @@
 القاهرة الجديدة|النرجس الجديدة|F33|Kayan Real Estate|?
 القاهرة الجديدة|النرجس الجديدة|C196|Kayan Real Estate|?
 القاهرة الجديدة|بيت الوطن|C83|Kayan Real Estate|d
-القاهرة الجديدة|نورث هاوس|F113|Almira Development|?
-القاهرة الجديدة|نورث هاوس|E122|Almira Development|?
-القاهرة الجديدة|نورث هاوس|C9|Almira Development|?
-القاهرة الجديدة|نورث هاوس|E40|Almira Development|?
-القاهرة الجديدة|نورث هاوس|G82|Almira Development|?
-القاهرة الجديدة|نورث هاوس|F98|Almira Development|?
-القاهرة الجديدة|نورث هاوس|F33|Almira Development|?
-القاهرة الجديدة|نورث هاوس|D32|Almira Development|?
-القاهرة الجديدة|نورث هاوس|G33|Almira Development|?
-القاهرة الجديدة|بيت الوطن|J103|Almira Development|?
+القاهرة الجديدة|نورث هاوس|F113|Almira Development|d
+القاهرة الجديدة|نورث هاوس|E122|Almira Development|d
+القاهرة الجديدة|نورث هاوس|C9|Almira Development|d
+القاهرة الجديدة|نورث هاوس|E40|Almira Development|d
+القاهرة الجديدة|نورث هاوس|G82|Almira Development|d
+القاهرة الجديدة|نورث هاوس|F98|Almira Development|d
+القاهرة الجديدة|نورث هاوس|F33|Almira Development|d
+القاهرة الجديدة|نورث هاوس|D32|Almira Development|d
+القاهرة الجديدة|نورث هاوس|G33|Almira Development|d
+القاهرة الجديدة|بيت الوطن|J103|Almira Development|d
 القاهرة الجديدة|بيت الوطن|B141|Almira Development|?
-القاهرة الجديدة|بيت الوطن|J134|Almira Development|?
+القاهرة الجديدة|بيت الوطن|J134|Almira Development|d
 القاهرة الجديدة|بيت الوطن|F24|Almira Development|?
 القاهرة الجديدة|بيت الوطن|J164|Almira Development|?
 القاهرة الجديدة|الحي الثالث - بيت الوطن|M110|Almira Development|?
@@ -428,3 +428,88 @@
 القاهرة الجديدة|نورث هاوس|D73|Rejan Developments|u
 القاهرة الجديدة|نورث هاوس|D109|Rejan Developments|u
 القاهرة الجديدة|نورث هاوس|D132|Rejan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C64|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C52|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|F28|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C143|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C84|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|A81|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|C147|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|D292|Zidan Developments|u
+القاهرة الجديدة|النرجس الجديدة|D363|Zidan Developments|d
+القاهرة الجديدة|النرجس الجديدة|C66|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|168|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|48|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|58|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|96|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|57|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|39|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|15|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|95|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|100|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|19|Zidan Developments|d
+القاهرة الجديدة|جاردينيا هايتس|92|Zidan Developments|u
+القاهرة الجديدة|الأندلس|27|Zidan Developments|d
+القاهرة الجديدة|الأندلس|14|Zidan Developments|d
+القاهرة الجديدة|الأندلس|7|Zidan Developments|d
+القاهرة الجديدة|الأندلس|79|Zidan Developments|d
+القاهرة الجديدة|الأندلس|448|Zidan Developments|d
+القاهرة الجديدة|الأندلس|71|Zidan Developments|d
+القاهرة الجديدة|الأندلس|91|Zidan Developments|d
+القاهرة الجديدة|الأندلس|20|Zidan Developments|d
+القاهرة الجديدة|الأندلس|64|Zidan Developments|d
+القاهرة الجديدة|الأندلس|47|Zidan Developments|d
+القاهرة الجديدة|الأندلس|62|Zidan Developments|d
+القاهرة الجديدة|الأندلس|24|Zidan Developments|d
+القاهرة الجديدة|الأندلس|50|Zidan Developments|d
+القاهرة الجديدة|الأندلس|26|Zidan Developments|?
+القاهرة الجديدة|الأندلس|81|Zidan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|D195|Zidan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|D96|Zidan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|D194|Zidan Developments|d
+القاهرة الجديدة|الحي الثاني - بيت الوطن|A72|Zidan Developments|u
+القاهرة الجديدة|الحي الأول - بيت الوطن|G179|Zidan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|Q283|Zidan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|F109|Zidan Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|K64|Zidan Developments|d
+القاهرة الجديدة|الحي الرابع - بيت الوطن|H8|Zidan Developments|d
+القاهرة الجديدة|الحي الخامس I|32|Zidan Developments|d
+القاهرة الجديدة|نورث هاوس|F119|Zidan Developments|u
+القاهرة الجديدة|المستثمرين الجنوبية|327|Zidan Developments|d
+القاهرة الجديدة|المستثمرين الجنوبية|48|Zidan Developments|d
+القاهرة الجديدة|المستثمرين الجنوبية|72|Zidan Developments|d
+القاهرة الجديدة|المستثمرين الجنوبية|94|Zidan Developments|d
+القاهرة الجديدة|المستثمرين الجنوبية|252|Zidan Developments|d
+القاهرة الجديدة|اللوتس|G111|Zidan Developments|d
+القاهرة الجديدة|اللوتس الجديدة|227|Tatawor|?
+القاهرة الجديدة|الأندلس|483|Tatawor|?
+القاهرة الجديدة|الأندلس|157|Tatawor|?
+القاهرة الجديدة|النرجس الجديدة|D382|Tatawor|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|B119|The Global Hub Development|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|C135|The Global Hub Development|u
+القاهرة الجديدة|نورث هاوس|E72|The Global Hub Development|d
+القاهرة الجديدة|الحي الثاني - بيت الوطن|F160|The Global Hub Development|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|I16|The Global Hub Development|u
+القاهرة الجديدة|الحي الثاني - بيت الوطن|M28|The Global Hub Development|u
+القاهرة الجديدة|شمال الرحاب|J162|The Global Hub Development|u
+القاهرة الجديدة|شمال الرحاب|J168|The Global Hub Development|u
+القاهرة الجديدة|شمال الرحاب|B27|Rejan Developments|u
+القاهرة الجديدة|شمال الرحاب|B19|Rejan Developments|u
+القاهرة الجديدة|شمال الرحاب|B76|Rejan Developments|u
+القاهرة الجديدة|شمال الرحاب|B91|Rejan Developments|u
+القاهرة الجديدة|شمال الرحاب|I74|Rejan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A124|Rejan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A175|Rejan Developments|u
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|C197|Rejan Developments|u
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|C37|Betak Real Estate|?
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|C69|Betak Real Estate|?
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|E30|Betak Real Estate|u
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|F14|Betak Real Estate|u
+٦ أكتوبر|حدائق أكتوبر المسلسل ٣|857|Betak Real Estate|u
+٦ أكتوبر|حدائق أكتوبر المسلسل ٣|169|Betak Real Estate|?
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|F65|Arkan Emad Eissa|d
+٦ أكتوبر|بيت الوطن التكميلي - أكتوبر|D72|Madaen Group Developments|?
+القاهرة الجديدة|الأندلس|194|El Obour Real Estate Investment|?
+القاهرة|الحي الثاني مجاورة ب٢ - الشروق|19|El Obour Real Estate Investment|?
+القليوبية|الحي التاسع - العبور|9 بلوك 18062|El Obour Real Estate Investment|?
+القليوبية|الحي التاسع - العبور|4 بلوك 18007|El Obour Real Estate Investment|?

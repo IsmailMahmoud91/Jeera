@@ -36,10 +36,10 @@ for (const l of lines('districts.txt')) {
 }
 // Every other area is one entry of its own, where a building is found by its street and number.
 // An area where only some districts are known keeps that entry too, for everyone in the others.
-const PARTLY_KNOWN = new Set(['الشروق', 'مدينة بدر']);
+const PARTLY_KNOWN = new Set(['القاهرة/الشروق', 'القاهرة/مدينة بدر', '٦ أكتوبر/بيت الوطن', '٦ أكتوبر/حدائق أكتوبر', 'القليوبية/العبور']);
 for (const [c, list] of Object.entries(areas))
   for (const a of list)
-    if (a !== OTHER && (PARTLY_KNOWN.has(a) || !projects.some((p) => p.kind === 'standalone' && p.city === c && p.area === a)) && !projects.some((p) => p.city === c && p.nameAr === a))
+    if (a !== OTHER && (PARTLY_KNOWN.has(`${c}/${a}`) || !projects.some((p) => p.kind === 'standalone' && p.city === c && p.area === a)) && !projects.some((p) => p.city === c && p.nameAr === a))
       add({ kind: 'standalone', name: a, nameAr: a, developer: null, status: null, city: c, area: a, street: true });
 
 const digits = (n) => n.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
