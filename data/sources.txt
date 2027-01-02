@@ -6,8 +6,18 @@ Elite Home Developments|elitehomeeg.com home, previous work and all district pag
 Toledo Developments|toledoeg.com projects, about|2027-01-02|complete; no plot numbers published
 Rawafed|rawafed-realestate.com/en/project_category/*|2027-01-02|complete; North House and North Rehab pages are empty
 Maraf Developments||2027-01-02|own website not found yet
-Better Life||2027-01-02|own website not found yet
 Prime Home Developments||2027-01-02|own website not found yet, only resale ads
+Better Life|betterlifeegy.net home, past work page 1|2027-01-02|to read: past work page 2, our-projects. betterlife-eg.com is another company of the same name, in Obour: plots 17, 154, 157 in district 13
+Al Raed Developments|alraed-dev.odoo.com/our-project|2027-01-02|complete; left out AUC housing square 51 plot 95
+Emerald Developments|emeraldeg.com/our-projects|2027-01-02|complete; left out Yasmin 1 villa 298, Banafseg 12 building 87-89
+Vivienda Developments|vivienda.com.eg home|2027-01-02|to read: /portfolio, /previous-projects-2
+Diar Real Estate Investment|diar-developments.com home, previous projects|2027-01-02|left out 122A 203A 126D 60F 387D (district not stated); to read: current projects
+IMS Developments|ims-developments.com/new-narges|2027-01-02|to read: Beit El-Watan D1-D5, North House
+Alarabia Developments|alarabiaeg.com/projects/bait-alwatan-40|2027-01-02|to read: the project list
+Kayan Real Estate|kayan-development.com home, previous projects|2027-01-02|complete
+Almira Development|almiradevelopment.com home|2027-01-02|to read: category pages
+Beety Development|beety-development.com Bait Al Watan page|2027-01-02|to read: New Narges, North House, North Rehab, Shorouk
+Al Moasher Real Estate|search listing of almoasher-realestate.com|2027-01-02|site did not open
 # Directory pages read for which company built what (names, company, city, expected year). Each page was cut off near its end.
 (directory)|realestate.eg/en/new-cairo pages 1-11|2027-01-02|to read: the tail of each page
 (directory)|realestate.eg/en/sixth-october-city pages 1-5|2027-01-02|to read: the tail of each page

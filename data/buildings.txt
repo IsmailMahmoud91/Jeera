@@ -240,3 +240,96 @@
 القاهرة الجديدة|جاردينيا هايتس|ل109|Rawafed|?
 القاهرة الجديدة|جاردينيا هايتس|ر95|Rawafed|?
 القاهرة الجديدة|اللوتس الجنوبية|84|Rawafed|d
+القاهرة الجديدة|النرجس الجديدة|D420|Al Raed Developments|?
+القاهرة الجديدة|النرجس الجديدة|D253|Al Raed Developments|?
+القاهرة الجديدة|النرجس الجديدة|D175|Al Raed Developments|?
+القاهرة الجديدة|النرجس الجديدة|D217|Al Raed Developments|?
+القاهرة الجديدة|النرجس الجديدة|D40|Al Raed Developments|?
+القاهرة الجديدة|الأندلس|35|Al Raed Developments|?
+القاهرة الجديدة|القرنفل|7/48|Al Raed Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J63|Al Raed Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|D113|Al Raed Developments|u
+القاهرة الجديدة|الأندلس|37|Emerald Developments|?
+القاهرة الجديدة|الأندلس|191|Emerald Developments|?
+القاهرة الجديدة|الأندلس|360|Emerald Developments|?
+القاهرة الجديدة|النرجس عمارات|280|Emerald Developments|?
+القاهرة الجديدة|النرجس عمارات|585|Emerald Developments|?
+القاهرة الجديدة|اللوتس الشمالية|41|Emerald Developments|?
+القاهرة الجديدة|اللوتس الشمالية|11|Emerald Developments|?
+القاهرة الجديدة|اللوتس الشمالية|32|Emerald Developments|?
+القاهرة الجديدة|شمال الرحاب|E113|Vivienda Developments|?
+القاهرة الجديدة|نورث هاوس|G34|Vivienda Developments|?
+القاهرة الجديدة|نورث هاوس|B229|Vivienda Developments|?
+القاهرة الجديدة|نورث هاوس|A110|Vivienda Developments|?
+القاهرة الجديدة|نورث هاوس|A111|Vivienda Developments|?
+القاهرة الجديدة|النرجس الجديدة|G164|Vivienda Developments|?
+القاهرة الجديدة|اللوتس الجديدة|58|Vivienda Developments|?
+القاهرة الجديدة|بيت الوطن|H24|Vivienda Developments|?
+القاهرة الجديدة|بيت الوطن|H44|Vivienda Developments|?
+القاهرة الجديدة|النرجس الجديدة|D161|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|G81|Diar Real Estate Investment|?
+القاهرة الجديدة|نورث هاوس|A79|Diar Real Estate Investment|?
+القاهرة الجديدة|بيت الوطن|B138|Diar Real Estate Investment|?
+القاهرة الجديدة|النرجس الجديدة|C126|IMS Developments|d
+القاهرة الجديدة|النرجس الجديدة|G152|IMS Developments|d
+القاهرة الجديدة|النرجس الجديدة|D246|IMS Developments|d
+القاهرة الجديدة|الحي الثالث - بيت الوطن|J53|Alarabia Developments|?
+القاهرة الجديدة|الحي الخامس K|59|Alarabia Developments|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|E70|Kayan Real Estate|?
+القاهرة الجديدة|الحي الخامس C|23|Kayan Real Estate|?
+القاهرة الجديدة|الحي الخامس B|45|Kayan Real Estate|?
+القاهرة الجديدة|الحي الخامس B|26|Kayan Real Estate|?
+القاهرة الجديدة|الحي الخامس H|71|Kayan Real Estate|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|B172|Kayan Real Estate|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|I103|Kayan Real Estate|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|M156|Kayan Real Estate|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|F196|Kayan Real Estate|?
+القاهرة الجديدة|النرجس الجديدة|G43|Kayan Real Estate|d
+القاهرة الجديدة|النرجس الجديدة|F32|Kayan Real Estate|?
+القاهرة الجديدة|النرجس الجديدة|F33|Kayan Real Estate|?
+القاهرة الجديدة|النرجس الجديدة|C196|Kayan Real Estate|?
+القاهرة الجديدة|بيت الوطن|C83|Kayan Real Estate|d
+القاهرة الجديدة|نورث هاوس|F113|Almira Development|?
+القاهرة الجديدة|نورث هاوس|E122|Almira Development|?
+القاهرة الجديدة|نورث هاوس|C9|Almira Development|?
+القاهرة الجديدة|نورث هاوس|E40|Almira Development|?
+القاهرة الجديدة|نورث هاوس|G82|Almira Development|?
+القاهرة الجديدة|نورث هاوس|F98|Almira Development|?
+القاهرة الجديدة|نورث هاوس|F33|Almira Development|?
+القاهرة الجديدة|نورث هاوس|D32|Almira Development|?
+القاهرة الجديدة|نورث هاوس|G33|Almira Development|?
+القاهرة الجديدة|بيت الوطن|J103|Almira Development|?
+القاهرة الجديدة|بيت الوطن|B141|Almira Development|?
+القاهرة الجديدة|بيت الوطن|J134|Almira Development|?
+القاهرة الجديدة|بيت الوطن|F24|Almira Development|?
+القاهرة الجديدة|بيت الوطن|J164|Almira Development|?
+القاهرة الجديدة|الحي الثالث - بيت الوطن|M110|Almira Development|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|G95|Almira Development|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|C66|Almira Development|?
+القاهرة الجديدة|الحي الخامس J|3|Almira Development|?
+القاهرة الجديدة|الحي الخامس L|90|Almira Development|?
+القاهرة الجديدة|القرنفل|4/46|Almira Development|?
+القاهرة الجديدة|بيت الوطن|K42|Better Life|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|J88|Better Life|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|B110|Better Life|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|F160|Better Life|?
+القاهرة الجديدة|نورث هاوس|D18|Better Life|?
+القاهرة الجديدة|نورث هاوس|B239|Better Life|?
+القاهرة الجديدة|نورث هاوس|G15|Better Life|?
+القاهرة الجديدة|الحي الخامس I|174|Better Life|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|F161|Better Life|?
+القاهرة الجديدة|اللوتس|139|Better Life|?
+القاهرة الجديدة|بيت الوطن|K110|Beety Development|?
+القاهرة الجديدة|بيت الوطن|G10|Beety Development|?
+القاهرة الجديدة|بيت الوطن|M44|Beety Development|?
+القاهرة الجديدة|بيت الوطن|J311|Beety Development|?
+القاهرة الجديدة|بيت الوطن|I75|Beety Development|?
+القاهرة الجديدة|الحي السابع C|59|Beety Development|?
+القاهرة الجديدة|شمال الرحاب K|6|Beety Development|?
+القاهرة الجديدة|نورث هاوس|E7|Beety Development|?
+القاهرة الجديدة|النرجس الجديدة|G190|Al Moasher Real Estate|?
+القاهرة الجديدة|النرجس الجديدة|C252|Al Moasher Real Estate|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|M123|Al Moasher Real Estate|?
+القاهرة الجديدة|نورث هاوس|G132|Al Moasher Real Estate|?
+القاهرة الجديدة|بيت الوطن|I100|Al Moasher Real Estate|?
+القاهرة الجديدة|بيت الوطن|I81|Al Moasher Real Estate|?

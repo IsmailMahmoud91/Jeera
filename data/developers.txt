@@ -38,7 +38,7 @@ Al Riyadh Misr|الرياض مصر||
 Al Tameer Arabian|التعمير العربية||
 Al Waheed Developments|الوحيد||
 Al Watania Development|الوطنية||
-Alarabia Developments|العربية للتنمية العقارية|العربية|عماير في النرجس الجديدة
+Alarabia Developments|العربية للتنمية العقارية|العربية|عماير في بيت الوطن والنرجس الجديدة
 Alassema|العاصمة للتطوير||
 Alchemy Developments|ألكيمي||
 Alkarma Developments|الكارما||
@@ -291,7 +291,7 @@ Karnak Real Estate|الكرنك||
 Kartaj Real Estate|قرطاج||
 Kastoria|كاستوريا||
 Katameya Group|القطامية جروب|قطامية|
-Kayan Real Estate|كيان||
+Kayan Real Estate|كيان||عماير في بيت الوطن والنرجس الجديدة
 Khaled Sabry Holding|خالد صبري القابضة||
 Khozam Developments|خزام||
 Kleek Developments|كليك||
@@ -609,3 +609,10 @@ Urban Edge|أوربان إيدج||
 Taj Development|تاج||
 Sakan Developments|سكن||
 G Development Properties|جي ديفلوبمنت||
+Al Raed Developments|الرائد|الرائد للتطوير Al-Raed|عماير في النرجس الجديدة وبيت الوطن والأندلس والقرنفل
+Vivienda Developments|فيفيندا|فيفندا|عماير في بيت الوطن ونورث هاوس وشمال الرحاب والنرجس الجديدة واللوتس الجديدة
+Diar Real Estate Investment|ديار للاستثمار العقاري|ديار Diar|عماير في بيت الوطن ونورث هاوس والنرجس الجديدة
+IMS Developments|آي إم إس|اي ام اس|عماير في بيت الوطن ونورث هاوس والنرجس الجديدة
+Almira Development|الميرا|ألميرا|عماير في بيت الوطن ونورث هاوس والقرنفل
+Beety Development|بيتي|بيتى|عماير في بيت الوطن ونورث هاوس وشمال الرحاب
+Al Moasher Real Estate|المؤشر|المؤشر العقاري|عماير في بيت الوطن ونورث هاوس والنرجس الجديدة والأندلس
