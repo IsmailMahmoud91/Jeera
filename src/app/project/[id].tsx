@@ -1,14 +1,15 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BuildingCard } from '@/components/BuildingCard';
 import { DirectoryLinks } from '@/components/DirectoryRow';
 import { PROJECT_STATUS } from '@/components/ProjectCard';
-import { BackLink, Button, Card, Chip, Field, Screen, T } from '@/components/ui';
+import { BackLink, Button, Card, Chip, Field, Loading, Screen, T } from '@/components/ui';
+import { SearchPicker } from '@/components/SearchPicker';
 import { api } from '@/data/api';
 import { KIND_LABEL, STRUCTURES, ltr, toBuildingNames } from '@/data/types';
-import type { Building, BuildingStatus, Project, Structure } from '@/data/types';
+import type { Building, BuildingStatus, Developer, Project, Structure } from '@/data/types';
 import { colors, toArabicDigits } from '@/theme';
 
 /** One compound or district: type your building's number and go straight to it. */
@@ -17,13 +18,20 @@ export default function ProjectScreen() {
   const { id } = params;
   const [project, setProject] = useState<Project | null | undefined>(undefined);
   const [buildings, setBuildings] = useState<Building[]>([]);
-  const [structure, setStructure] = useState<Structure>(
-    STRUCTURES.find((s) => s === params.structure) ?? 'عمارة',
-  );
+  const [structure, setStructure] = useState<Structure>(STRUCTURES.find((s) => s === params.structure) ?? 'عمارة');
   const [number, setNumber] = useState(params.number ? toArabicDigits(params.number) : '');
   const [street, setStreet] = useState('');
   const [status, setStatus] = useState<BuildingStatus | undefined>(undefined);
+  const [developers, setDevelopers] = useState<Developer[]>([]);
+  const [developerId, setDeveloperId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api
+      .listDevelopers()
+      .then(setDevelopers)
+      .catch(() => undefined);
+  }, []);
   const [error, setError] = useState(false);
 
   useFocusEffect(
@@ -42,7 +50,12 @@ export default function ProjectScreen() {
     }, [id]),
   );
 
-  if (project === undefined) return <Screen>{null}</Screen>;
+  if (project === undefined)
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
   if (project === null) {
     return (
       <Screen>
@@ -64,7 +77,14 @@ export default function ProjectScreen() {
     setBusy(true);
     setError(false);
     try {
-      const buildingId = await api.openBuilding({ projectId: project.id, structure, number, street, status });
+      const buildingId = await api.openBuilding({
+        projectId: project.id,
+        structure,
+        number,
+        street,
+        status,
+        developerId,
+      });
       router.push({ pathname: '/building/[id]', params: { id: buildingId } });
     } catch {
       setError(true);
@@ -121,6 +141,21 @@ export default function ProjectScreen() {
               label="تحت الإنشاء"
               selected={status === 'under_construction'}
               onPress={() => setStatus('under_construction')}
+            />
+          </View>
+        ) : null}
+        {project.kind === 'standalone' && developers.length ? (
+          <View style={{ gap: 6 }}>
+            <T weight="semi" size={13}>
+              الشركة اللي بنت العمارة (اختياري)
+            </T>
+            <SearchPicker
+              choices={developers}
+              value={developerId}
+              onChange={setDeveloperId}
+              noneLabel="مش عارف"
+              label="دوّر على الشركة"
+              placeholder="مثال: قنديل"
             />
           </View>
         ) : null}

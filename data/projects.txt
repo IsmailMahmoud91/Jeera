@@ -162,8 +162,8 @@ Rai Views|راي فيوز|Madinet Masr|o|
 Reedy City|ريدي سيتي|Reedy Group|o|
 Regents Square|ريجنتس سكوير|Al Dawlia Developments|o|التجمع الخامس
 Riverton|ريفرتون|Mercon Developments|o|
-Rock Gold|روك جولد|Rock Developments|u|
-Rock Vera|روك فيرا|Rock Developments|d|
+Rock Gold|روك جولد|El Batal Developments|u|
+Rock Vera|روك فيرا|El Batal Developments|d|
 Saada Boutique|سعادة بوتيك|Horizon Egypt|u|التجمع السادس
 Saada New Cairo|سعادة القاهرة الجديدة|Horizon Egypt|u|
 Sapphire Residence|سافاير ريزيدنس|Qatari Diar|u|التجمع الخامس
@@ -280,9 +280,9 @@ Livyn|ليفين|Nakheel Developments|o|الشروق
 Maadi View|المعادي فيو|Maadi Company for Development|p|الشروق
 The Edge|ذا إيدج|EGYGAB|u|الشروق
 The Fount|ذا فاونت|EGYGAB|u|الشروق
-New Kairo|نيو كايرو|G Developments|u|هليوبوليس الجديدة
-Rock Green|روك جرين|Rock Developments|o|هليوبوليس الجديدة
-Rock White|روك وايت|Rock Developments|o|هليوبوليس الجديدة
+New Kairo|نيو كايرو|New Giza|u|هليوبوليس الجديدة
+Rock Green|روك جرين|El Batal Developments|o|هليوبوليس الجديدة
+Rock White|روك وايت|El Batal Developments|o|هليوبوليس الجديدة
 Sodic East|سوديك إيست|SODIC|p|هليوبوليس الجديدة
 Talala|تلالا|Madinet Masr|o|هليوبوليس الجديدة
 The Lakes|ذا ليكس|SODIC|u|هليوبوليس الجديدة
@@ -290,7 +290,7 @@ Baron City|بارون سيتي|Orientals for Urban Development|d|المعادي
 Maadi Grand City|معادي جراند سيتي|Morshedy Group|d|المعادي
 Go Heliopolis|جو هليوبوليس|IL Cazar Developments|u|مصر الجديدة
 Marriott Residences Heliopolis|ماريوت ريزيدنسز هليوبوليس|A Capital Holding|p|ألماظة
-Rock Yard|روك يارد|Rock Developments|o|مصر الجديدة
+Rock Yard|روك يارد|El Batal Developments|o|شيراتون
 Stoda|ستودا|IL Cazar Developments|u|شيراتون
 I Sheraton|آي شيراتون|Winvestor Development|d|شيراتون
 Uptown Cairo|أب تاون كايرو|Emaar Misr|p|المقطم
@@ -444,7 +444,7 @@ Park Views Badya|بارك فيوز باديا|Palm Hills|u|
 PX|بي إكس|Palm Hills|u|
 Pyramid Hills|بيراميد هيلز|Ora Developers|d|
 Qemet O West|كيميت أو ويست|Orascom Development|u|طريق الواحات
-Rock Eden|روك إيدن|Rock Developments|p|
+Rock Eden|روك إيدن|El Batal Developments|p|حدائق أكتوبر
 Sun Capital|صن كابيتال|Arabia Holding|p|
 Swan Lake West|سوان ليك ويست|Hassan Allam Properties|u|
 Tawny|تاوني|Hyde Park Developments|u|
@@ -457,6 +457,23 @@ West Courts New October|ويست كورتس أكتوبر الجديدة|Morshedy
 West El Balad|ويست البلد|Centrada Developments|u|
 Westdays|ويست دايز|IL Cazar Developments|?|
 Woodville|وودفيل|Palm Hills|d|
+HOM|هوم|Zaya Development|?|حدائق أكتوبر
+Lake Front 6 October|ليك فرونت أكتوبر|Morshedy Group|?|
+Lake Front Hadayek October|ليك فرونت حدائق أكتوبر|Al Marghany Group|?|حدائق أكتوبر
+The Ark West|ذا أرك ويست|The Ark Developments|?|
+River Residence|ريفر ريزيدنس|Westway Developments|?|حدائق أكتوبر
+Tesla Island|تسلا آيلاند|Tesla Developments|?|
+Greek Town|جريك تاون|New Dream Developments|?|حدائق أكتوبر
+Brix|بريكس||?|
+Leaves 6 October|ليفز أكتوبر|El Attal Holding|?|
+West Woods|ويست وودز||?|
+Fifty7|فيفتي سيفن||?|
+NMQ October|إن إم كيو أكتوبر|Melee Development|?|
+Soleya|سوليا|Inertia|?|
+Novella|نوفيلا|Alkarma Developments|?|
+Nyoum Pyramids|نيوم بيراميدز|Arab Developers Holding|?|
+Seven Residence|سيفن ريزيدنس|Harby Group|?|حدائق أكتوبر
+Spire Club Hills|سباير كلوب هيلز|HDP|?|التوسعات الشمالية
 @العاصمة الجديدة
 Al Maqsed|المقصد|City Edge Developments|d|
 Armonia|أرمونيا|The Land Developers|p|
@@ -500,7 +517,7 @@ Residence Eight|ريزيدنس إيت|Sky AD Developments|u|
 Ri8|رايت|Emaar Rezk Group|u|
 Rivan|ريفان|Al Tameer Arabian|u|
 River District|ريفر ديستريكت|Nile Developments|o|
-Rock Capital|روك كابيتال|Rock Developments|u|
+Rock Capital|روك كابيتال|El Batal Developments|u|
 Rosevil|روزفيل|Sorouh Developments|o|
 Sage Lakes Residence|سيدج ليكس ريزيدنس|Squares Developments|u|
 Scenario|سيناريو|Akam Developments|p|
@@ -518,5 +535,46 @@ Village de la Capitale|فيلدج دي لا كابيتال|Palm Hills|o|
 Vinci|فينشي|Misr Italia Properties|u|
 West View New Capital|ويست فيو العاصمة|Squares Developments|o|
 @القليوبية
-Rock Ville|روك فيل|Rock Developments|d|العبور
+Rock Ville|روك فيل|El Batal Developments|d|العبور
 Heliopolis Hills|هليوبوليس هيلز|Orientals for Urban Development|?|العبور
+Serenity Residence|سيرينيتي ريزيدنس|Memaar Al Ashraf|?|العبور
+High City|هاي سيتي|Safwa|?|العبور
+O Kardia|أو كارديا|FU Developments|?|العبور
+Citalia|سيتاليا|Valero Developments|?|العبور الجديدة
+Golden Park|جولدن بارك|Maadi for Construction|?|العبور
+Town Ten|تاون تن|Mazaya Developments|?|العبور الجديدة
+Viale Residence|فيالي ريزيدنس|MRS Developments|?|العبور الجديدة
+AFG New Obour|الفتح العبور الجديدة|Al Fath Group|?|العبور الجديدة
+Gardenia Obour|جاردينيا العبور||?|العبور
+Al Hayat Town|الحياة تاون||?|العبور
+Jomana Rose|جومانا روز||?|العبور
+Ganat Al Obour|جنة العبور||?|العبور
+Zahret Al Obour|زهرة العبور||?|العبور
+Reveal|ريفيل||?|العبور
+Merissa|ميريسا||?|العبور الجديدة
+Prax|براكس||?|العبور الجديدة
+Murtaqa|مرتقى||?|العبور
+Oro Obour|أورو العبور||?|العبور
+Flow Park|فلو بارك||?|العبور
+Joya Residence|جويا ريزيدنس||?|العبور
+Lake House|ليك هاوس||?|العبور
+Torath Park|تراث بارك||?|العبور
+Golf City Obour|جولف سيتي العبور||?|العبور
+The Mars|ذا مارس||?|العبور
+Canary|كناري العبور||?|العبور
+Glory Gardens|جلوري جاردنز||?|العبور الجديدة
+Beit Misr New Obour|بيت مصر العبور الجديدة||?|العبور الجديدة
+Waad|وعد||?|العبور الجديدة
+Lagonza Residence|لاجونزا ريزيدنس||?|العبور
+Jazeel Residence|جزيل||?|العبور الجديدة
+@الجيزة
+Ivory Hill|آيفوري هيل|New Giza|?|طريق إسكندرية الصحراوي
+Gladius Garden|جلاديوس جاردن||?|طريق إسكندرية الصحراوي
+City View|سيتي فيو||?|طريق إسكندرية الصحراوي
+Evergreen|إيفر جرين||?|طريق إسكندرية الصحراوي
+Ofoq|أفق||?|طريق إسكندرية الصحراوي
+Ganat Al Azizia|جنة العزيزية||?|طريق إسكندرية الصحراوي
+Qatr Al Nada|قطر الندى||?|طريق إسكندرية الصحراوي
+Sokoon|سكون||?|طريق إسكندرية الصحراوي
+Santorini|سانتوريني||?|طريق إسكندرية الصحراوي
+European Countryside|الريف الأوروبي||?|طريق إسكندرية الصحراوي

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Logo } from '@/components/Logo';
 import { Button, Notice, Screen, T } from '@/components/ui';
 import { ApiError, api } from '@/data/api';
+import { ltr } from '@/data/types';
 import { useSession } from '@/state/session';
 import { colors, fonts, radius } from '@/theme';
 
@@ -66,7 +67,7 @@ export default function Login() {
         {step === 'phone' ? 'أهلاً بيك في جيرة' : 'اكتب رمز التأكيد'}
       </T>
       <T color={colors.muted}>
-        {step === 'phone' ? 'ادخل برقم موبايلك، وهنبعتلك رمز تأكيد في رسالة.' : `بعتنا رمز من ٦ أرقام على ${e164}`}
+        {step === 'phone' ? 'ادخل برقم موبايلك، وهنبعتلك رمز تأكيد في رسالة.' : `بعتنا رمز من ٦ أرقام على ${ltr(e164)}`}
       </T>
 
       {step === 'phone' ? (
@@ -89,7 +90,7 @@ export default function Login() {
               placeholder="10 0000 0000"
               placeholderTextColor={colors.muted}
               maxLength={13}
-              style={styles.input}
+              style={[styles.input, { flex: 1 }]}
             />
           </View>
         </View>
@@ -161,7 +162,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   input: {
-    flex: 1,
     minWidth: 0,
     height: 52,
     paddingHorizontal: 16,
@@ -175,6 +175,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     writingDirection: 'ltr',
   },
-  otp: { flex: 0, textAlign: 'center', fontSize: 22, letterSpacing: 8, fontFamily: fonts.semi },
+  otp: { height: 60, textAlign: 'center', fontSize: 24, letterSpacing: 8, fontFamily: fonts.semi },
   link: { minHeight: 44, justifyContent: 'center' },
 });

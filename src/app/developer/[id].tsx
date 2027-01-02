@@ -21,7 +21,7 @@ export default function DeveloperScreen() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [tab, setTab] = useState<Tab>('projects');
+  const [picked, setTab] = useState<Tab | null>(null);
 
   const load = useCallback(() => {
     let alive = true;
@@ -45,6 +45,9 @@ export default function DeveloperScreen() {
     };
   }, [id]);
   useFocusEffect(load);
+
+  // Some companies build single buildings only: open on what there is.
+  const tab: Tab = picked ?? (projects.length === 0 && buildings.length > 0 ? 'buildings' : 'projects');
 
   const byCity = CITIES.flatMap((city): Row[] => {
     const here = projects.filter((p) => p.city === city);
@@ -71,6 +74,7 @@ export default function DeveloperScreen() {
                 {developer?.name ?? ''}
               </T>
               {developer ? <T color={colors.muted}>{ltr(developer.nameEn)}</T> : null}
+              {developer?.about ? <T>{developer.about}</T> : null}
             </View>
             <Segments
               items={[
@@ -87,7 +91,10 @@ export default function DeveloperScreen() {
             ? { title: 'ما قدرناش نحمّل الصفحة', text: 'اتأكد من النت وجرّب تاني.', action: { label: 'جرّب تاني', onPress: load } }
             : tab === 'buildings'
               ? { title: 'لسه محدش فتح عمارة عند المطوّر ده', text: 'اختار مشروعك واكتب رقم عمارتك، وتبقى أول واحد.' }
-              : { title: 'مشاريع المطوّر ده لسه مش عندنا', text: 'بنزوّد البيانات باستمرار.' }
+              : {
+                  title: 'لسه بنجمع مشاريع المطوّر ده',
+                  text: 'لو ساكن في عمارة من عمايره، دوّر على منطقتك وافتح عمارتك واختار اسمه.',
+                }
         }
       />
     </SafeAreaView>

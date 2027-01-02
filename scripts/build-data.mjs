@@ -12,7 +12,7 @@ const OTHER = 'مناطق أخرى';
 const STATUS = { d: 'delivered', p: 'partial', u: 'under_construction', o: 'under_construction', '?': null };
 const fail = (m) => { throw new Error(m); };
 
-const developers = lines('developers.txt').map((l) => l.split('|')).map(([en, ar]) => ({ en, ar }));
+const developers = lines('developers.txt').map((l) => l.split('|')).map(([en, ar, also, about]) => ({ en, ar, also, about }));
 const known = new Set(developers.map((d) => d.en));
 const projects = [];
 const add = (p) => {
@@ -25,9 +25,9 @@ let city = '';
 for (const l of lines('projects.txt')) {
   if (l.startsWith('@')) { city = l.slice(1); continue; }
   const [name, nameAr, developer, status, area] = l.split('|');
-  known.has(developer) || fail(`unknown developer ${developer}`);
+  !developer || known.has(developer) || fail(`unknown developer ${developer}`);
   status in STATUS || fail(`bad status for ${name}`);
-  add({ kind: 'compound', name, nameAr, developer, status: STATUS[status], city, area: area || OTHER, street: false });
+  add({ kind: 'compound', name, nameAr, developer: developer || null, status: STATUS[status], city, area: area || OTHER, street: false });
 }
 let area = '';
 for (const l of lines('districts.txt')) {
@@ -40,7 +40,14 @@ for (const [c, list] of Object.entries(areas))
     if (a !== OTHER && !projects.some((p) => p.kind === 'standalone' && p.city === c && p.area === a) && !projects.some((p) => p.city === c && p.nameAr === a))
       add({ kind: 'standalone', name: a, nameAr: a, developer: null, status: null, city: c, area: a, street: true });
 
-writeFileSync(new URL('../src/data/catalog.json', import.meta.url), JSON.stringify({ developers, projects }));
+const digits = (n) => n.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+const buildings = lines('buildings.txt').map((l) => l.split('|')).map(([c, place, number, developer, status]) => {
+  const project = projects.find((p) => p.city === c && p.name === place) ?? fail(`unknown place ${place}`);
+  known.has(developer) || fail(`unknown developer ${developer}`);
+  return { city: c, area: project.area, kind: project.kind, place, label: `عمارة ${digits(number)}`, developer, status: STATUS[status] };
+});
+
+writeFileSync(new URL('../src/data/catalog.json', import.meta.url), JSON.stringify({ developers, projects, buildings }));
 
 const q = (v) => (v === null ? 'null' : typeof v === 'boolean' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 const rows = (list) => list.map((r) => `  (${r.map(q).join(', ')})`).join(',\n');
@@ -51,10 +58,11 @@ insert into public.areas (city, name) values
 ${rows(Object.entries(areas).flatMap(([c, l]) => l.map((a) => [c, a])))}
 on conflict do nothing;
 
-insert into public.developers (name, name_ar) values
-${rows(developers.map((d) => [d.en, d.ar]))}
-on conflict ((public.jeera_normalize(name))) do update set name_ar = excluded.name_ar
-where public.developers.name_ar is distinct from excluded.name_ar;
+insert into public.developers (name, name_ar, aliases, about) values
+${rows(developers.map((d) => [d.en, d.ar, d.also, d.about]))}
+on conflict ((public.jeera_normalize(name))) do update set name_ar = excluded.name_ar, aliases = excluded.aliases, about = excluded.about
+where (public.developers.name_ar, public.developers.aliases, public.developers.about)
+  is distinct from (excluded.name_ar, excluded.aliases, excluded.about);
 
 insert into public.projects (kind, name, name_ar, developer_id, status, city, area, needs_street)
 select v.kind::public.building_kind, v.name, v.name_ar, d.id, v.status, v.city, v.area, v.needs_street
@@ -72,6 +80,16 @@ set project_id = p.id, developer_id = coalesce(p.developer_id, b.developer_id)
 from public.projects p
 where b.project_id is null and b.city = p.city and not p.needs_street
   and public.jeera_normalize(b.place) in (public.jeera_normalize(p.name), public.jeera_normalize(p.name_ar));
+
+-- Buildings their developer has published.
+insert into public.buildings (kind, building_label, place, city, area, status, developer_id, project_id, review_status, created_by)
+select p.kind, v.label, p.name, p.city, p.area, v.status::public.building_status, d.id, p.id, 'approved', null
+from (values
+${rows(buildings.map((b) => [b.city, b.place, b.label, b.developer, b.status]))}
+) as v (city, place, label, developer, status)
+join public.projects p on p.city = v.city and p.name = v.place
+join public.developers d on d.name = v.developer
+on conflict do nothing;
 `);
 const n = (f) => projects.filter(f).length;
-console.log(`${developers.length} developers, ${n((p) => p.kind === 'compound')} compounds, ${n((p) => p.kind === 'standalone')} districts and areas, ${n((p) => p.kind === 'compound' && p.area === OTHER)} compounds with no confirmed area`);
+console.log(`${developers.length} developers, ${n((p) => p.kind === 'compound')} compounds, ${n((p) => p.kind === 'standalone')} districts and areas, ${n((p) => p.kind === 'compound' && p.area === OTHER)} compounds with no confirmed area, ${buildings.length} buildings`);

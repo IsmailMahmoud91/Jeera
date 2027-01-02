@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { buildingTitle, statusTag } from '@/components/BuildingCard';
 import { DirectoryLinks } from '@/components/DirectoryRow';
 import { Facade, litWindows } from '@/components/Logo';
-import { BackLink, Button, Card, Screen, T, Tag } from '@/components/ui';
+import { BackLink, Button, Card, Loading, Screen, T, Tag } from '@/components/ui';
 import { api } from '@/data/api';
 import { KIND_LABEL } from '@/data/types';
 import type { Building } from '@/data/types';
@@ -31,7 +31,12 @@ export default function BuildingScreen() {
     };
   }, [id]);
 
-  if (building === undefined) return <Screen>{null}</Screen>;
+  if (building === undefined)
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
   if (building === null) {
     return (
       <Screen>
@@ -80,12 +85,12 @@ export default function BuildingScreen() {
           <T size={12} color={colors.muted}>
             {dateLabel}
           </T>
-          <T weight="semi">{building.delivery ?? 'متسلّمة وساكنة'}</T>
+          <T weight="semi">{building.delivery ?? (building.status === 'delivered' ? 'متسلّمة' : 'تحت الإنشاء')}</T>
         </Card>
       </View>
       <View style={styles.group}>
         <T weight="semi" size={18} color={colors.onPrimary}>
-          {hasGroup ? `${toArabicDigits(building.members)} جار منوّرين في المجموعة` : 'العمارة لسه ضلمة'}
+          {hasGroup ? `${toArabicDigits(building.members)} جار منوّرين في المجموعة` : 'لسه ضلمة: مفيش مجموعة لحد دلوقتي'}
         </T>
         <T size={15} color={colors.onPrimary}>
           {SCOPE[building.kind]}

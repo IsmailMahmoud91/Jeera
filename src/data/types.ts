@@ -98,6 +98,10 @@ export interface Developer {
   name: string;
   /** As the company writes it, e.g. "Palm Hills". */
   nameEn: string;
+  /** Other names people use for the company. Searched, never shown. */
+  also?: string;
+  /** What they build, for companies known for single buildings rather than compounds. */
+  about?: string;
 }
 
 /**
@@ -156,6 +160,8 @@ export interface OpenBuildingInput {
   number: string;
   street?: string;
   status?: BuildingStatus;
+  /** Who built it, for a building outside a compound. */
+  developerId?: string;
 }
 
 /** The names a building gets, as public.open_building() writes them. null when something is missing. */

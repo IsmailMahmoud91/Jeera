@@ -258,12 +258,22 @@ export const supabaseApi: JeeraApi = {
         (a) => a !== undefined,
       ),
       developers: (
-        developers.data as { id: string; name: string; name_ar: string; projects: number; buildings: number }[]
+        developers.data as {
+          id: string;
+          name: string;
+          name_ar: string;
+          aliases: string;
+          about: string;
+          projects: number;
+          buildings: number;
+        }[]
       )
         .map((d) => ({
           id: d.id,
           name: d.name_ar || d.name,
           nameEn: d.name,
+          also: d.aliases,
+          about: d.about,
           projects: d.projects,
           buildings: d.buildings,
         }))
@@ -320,16 +330,23 @@ export const supabaseApi: JeeraApi = {
       p_number: input.number,
       p_street: input.street ?? '',
       p_status: input.status ?? null,
+      p_developer: input.developerId && isUuid(input.developerId) ? input.developerId : null,
     });
     if (error) fail(error);
     return data as string;
   },
 
   async listDevelopers() {
-    const { data, error } = await db().from('developers').select('id, name, name_ar').limit(500);
+    const { data, error } = await db().from('developers').select('id, name, name_ar, aliases, about').limit(1000);
     if (error) fail(error);
-    const developers = (data as { id: string; name: string; name_ar: string }[])
-      .map((d): Developer => ({ id: d.id, name: d.name_ar || d.name, nameEn: d.name }))
+    const developers = (data as { id: string; name: string; name_ar: string; aliases: string; about: string }[])
+      .map((d): Developer => ({
+        id: d.id,
+        name: d.name_ar || d.name,
+        nameEn: d.name,
+        also: d.aliases,
+        about: d.about,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
     for (const d of developers) developerNames.set(d.id, d.nameEn);
     return developers;

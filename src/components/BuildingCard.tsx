@@ -28,25 +28,23 @@ export function BuildingCard({ building, onPress }: { building: Building; onPres
     >
       <Facade lit={litWindows(building.members)} />
       <View style={styles.body}>
-        <View style={styles.row}>
-          <T weight="semi" size={16} style={{ flexShrink: 1 }}>
-            {buildingTitle(building)}
-          </T>
-          <Tag label={tag.label} tone={tag.tone} />
-        </View>
-        <View style={styles.row}>
-          <T size={14} color={colors.muted} style={{ flexShrink: 1 }}>
-            {locationLine(building)}
-          </T>
-          <T weight="semi" size={14} color={hasGroup ? colors.primary : colors.muted}>
-            {groupLine(building)}
-          </T>
-        </View>
+        <T weight="semi" size={16}>
+          {buildingTitle(building)}
+        </T>
+        <T size={13} color={colors.muted}>
+          {locationLine(building)}
+        </T>
         {building.subtitle ? (
           <T size={13} color={colors.muted} numberOfLines={1}>
             {`المطوّر: ${building.subtitle}`}
           </T>
         ) : null}
+        <View style={styles.row}>
+          <T weight="semi" size={13} color={hasGroup ? colors.primary : colors.muted} style={{ flexShrink: 1 }}>
+            {groupLine(building)}
+          </T>
+          <Tag label={tag.label} tone={tag.tone} />
+        </View>
       </View>
     </Pressable>
   );
@@ -63,6 +61,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  body: { flex: 1, minWidth: 0, gap: 8 },
+  body: { flex: 1, minWidth: 0, gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
 });

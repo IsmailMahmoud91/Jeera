@@ -1,0 +1,9 @@
+# Real buildings a developer has published. city | project or district | number | developer | d delivered, u under construction
+القاهرة الجديدة|الحي الخامس J|١٨|Kandeel Developments|d
+القاهرة الجديدة|نورث هاوس|B161|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|G72|Kandeel Developments|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|G18|Extreme Real Estate|u
+القاهرة الجديدة|الحي الرابع - بيت الوطن|K53|Extreme Real Estate|u
+القاهرة الجديدة|الحي الأول - بيت الوطن|I143|Extreme Real Estate|u
+القاهرة الجديدة|الحي الخامس E|٢٠|Extreme Real Estate|u
+القاهرة الجديدة|نورث هاوس|G42|Better Life|u

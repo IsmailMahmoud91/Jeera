@@ -111,7 +111,14 @@ export default function Home() {
       return !typed || words.every((w) => hay.includes(w));
     });
   }, [directory, asked, query, typed, kind, city, area, developerId]);
-  const developers = directory.developers.filter((d) => !typed || matchesChoice(d, query));
+  // Companies with the most in the app first; within a tie, by name.
+  const developers = useMemo(
+    () =>
+      directory.developers
+        .filter((d) => !typed || matchesChoice(d, query))
+        .sort((a, b) => b.projects + b.buildings - (a.projects + a.buildings)),
+    [directory, typed, query],
+  );
 
   const rows = useMemo<Record<Tab, Row[]> | null>(() => {
     if (!found) return null;
@@ -135,7 +142,7 @@ export default function Home() {
         type: 'city',
         key: c,
         city: c,
-        facts: [`المناطق: ${toArabicDigits(areaCount)}`, facts].filter(Boolean).join(' · '),
+        facts: [`المناطق:\u00A0${toArabicDigits(areaCount)}`, facts].filter(Boolean).join(' · '),
       };
     });
     // A district named after its own area is already listed as that area.
@@ -166,7 +173,7 @@ export default function Home() {
     },
     { key: 'projects', label: 'المشاريع', count: found?.compounds.total },
     // A filter describes a building, not a company.
-    ...(filtered ? [] : [{ key: 'developers' as const, label: 'المطوّرين', count: developers.length }]),
+    ...(filtered ? [] : [{ key: 'developers' as const, label: 'المطورين', count: developers.length }]),
     { key: 'buildings', label: 'العماير', count: found?.buildings.length },
   ];
   const countOf = (key: Tab) => tabs.find((t) => t.key === key)?.count ?? 0;

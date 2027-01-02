@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { buildingTitle } from '@/components/BuildingCard';
-import { Button, Card, Screen, T } from '@/components/ui';
+import { Button, Card, Loading, Screen, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { Building, JoinRequest } from '@/data/types';
 import { colors } from '@/theme';
@@ -20,7 +20,16 @@ function Badge({ status }: { status: JoinRequest['status'] }) {
   }[status];
   return (
     <View style={[styles.badge, { backgroundColor: palette.bg }]}>
-      <Svg width={38} height={38} viewBox="0 0 24 24" fill="none" stroke={palette.fg} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Svg
+        width={38}
+        height={38}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={palette.fg}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         {status === 'pending' ? (
           <>
             <Circle cx={12} cy={12} r={9} />
@@ -102,7 +111,12 @@ export default function StatusScreen() {
     };
   }, [id]);
 
-  if (request === undefined) return <Screen>{null}</Screen>;
+  if (request === undefined)
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
   if (request === null) {
     return (
       <Screen>
@@ -195,7 +209,7 @@ export default function StatusScreen() {
 
       {request.status === 'pending' ? (
         <T size={14} color={colors.muted} center>
-          هنبعتلك إشعار أول ما ييجي رد. تقدر تقفل الشاشة دي وترجع لها من «مجموعاتي».
+          الرد بيظهر هنا أول ما ييجي. تقدر تقفل الشاشة دي وترجع لها من «مجموعاتي».
         </T>
       ) : null}
       {chatError ? (

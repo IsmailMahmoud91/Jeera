@@ -4,7 +4,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RoomAvatar } from '@/components/Avatar';
-import { Button, T } from '@/components/ui';
+import { Button, Loading, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatRoom } from '@/data/types';
 import { colors, radius } from '@/theme';
@@ -57,8 +57,18 @@ export default function Chats() {
             <RoomAvatar kind={item.kind} size={52} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <View style={styles.row}>
-                <T weight="semi" size={16} numberOfLines={1} style={{ flexShrink: 1 }}>
+                <T weight="semi" size={16} numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
                   {item.title}
+                </T>
+                {item.lastAt ? (
+                  <T size={12} color={colors.muted} numberOfLines={1} style={{ flexShrink: 0 }}>
+                    {clockTime(item.lastAt)}
+                  </T>
+                ) : null}
+              </View>
+              <View style={styles.row}>
+                <T size={14} color={colors.muted} numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+                  {item.lastText ?? (item.kind === 'area' ? `كل جيرانك في ${item.subtitle}` : 'ابدأ الكلام مع جيرانك')}
                 </T>
                 {item.kind === 'area' ? (
                   <View style={styles.badge}>
@@ -67,15 +77,7 @@ export default function Chats() {
                     </T>
                   </View>
                 ) : null}
-                {item.lastAt ? (
-                  <T size={12} color={colors.muted} style={{ marginStart: 'auto' }}>
-                    {clockTime(item.lastAt)}
-                  </T>
-                ) : null}
               </View>
-              <T size={14} color={colors.muted} numberOfLines={1}>
-                {item.lastText ?? (item.kind === 'area' ? `كل جيرانك في ${item.subtitle}` : 'ابدأ الكلام مع جيرانك')}
-              </T>
             </View>
           </Pressable>
         )}
@@ -96,7 +98,9 @@ export default function Chats() {
                 onPress={failed ? load : () => router.navigate('/search')}
               />
             </View>
-          ) : undefined
+          ) : (
+            <Loading />
+          )
         }
       />
     </SafeAreaView>

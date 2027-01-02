@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { StyleProp, TextInputProps, TextProps, TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -28,6 +28,8 @@ export function T({
 }: TextProps & { weight?: Weight; size?: number; color?: string; center?: boolean }) {
   return (
     <Text
+      // Large system fonts still grow the text, but not past what the layouts can hold.
+      maxFontSizeMultiplier={1.3}
       {...rest}
       style={[
         {
@@ -38,10 +40,22 @@ export function T({
           color,
           textAlign: center ? 'center' : START_ALIGN,
           writingDirection: 'rtl',
+          // Android pads Arabic fonts unevenly, which pushes a label off the middle of its button.
+          includeFontPadding: false,
+          textAlignVertical: 'center',
         },
         style,
       ]}
     />
+  );
+}
+
+/** A page that is still fetching: never an empty screen. */
+export function Loading() {
+  return (
+    <View style={{ flex: 1, minHeight: 240, alignItems: 'center', justifyContent: 'center' }}>
+      <ActivityIndicator accessibilityLabel="بيحمّل" size="large" color={colors.primary} />
+    </View>
   );
 }
 

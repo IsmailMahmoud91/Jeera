@@ -32,7 +32,7 @@ export const DEMO_INVITE_LINK = 'https://chat.whatsapp.com/';
 const developerId = (en: string) => `dev-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 export const SEED_DEVELOPERS: Developer[] = catalog.developers
-  .map(({ en, ar }) => ({ id: developerId(en), name: ar, nameEn: en }))
+  .map(({ en, ar, also, about }) => ({ id: developerId(en), name: ar, nameEn: en, also, about }))
   .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 
 export const SEED_PROJECTS: Project[] = catalog.projects.map((p, i) => ({
@@ -49,9 +49,26 @@ export const SEED_PROJECTS: Project[] = catalog.projects.map((p, i) => ({
 }));
 
 /** The sample buildings take their project's developer. */
-export const SEED_BUILDINGS: Building[] = RAW_BUILDINGS.map((b) => {
+const SAMPLE_BUILDINGS: Building[] = RAW_BUILDINGS.map((b) => {
   const project = SEED_PROJECTS.find((p) => p.city === b.city && normalize(p.name) === normalize(b.place));
   return project
     ? { ...b, projectId: project.id, subtitle: project.developer, developerId: project.developerId }
     : { ...b, subtitle: '' };
 });
+
+/** Buildings a developer has published, the same ones the database gets. */
+const PUBLISHED_BUILDINGS: Building[] = catalog.buildings.map((b, i) => ({
+  id: `published-${i}`,
+  kind: b.kind as Building['kind'],
+  buildingLabel: b.label,
+  place: b.place,
+  subtitle: SEED_DEVELOPERS.find((d) => d.nameEn === b.developer)?.name ?? '',
+  developerId: developerId(b.developer),
+  projectId: SEED_PROJECTS.find((p) => p.city === b.city && p.name === b.place)?.id,
+  city: b.city as Building['city'],
+  area: b.area,
+  status: b.status as Building['status'],
+  members: 0,
+}));
+
+export const SEED_BUILDINGS: Building[] = [...SAMPLE_BUILDINGS, ...PUBLISHED_BUILDINGS];

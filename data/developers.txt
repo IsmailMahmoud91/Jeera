@@ -1,168 +1,265 @@
-# English name | Arabic name
-A Capital Holding|إيه كابيتال
-ADD Properties|إيه دي دي
-AFAQ Development|آفاق
-Ajna Developments|أجنا
-Akam Developments|أكام
-Al Ahly Sabbour|الأهلي صبور
-Al Borouj Misr|البروج مصر
-Al Dawlia Developments|الدولية
-Al Futtaim|الفطيم
-Al Jazi Egypt|الجازي مصر
-Al Marasem Development|المراسم
-Al Qamzi Developments|القمزي
-Al Riyadh Misr|الرياض مصر
-Al Tameer Arabian|التعمير العربية
-Alkarma Developments|الكارما
-Amlak|أملاك
-Arab Developers Holding|المطورون العرب
-Arabco Developments|أرابكو
-Arabella|أرابيلا
-Arabia Holding|أرابيا القابضة
-Arkan Palm|أركان بالم
-Aspect Development|أسبكت
-Atric Developments|أتريك
-Badreldin Developments|بدر الدين
-Bahgat Group|مجموعة بهجت
-Beta Egypt|بيتا إيجيبت
-Better Home|بيتر هوم
-Biography Developments|بيوجرافي
-Cairo Capital|كايرو كابيتال
-Capital Hills Developments|كابيتال هيلز
-Centrada Developments|سنترادا
-City Edge Developments|سيتي إيدج
-Cleopatra Group|كليوباترا
-Concrete Developments|كونكريت
-Cornerstone Development|كورنر ستون
-Cred Developments|كريد
-Dal Developments|دال
-Dar Al Alamia|دار العالمية
-Dar El Maghraby|دار المغربي
-Dorra Group|درة
-Dunes Capital Group|ديونز كابيتال
-Edge Holding|إيدج القابضة
-Efid Development|إيفيد
-EGYGAB|إيجي جاب
-El Baron Developments|البارون
-El Gabry Developments|الجابري
-El Hazek Construction|الحاذق
-El Mansour Development|المنصور
-Emaar Misr|إعمار مصر
-Emaar Rezk Group|إعمار رزق
-Eons Developments|إيونز
-Euphoria|يوفوريا
-G Developments|جي ديفلوبمنتس
-Gates Development|جيتس
-Grand Plaza|جراند بلازا
-Guira Developments|جيرا للتطوير
-Hassan Allam Properties|حسن علام
-HDP|التعمير والإسكان العقارية
-Horizon Egypt|هورايزون مصر
-Hyde Park Developments|هايد بارك
-IGI Real Estate|آي جي آي
-IL Cazar Developments|الكازار
-Imarrae|إمارة
-IMKAN Misr|إمكان مصر
-Inertia|إنرشيا
-Iwan Developments|إيوان
-Jadeer Real Estate|جدير
-Juzur Development|جذور
-Karnak Real Estate|الكرنك
-Katameya Group|القطامية جروب
-Kayan Real Estate|كيان
-Khaled Sabry Holding|خالد صبري القابضة
-Khozam Developments|خزام
-Kleek Developments|كليك
-Kulture Developments|كالتشر
-La Mirada|لاميرادا
-La Verde Developments|لافيردي
-La Vista Developments|لافيستا
-Leena Real Estate|لينا
-Legacy Estates Developments|ليجاسي إستيتس
-Living Yards Developments|ليفينج ياردز
-LMD|إل إم دي
-M Squared|إم سكويرد
-Maadi Company for Development|شركة المعادي للتنمية والتعمير
-Mabany Edris|مباني إدريس
-Madaar Development|مدار
-Madinet Masr|مدينة مصر
-MainMarks Development|مين ماركس
-Manaj Real Estate|مناج
-Marakez|مراكز
-Margins Development|مارجنز
-Mazaya Developments|مزايا
-MBG Developments|إم بي جي
-Melee Development|ميلي
-Menassat Developments|منصات
-Mercon Developments|ميركون
-Ministry of Housing|وزارة الإسكان
-Misr Italia Properties|مصر إيطاليا
-Modon Egypt|مدن مصر
-Morshedy Group|مرشدي جروب
-Mountain View|ماونتن فيو
-N Developments|إن ديفلوبمنتس
-Naia Developments|نايا
-Nakheel Developments|نخيل
-Nations of Sky|نيشنز أوف سكاي
-NCB Developments|إن سي بي
-NEST Egypt|نيست مصر
-New Cairo for Real Estate Investment|القاهرة الجديدة للاستثمار العقاري
-New City Developments|نيو سيتي
-New Giza|نيو جيزة
-New Plan Developments|نيو بلان
-Nile Developments|النيل للتطوير
-One Developments|وان للتطوير
-One Of One Developments|وان أوف وان
-Ora Developers|أورا
-Orascom Development|أوراسكوم للتنمية
-Orientals for Urban Development|أورينتالز
-Palm Hills|بالم هيلز
-Palmier Developments|بالمير
-Paragon Developments|باراجون
-People & Places|بيبول آند بليسز
-PRE Developments|بي آر إي
-Pyramids Developments|بيراميدز
-Q Developments|كيو ديفلوبمنتس
-Qatari Diar|الديار القطرية
-Radix Development|راديكس
-Redcon|ريدكون
-Reedy Group|ريدي جروب
-Regent Signature Developments|ريجنت سيجنتشر
-Reportage Egypt|ريبورتاج مصر
-RFCO Developments|رفكو
-Rock Developments|روك للتطوير
-Roya Developments|رؤية
-Royal Development|رويال
-Safwa|صفوة
-SED|السعودية المصرية للتعمير
-Sephora Developments|سيفورا
-Serac Developments|سيراك
-Siac Developments|سياك
-Sky AD Developments|سكاي أبوظبي
-Sky Innovo Developments|سكاي إنوفو
-SODIC|سوديك
-Sorouh Developments|صروح
-Squares Developments|سكويرز
-Starlight Developments|ستارلايت
-Taj Misr Developments|تاج مصر
-Talaat Moustafa Group|طلعت مصطفى
-Tameer|تعمير
-Tatweer Misr|تطوير مصر
-TBK Developments|تي بي كيه
-Tharaa Misr|ثراء مصر
-The Ark Developments|ذا أرك
-The Land Developers|ذا لاند
-The Marq|ذا مارك
-The Waterway Developments|ذا ووتر واي
-Times Developments|تايمز
-Torec Developments|توريك
-Town Writers|تاون رايترز
-UC Developments|يو سي
-Upwyde Developments|أبوايد
-Urbnlanes Development|أوربن لينز
-Valda Developments|فالدا
-Vie Communities|في كوميونيتيز
-W's|دابليوز
-Wadi Degla Developments|وادي دجلة
-West End Developments|ويست إند
-Winvestor Development|وينفستور
+# English name | Arabic name | other names people use (search only) | what they build, when it is not a listed project
+A Capital Holding|إيه كابيتال||
+ADD Properties|إيه دي دي||
+AFAQ Development|آفاق||
+Ajna Developments|أجنا||
+Akam Developments|أكام||
+Al Ahly Sabbour|الأهلي صبور|صبور Sabbour|
+Al Ahram Real Estate|الأهرام العقارية||عماير في بيت الوطن
+Al Amaken Developments|الأماكن||
+Al Borouj Misr|البروج مصر||
+Al Dawlia Developments|الدولية||
+Al Fath Group|الفتح جروب|AFG|
+Al Futtaim|الفطيم||
+Al Jazi Egypt|الجازي مصر||
+Al Marasem Development|المراسم|مراسم|
+Al Marghany Group|المرغني جروب|الميرغني|
+Al Qamzi Developments|القمزي||
+Al Rabat Developments|الرباط||
+Al Riyadh Misr|الرياض مصر||
+Al Tameer Arabian|التعمير العربية||
+Alkarma Developments|الكارما||
+Amer Group|عامر جروب|منصور عامر بورتو Porto|
+Amlak|أملاك||
+Aqar Misr|عقار مصر||
+Arab Developers Holding|المطورون العرب||
+Arabco Developments|أرابكو||
+Arabella|أرابيلا||
+Arabia Holding|أرابيا القابضة|صن كابيتال|
+Arkan Palm|أركان بالم||
+Aspect Development|أسبكت||
+Atric Developments|أتريك||
+Aziz Properties|عزيز||
+Badreldin Developments|بدر الدين||
+Bahgat Group|مجموعة بهجت||
+Beta Egypt|بيتا إيجيبت||
+Better Home|بيتر هوم||
+Better Life|بتر لايف|بترلايف|عماير في بيت الوطن والنرجس الجديدة ونورث هاوس
+Biography Developments|بيوجرافي||
+Cairo Capital|كايرو كابيتال||
+Capital Hills Developments|كابيتال هيلز||
+Capital Link Development|كابيتال لينك||
+Centrada Developments|سنترادا||
+City Edge Developments|سيتي إيدج|سيتي ادج|
+Civilia Development|سيفيليا||
+Cleopatra Group|كليوباترا||
+Concrete Developments|كونكريت||
+Convoy Developments|كونفوي||
+Cornerstone Development|كورنر ستون||
+Cred Developments|كريد||
+Dal Developments|دال||
+Dar Al Alamia|دار العالمية||
+Dar El Maghraby|دار المغربي||
+Delta Development|دلتا||
+Diamond Group|دايموند جروب||
+District 4 Developments|ديستريكت ٤||
+DM Development|دار مصر||
+Dominar Developments|دومينار||
+Dorra Group|درة||
+Dubai Developments|دبي للتطوير||
+Dunes Capital Group|ديونز كابيتال||
+Eagles Development|إيجلز||
+Ebtikar|ابتكار||عماير في بيت الوطن
+Eden Development|عدن||
+Edge Holding|إيدج القابضة||
+Efid Development|إيفيد||
+EGYGAB|إيجي جاب||
+El Attal Holding|العتال هولدينج|العتال|
+El Baron Developments|البارون||
+El Batal Developments|البطل|روك للتطوير Rock Developments البطل جروب El Batal Group ابطال|
+El Gabry Developments|الجابري||
+El Hazek Construction|الحاذق||
+El Mansour Development|المنصور||
+El Masria Group|المصرية||
+Elite Home Developments|إيليت هوم|ايليت|عماير في بيت الوطن والنرجس الجديدة والأندلس واللوتس والقرنفل
+Emaar Misr|إعمار مصر|اعمار ايمار|
+Emaar Rezk Group|إعمار رزق||
+Emerald Developments|إميرالد|ايميرالد|عماير في بيت الوطن واللوتس الشمالية والأندلس والنرجس والياسمين والبنفسج
+Enwan Developments|عنوان||
+Eons Developments|إيونز||
+Euphoria|يوفوريا||
+Everest View|إيفرست فيو||
+Extreme Real Estate|إكستريم|اكستريم|عماير في بيت الوطن
+Founders|فاوندرز||
+FU Developments|إف يو|FUD|
+Gates Development|جيتس||
+Golden View|جولدن فيو||
+Grand Plaza|جراند بلازا||
+Guira Developments|جيرا للتطوير||
+Hamat Properties|هامات||
+Harby Group|حربي جروب|حربي|
+Hassan Allam Properties|حسن علام|HAP|
+HDP|التعمير والإسكان العقارية|الإسكان والتعمير Housing and Development Properties بنك التعمير والإسكان|
+HIG Development|إتش آي جي||
+Hometown Developments|هوم تاون||
+Horizon Egypt|هورايزون مصر||
+Hyde Park Developments|هايد بارك|هايدبارك|
+IGI Real Estate|آي جي آي||
+IL Cazar Developments|الكازار|كازار Cazar|
+Imarrae|إمارة||
+IMKAN Misr|إمكان مصر||
+Inertia|إنرشيا|انرشيا|
+Iwan Developments|إيوان||
+Jadeer Real Estate|جدير||
+JD Holding|جي دي هولدينج||
+Juzur Development|جذور||
+Kandeel Developments|قنديل|Kandil كنديل قنديل جروب|عماير في بيت الوطن والنرجس الجديدة ونورث هاوس وشمال الرحاب
+Karnak Real Estate|الكرنك||
+Kastoria|كاستوريا||
+Katameya Group|القطامية جروب|قطامية|
+Kayan Real Estate|كيان||
+Khaled Sabry Holding|خالد صبري القابضة||
+Khozam Developments|خزام||
+Kleek Developments|كليك||
+Kulture Developments|كالتشر||
+La Mirada|لاميرادا||
+La Verde Developments|لافيردي||
+La Vista Developments|لافيستا|لا فيستا Lavista|
+Lasirena Group|لاسيرينا||
+Leena Real Estate|لينا||
+Legacy Estates Developments|ليجاسي إستيتس||
+Liberty Developments|ليبرتي||
+Living Yards Developments|ليفينج ياردز||
+LMD|إل إم دي|لاند مارك صبور Landmark Sabbour|
+M Squared|إم سكويرد|M2 إم تو|
+Maadi Company for Development|شركة المعادي للتنمية والتعمير||
+Maadi for Construction|المعادي للتشييد العمراني||
+Mabany Edris|مباني إدريس||
+Madaar Development|مدار||
+Madinet Masr|مدينة مصر|MNHD مدينة نصر للاسكان والتعمير Madinat Nasr|
+Madkour Developments|مدكور||
+MainMarks Development|مين ماركس||
+Manaj Real Estate|مناج||
+Maqam Misr Developments|مقام مصر||
+Maraf Developments|مراف||عماير في النرجس الجديدة والأندلس وبيت الوطن واللوتس وجاردينيا هايتس
+Marakez|مراكز||
+Margins Development|مارجنز||
+Marota Developments|ماروتا||
+Marseilia Group|مرسيليا جروب|مارسيليا|
+Mass Developments|ماس||
+Master Group|ماستر جروب||
+Maven Developments|مافين||
+Maxim Development|ماكسيم||
+Mazaya Developments|مزايا||
+MBG Developments|إم بي جي|ماستر بيلدر Master Builder|
+Medicon|ميدايكون||
+Melee Development|ميلي||
+Memaar Al Ashraf|معمار الأشراف|الأشراف|
+Menassat Developments|منصات||
+Mercon Developments|ميركون||
+Mezyan Development|مزيان||
+Milestone Development|مايلستون||
+Ministry of Housing|وزارة الإسكان||
+Miqaat Developments|ميقات||
+Misr Italia Properties|مصر إيطاليا||
+Modad Development|مداد||
+Modon Egypt|مدن مصر|مدن العقارية|
+Monterra Developments|مونتيرا||
+Morshedy Group|مرشدي جروب|معمار المرشدي Memaar Al Morshedy المرشدي|
+Mountain View|ماونتن فيو|DMG ماونتن ڤيو دي ام جي|
+MRS Developments|إم آر إس||
+N Developments|إن ديفلوبمنتس||
+Naia Developments|نايا||
+Najm Developments|نجم||
+Nakheel Developments|نخيل||
+Nasdaq Development|ناسداك||
+Nations of Sky|نيشنز أوف سكاي|سكاي ناشينز Sky Nations|
+Nawassy Developments|نواصي||
+NCB Developments|إن سي بي||
+NEST Egypt|نيست مصر||
+New Cairo for Real Estate Investment|القاهرة الجديدة للاستثمار العقاري||
+New City Developments|نيو سيتي||
+New Dream Developments|نيو دريم||
+New Event Developments|نيو إيفنت||
+New Giza|جي (نيو جيزة)|G Developments جي ديفلوبمنتس نيوجيزة|
+New Jersey Developments|نيو جيرسي||
+New Plan Developments|نيو بلان||
+Nile Developments|النيل للتطوير||
+Novara Development|نوفارا||
+One Developments|وان للتطوير||
+One Of One Developments|وان أوف وان||
+Ora Developers|أورا|اورا ساويرس Ora|
+Orascom Development|أوراسكوم للتنمية|اوراسكوم ODE|
+Orientals for Urban Development|أورينتالز|OUD الشرقيون للتنمية العمرانية|
+Palm Hills|بالم هيلز|PHD بالم هيلز للتعمير|
+Palmier Developments|بالمير||
+Paragon Developments|باراجون||
+People & Places|بيبول آند بليسز||
+PRE Developments|بي آر إي|بريم بيراميدز PRE|
+Prime Home Developments|برايم هوم||عماير في بيت الوطن واللوتس الشمالية والأندلس
+Pyramids Developments|بيراميدز||
+Q Developments|كيو ديفلوبمنتس||
+Qatari Diar|الديار القطرية||
+Qurtuba Developments|قرطبة||
+Radix Development|راديكس||
+Rayn Developments|راين||
+RE Developments|آر إي||عماير في بيت الوطن
+Redcon|ريدكون|ROCC|
+Reedy Group|ريدي جروب||
+Regency Urban Developments|ريجنسي للتنمية العمرانية|ريجينسي|
+Regent Signature Developments|ريجنت سيجنتشر||
+Rejan Developments|ريجان||عماير في بيت الوطن
+Reportage Egypt|ريبورتاج مصر||
+Retal Developments|ريتال||
+RFCO Developments|رفكو||
+Rich House Development|ريتش هاوس||
+Roya Developments|رؤية||
+Royal Development|رويال||
+Safwa|صفوة|SUD الصفوة|
+SAK Development|ساك||
+Saraya Misr|سرايا مصر||عماير في بيت الوطن
+Scope Developments|سكوب||
+SED|السعودية المصرية للتعمير|Saudi Egyptian Developers السعودية المصرية|
+Segments 4|سيجمنتس ٤||
+Sephora Developments|سيفورا||
+Serac Developments|سيراك||
+Shehab Mazhar|شهاب مظهر||
+Siac Developments|سياك||
+Sky AD Developments|سكاي أبوظبي|سكاي ايه دي دايموند|
+Sky Innovo Developments|سكاي إنوفو||
+SODIC|سوديك||
+Solid Developments|سوليد||
+Sorouh Developments|صروح||
+Squares Developments|سكويرز||
+Starlight Developments|ستارلايت||
+STM|إس تي إم||
+Tabarak Developments|تبارك||
+Taj Misr Developments|تاج مصر||
+Talaat Moustafa Group|طلعت مصطفى|TMG تي ام جي هشام طلعت مصطفي Talaat Mostafa|
+Tameer|تعمير||
+Tatweer Misr|تطوير مصر|تطوير|
+TBK Developments|تي بي كيه||
+Tesla Developments|تسلا||
+TG Developments|تي جي||
+Tharaa Misr|ثراء مصر||
+The Address Developments|ذا أدرس|العنوان|
+The Ark Developments|ذا أرك||
+The Land Developers|ذا لاند|TLD|
+The Marq|ذا مارك||
+The Waterway Developments|ذا ووتر واي|واتر واي Waterway|
+Times Developments|تايمز||
+Toledo Developments|توليدو||عماير في بيت الوطن
+Torec Developments|توريك||
+Town Writers|تاون رايترز||
+UC Developments|يو سي||
+Upwyde Developments|أبوايد||
+Urbnlanes Development|أوربن لينز||
+VAI Developments|فاي||
+Valda Developments|فالدا||
+Valero Developments|فاليرو||
+VIA Developments|فيا للتطوير||
+Vie Communities|في كوميونيتيز||
+Voya Developments|فويا||
+W's|دابليوز||
+Wadi Degla Developments|وادي دجلة||
+Wajha Developments|وجهة||
+Wealth Holding|ويلث هولدينج|ويلث Wealth|
+Wealth Plus Developments|ويلث بلس||
+West End Developments|ويست إند||
+West Gulf Developments|غرب الخليج||
+Westway Developments|ويست واي||
+Winvestor Development|وينفستور||
+Zaya Development|زايا||
+Zayedar Developments|زايدار|زايد دار|
+Zaytoun Development|زيتون||
+ZG Developments|زد جي||

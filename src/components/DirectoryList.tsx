@@ -25,7 +25,7 @@ export type Row =
 const counts = (parts: [label: string, n: number][]) =>
   parts
     .filter(([, n]) => n > 0)
-    .map(([label, n]) => `${label}: ${toArabicDigits(n)}`)
+    .map(([label, n]) => `${label}:\u00A0${toArabicDigits(n)}`)
     .join(' · ');
 
 export const areaFacts = (a: Pick<AreaSummary, 'compounds' | 'districts' | 'buildings'>) =>
@@ -120,10 +120,12 @@ export function DirectoryList({
                 icon="briefcase"
                 title={item.developer.name}
                 hint={ltr(item.developer.nameEn)}
-                facts={counts([
-                  ['المشاريع', item.developer.projects],
-                  ['العماير', item.developer.buildings],
-                ])}
+                facts={
+                  counts([
+                    ['المشاريع', item.developer.projects],
+                    ['العماير', item.developer.buildings],
+                  ]) || item.developer.about
+                }
                 onPress={() => openDeveloper(item.developer.id)}
               />
             );

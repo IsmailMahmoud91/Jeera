@@ -12,12 +12,13 @@ export interface Choice {
   id: string;
   name: string;
   nameEn?: string;
+  also?: string;
 }
 
 /** Whether what was typed names this choice, in Arabic or English. */
 export const matchesChoice = (d: Choice, text: string) => {
   const words = searchWords(text);
-  const hay = normalize(`${d.name} ${d.nameEn ?? ''}`);
+  const hay = normalize(`${d.name} ${d.nameEn ?? ''} ${d.also ?? ''}`);
   return words.length > 0 && words.every((w) => hay.includes(w));
 };
 
@@ -111,5 +112,6 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  half: { flexBasis: '47%', flexGrow: 1 },
+  // Two to a row where they fit, one to a row inside a narrow card.
+  half: { flexBasis: '47%', minWidth: 140, flexGrow: 1 },
 });

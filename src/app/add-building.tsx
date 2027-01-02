@@ -44,8 +44,7 @@ export default function AddBuilding() {
     setError(false);
     try {
       const building = await api.addBuilding({
-        // A standalone building has no developer, whatever was picked before switching kind.
-        developerId: kind === 'compound' ? developerId : undefined,
+        developerId,
         kind,
         place: place.trim(),
         buildingLabel: `عمارة ${number.trim()}`,
@@ -101,7 +100,7 @@ export default function AddBuilding() {
         onChangeText={setPlace}
         placeholder={kind === 'compound' ? 'مثال: Hyde Park Central' : 'مثال: شمال بيت الوطن C'}
       />
-      {kind === 'compound' && developers.length ? (
+      {developers.length ? (
         <View style={{ gap: 6 }}>
           <T weight="semi" size={13}>
             المطوّر العقاري (اختياري)

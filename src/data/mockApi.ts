@@ -142,7 +142,7 @@ export const mockApi: JeeraApi = {
       if (words.length === 0) return true;
       const developer = SEED_DEVELOPERS.find((d) => d.id === b.developerId);
       const hay = normalize(
-        `${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle} ${developer?.nameEn ?? ''} ${projectHay(SEED_PROJECTS.find((p) => p.id === b.projectId))}`,
+        `${b.buildingLabel} ${b.place} ${b.area} ${b.city} ${b.subtitle} ${developer?.nameEn ?? ''} ${developer?.also ?? ''} ${projectHay(SEED_PROJECTS.find((p) => p.id === b.projectId))}`,
       );
       return words.every((w) => hay.includes(w));
     });
@@ -184,7 +184,8 @@ export const mockApi: JeeraApi = {
         if (filters.city && p.city !== filters.city) return false;
         if (filters.city && filters.area && p.area !== filters.area) return false;
         if (filters.developerId && p.developerId !== filters.developerId) return false;
-        const english = SEED_DEVELOPERS.find((d) => d.id === p.developerId)?.nameEn ?? '';
+        const company = SEED_DEVELOPERS.find((d) => d.id === p.developerId);
+        const english = `${company?.nameEn ?? ''} ${company?.also ?? ''}`;
         const hay = normalize(`${projectHay(p)} ${p.area} ${p.city} ${p.developer} ${english}`);
         return wanted.every((w) => hay.includes(w));
       });
@@ -212,13 +213,14 @@ export const mockApi: JeeraApi = {
         normalize(b.place) === normalize(names.place),
     );
     if (same) return same.id;
+    const builder = SEED_DEVELOPERS.find((d) => d.id === (project.developerId ?? input.developerId));
     const building: Building = {
       id: `user-${Date.now()}`,
       kind: project.kind,
       buildingLabel: names.label,
       place: names.place,
-      subtitle: project.developer,
-      developerId: project.developerId,
+      subtitle: builder?.name ?? '',
+      developerId: builder?.id,
       projectId: project.id,
       city: project.city,
       area: project.area,

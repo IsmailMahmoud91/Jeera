@@ -1,3 +1,5 @@
+-- DEMO ONLY: made-up building numbers. Do not run this on the real project; the real
+-- catalogue comes from the migrations.
 -- Starter buildings. Project and sector names are real (public listings and the
 -- New Cairo authority's Beit Al Watan handover schedule). Building numbers are
 -- SAMPLE values, and the area of a few compounds is a best guess: replace both with

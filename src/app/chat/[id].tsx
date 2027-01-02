@@ -432,6 +432,8 @@ export default function ChatScreen() {
               placeholder="اكتب رسالة"
               placeholderTextColor={colors.muted}
               multiline
+              // A browser opens a two-line box by itself; phones start at one line and grow.
+              {...(Platform.OS === 'web' ? { rows: 1 } : null)}
               maxLength={2000}
               style={styles.input}
             />

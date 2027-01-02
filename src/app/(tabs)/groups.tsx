@@ -4,7 +4,8 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { buildingTitle } from '@/components/BuildingCard';
-import { Button, T, Tag } from '@/components/ui';
+import { Facade, litWindows } from '@/components/Logo';
+import { Button, Loading, T, Tag } from '@/components/ui';
 import { api } from '@/data/api';
 import type { Building, JoinRequest } from '@/data/types';
 import { useSession } from '@/state/session';
@@ -18,36 +19,40 @@ interface Row {
 function tagFor(r: JoinRequest) {
   if (r.status === 'pending') return { label: 'مستني', tone: 'amber' } as const;
   if (r.status === 'rejected') return { label: 'اترفض', tone: 'danger' } as const;
-  return r.mode === 'create'
-    ? ({ label: 'مشرف', tone: 'ink' } as const)
-    : ({ label: 'عضو', tone: 'mint' } as const);
+  return r.mode === 'create' ? ({ label: 'مشرف', tone: 'ink' } as const) : ({ label: 'عضو', tone: 'mint' } as const);
 }
 
 export default function Groups() {
   const session = useSession();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [staff, setStaff] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      let alive = true;
-      (async () => {
-        const requests = await api.listMyRequests().catch(() => []);
-        const withBuildings = await Promise.all(
-          requests.map(async (request) => ({
-            request,
-            building: await api.getBuilding(request.buildingId).catch(() => null),
-          })),
-        );
-        if (alive) setRows(withBuildings);
-        const isStaff = await api.isStaff().catch(() => false);
-        if (alive) setStaff(isStaff);
-      })();
-      return () => {
-        alive = false;
-      };
-    }, []),
-  );
+  const load = useCallback(() => {
+    let alive = true;
+    (async () => {
+      const requests = await api.listMyRequests().catch(() => null);
+      // No network is not the same as no groups.
+      if (!requests) {
+        if (alive) setFailed(true);
+        return;
+      }
+      if (alive) setFailed(false);
+      const withBuildings = await Promise.all(
+        requests.map(async (request) => ({
+          request,
+          building: await api.getBuilding(request.buildingId).catch(() => null),
+        })),
+      );
+      if (alive) setRows(withBuildings);
+      const isStaff = await api.isStaff().catch(() => false);
+      if (alive) setStaff(isStaff);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useFocusEffect(load);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
@@ -73,20 +78,33 @@ export default function Groups() {
               }
               style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
             >
-              <View style={styles.row}>
-                <T weight="bold" size={16} style={{ flexShrink: 1 }}>
-                  {item.building ? buildingTitle(item.building) : 'عمارة اتشالت'}
+              <Facade lit={litWindows(item.building?.members ?? 0)} />
+              <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+                <View style={styles.row}>
+                  <T weight="bold" size={16} style={{ flexShrink: 1 }}>
+                    {item.building ? buildingTitle(item.building) : 'عمارة اتشالت'}
+                  </T>
+                  <Tag label={tag.label} tone={tag.tone} />
+                </View>
+                <T size={13} color={colors.muted}>
+                  {`${item.request.unitType} · ${item.request.unit} · ${item.request.role}`}
                 </T>
-                <Tag label={tag.label} tone={tag.tone} />
               </View>
-              <T size={13} color={colors.muted}>
-                {`${item.request.unitType} · ${item.request.unit} · ${item.request.role}`}
-              </T>
             </Pressable>
           );
         }}
         ListEmptyComponent={
-          rows ? (
+          failed ? (
+            <View style={styles.empty}>
+              <T weight="semi" center>
+                ما قدرناش نجيب مجموعاتك
+              </T>
+              <T size={13} color={colors.muted} center>
+                اتأكد من النت وجرّب تاني.
+              </T>
+              <Button label="جرّب تاني" onPress={load} />
+            </View>
+          ) : rows ? (
             <View style={styles.empty}>
               <T weight="semi" center>
                 لسه ما دخلتش أي مجموعة
@@ -96,13 +114,13 @@ export default function Groups() {
               </T>
               <Button label="دوّر على عمارتك" onPress={() => router.push('/search')} />
             </View>
-          ) : undefined
+          ) : (
+            <Loading />
+          )
         }
         ListFooterComponent={
           <View style={{ gap: 10, marginTop: 12 }}>
-            {staff ? (
-              <Button label="مراجعة المجموعات الجديدة" onPress={() => router.push('/staff-review')} />
-            ) : null}
+            {staff ? <Button label="مراجعة المجموعات الجديدة" onPress={() => router.push('/staff-review')} /> : null}
             <Button
               label="تسجيل الخروج"
               variant="secondary"
@@ -128,7 +146,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   empty: {
