@@ -1,0 +1,10 @@
+# Whose own website has been read for buildings, and how far. developer | page | date | result
+Kandeel Developments|kandeelgroup.com/construction-updates, /current-projects, /previous-work|2027-01-02|complete; left out: villa 115 Shweifat, plot 34 Shorouk (no street), 104-105 New Narges (no sector)
+I Home Developments|ihomegypt.com home, previous work, follow your project|2027-01-02|C124 A16 G142 D9 have no district; site claims 105 projects, lists 27
+Golden Square Developments|goldensquare-dev.com/area/* and home|2027-01-02|complete except new-lotus area page
+Elite Home Developments|elitehomeeg.com home, previous work, New Lotus|2027-01-02|to read: North House, New Narges, North Rehab, Complementary
+Toledo Developments|toledoeg.com projects, about|2027-01-02|complete; no plot numbers published
+Rawafed|rawafed-realestate.com/en/our-projects|2027-01-02|index has area names only; North House empty; to read: andalus, gardenia-heights, lotus, north-rehab
+Maraf Developments||2027-01-02|own website not found yet
+Better Life||2027-01-02|own website not found yet
+Prime Home Developments||2027-01-02|own website not found yet, only resale ads

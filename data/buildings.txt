@@ -1,7 +1,7 @@
 # Real buildings a developer has published. city | project or district | number | developer | d delivered, u under construction, ? the source does not say
 القاهرة الجديدة|الحي الخامس J|١٨|Kandeel Developments|d
 القاهرة الجديدة|نورث هاوس|B161|Kandeel Developments|d
-القاهرة الجديدة|النرجس الجديدة|G72|Kandeel Developments|u
+القاهرة الجديدة|النرجس الجديدة|G72|Kandeel Developments|?
 القاهرة الجديدة|الحي الرابع - بيت الوطن|G18|Extreme Real Estate|u
 القاهرة الجديدة|الحي الرابع - بيت الوطن|K53|Extreme Real Estate|u
 القاهرة الجديدة|الحي الأول - بيت الوطن|I143|Extreme Real Estate|u
@@ -137,3 +137,98 @@
 القاهرة الجديدة|الحي الثامن - بيت الوطن|I114|Extreme Real Estate|?
 القاهرة الجديدة|الحي الثاني - بيت الوطن|I18|Extreme Real Estate|?
 القاهرة الجديدة|الحي الخامس D|50|Urbana Development|?
+القاهرة الجديدة|الحي الأول - بيت الوطن|D42|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|A55|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|A101|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|A58|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|A130|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|B4|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|B28|Kandeel Developments|d
+القاهرة الجديدة|الحي الثاني - بيت الوطن|L35|Kandeel Developments|?
+القاهرة الجديدة|الحي الثاني - بيت الوطن|B42|Kandeel Developments|d
+القاهرة الجديدة|الحي الرابع - بيت الوطن|I107|Kandeel Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|L49|Kandeel Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|N48|Kandeel Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|L68|Kandeel Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|Blue Point|Kandeel Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|Blue Square|Kandeel Developments|d
+القاهرة الجديدة|الحي السادس - بيت الوطن|A92|Kandeel Developments|?
+القاهرة الجديدة|الحي السادس - بيت الوطن|D159|Kandeel Developments|?
+القاهرة الجديدة|الحي السابع A|40|Kandeel Developments|?
+القاهرة الجديدة|الحي الثامن - بيت الوطن|E23|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A31|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A35|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A39|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A101|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A107|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A114|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A190|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|B3|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|B126|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|D118|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A5|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A15|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A18|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A33|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A82|Kandeel Developments|d
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A120|Kandeel Developments|d
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|A235|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|C45|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|D120|Kandeel Developments|?
+القاهرة الجديدة|التكميلي - جنوب طريق السويس|Blue Point|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|H105|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|C126|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|B93|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|A3|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|I86|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|I87|Kandeel Developments|?
+القاهرة الجديدة|شمال الرحاب|I88|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|A157|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|A158|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|E77|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|D86|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|E74|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|E76|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|B77|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|A98|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|A99|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|D8|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|E148|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|B88|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|B124|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|B123|Kandeel Developments|?
+القاهرة الجديدة|نورث هاوس|B122|Kandeel Developments|d
+القاهرة الجديدة|نورث هاوس|B103|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|B137|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|G37|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|G73|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|G196|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|B128|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|Blue Square|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|D126|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|G76|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|D85|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|D216|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|D245|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|E4|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|F2|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|G150|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|G188|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|G45|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|B22|Kandeel Developments|?
+القاهرة الجديدة|النرجس الجديدة|E62|Kandeel Developments|d
+القاهرة الجديدة|النرجس الجديدة|E55|Kandeel Developments|d
+القاهرة الجديدة|الأندلس|557|Kandeel Developments|d
+القاهرة الجديدة|الأندلس|492|Kandeel Developments|d
+القاهرة الجديدة|الأندلس|187|Kandeel Developments|d
+القاهرة الجديدة|الأندلس|336|Kandeel Developments|d
+القاهرة الجديدة|الأندلس|10|Kandeel Developments|d
+القاهرة الجديدة|اللوتس الشمالية|14|Kandeel Developments|d
+القاهرة الجديدة|اللوتس الجنوبية|68|Kandeel Developments|d
+القاهرة الجديدة|غرب أرابيلا|64|Kandeel Developments|d
+القاهرة الجديدة|غرب أرابيلا|38|Kandeel Developments|d
+القاهرة الجديدة|الحي السادس - بيت الوطن|D112|Golden Square Developments|?
+القاهرة الجديدة|الحي الرابع - بيت الوطن|G104|Golden Square Developments|?
+القاهرة الجديدة|اللوتس الجديدة|79|Elite Home Developments|?
+القاهرة الجديدة|اللوتس الجديدة|48|Elite Home Developments|?
+القاهرة الجديدة|اللوتس الجديدة|80|Elite Home Developments|?
