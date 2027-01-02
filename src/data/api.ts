@@ -82,6 +82,12 @@ export interface JeeraApi {
   getChatMessages(roomId: string, before?: number): Promise<ChatMessage[]>;
   sendChatMessage(roomId: string, message: NewChatMessage): Promise<void>;
   deleteChatMessage(messageId: string): Promise<void>;
+  markRoomRead(roomId: string): Promise<void>;
+  setRoomMuted(roomId: string, muted: boolean): Promise<void>;
+
+  // ---- notifications
+  savePushToken(token: string, platform: 'android' | 'ios'): Promise<void>;
+  dropPushToken(token: string): Promise<void>;
 }
 
 export const api: JeeraApi = isSupabaseConfigured ? supabaseApi : mockApi;

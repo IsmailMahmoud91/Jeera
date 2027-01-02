@@ -32,6 +32,14 @@
         {
           "microphonePermission": "جيرة محتاجة الميكروفون عشان تسجّل رسالة صوتية لجيرانك."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#3F3A8C",
+          "defaultChannel": "chat"
+        }
       ]
     ],
     "experiments": {

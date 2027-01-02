@@ -4,10 +4,13 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RoomAvatar } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
+import { PushCard } from '@/components/PushCard';
 import { Button, Loading, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatRoom } from '@/data/types';
-import { colors, radius } from '@/theme';
+import { setUnreadFrom } from '@/state/unread';
+import { colors, radius, toArabicDigits } from '@/theme';
 import { clockTime } from '@/time';
 
 /** The person's rooms: each building they belong to, and each area's community. */
@@ -22,6 +25,7 @@ export default function Chats() {
       .then((list) => {
         if (!alive) return;
         setRooms(list);
+        setUnreadFrom(list);
         setFailed(false);
       })
       .catch(() => {
@@ -44,9 +48,12 @@ export default function Chats() {
         keyExtractor={(room) => room.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={
-          <T weight="bold" size={26} style={{ marginBottom: 6 }}>
-            الشات
-          </T>
+          <View style={{ gap: 12, marginBottom: 6 }}>
+            <T weight="bold" size={26}>
+              الشات
+            </T>
+            {rooms?.length ? <PushCard /> : null}
+          </View>
         }
         renderItem={({ item }) => (
           <Pressable
@@ -67,13 +74,30 @@ export default function Chats() {
                 ) : null}
               </View>
               <View style={styles.row}>
-                <T size={14} color={colors.muted} numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+                <T
+                  size={14}
+                  weight={item.unread ? 'semi' : 'regular'}
+                  color={item.unread ? colors.ink : colors.muted}
+                  numberOfLines={1}
+                  style={{ flex: 1, minWidth: 0 }}
+                >
                   {item.lastText ?? (item.kind === 'area' ? `كل جيرانك في ${item.subtitle}` : 'ابدأ الكلام مع جيرانك')}
                 </T>
                 {item.kind === 'area' ? (
                   <View style={styles.badge}>
                     <T weight="semi" size={11} color={colors.amberFg}>
                       كوميونتي
+                    </T>
+                  </View>
+                ) : null}
+                {item.muted && item.kind === 'building' ? <Icon name="bellOff" size={16} color={colors.muted} /> : null}
+                {item.unread ? (
+                  <View
+                    accessibilityLabel={`${toArabicDigits(Math.min(item.unread, 99))} رسالة جديدة`}
+                    style={[styles.unread, item.muted && { backgroundColor: colors.muted }]}
+                  >
+                    <T weight="semi" size={12} color={colors.onPrimary} center>
+                      {item.unread > 99 ? '+٩٩' : toArabicDigits(item.unread)}
                     </T>
                   </View>
                 ) : null}
@@ -121,6 +145,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   badge: { paddingVertical: 1, paddingHorizontal: 8, borderRadius: 9, backgroundColor: colors.amberBg },
+  unread: {
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 6,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   empty: {
     gap: 10,

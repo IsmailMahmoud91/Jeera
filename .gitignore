@@ -40,3 +40,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase: written by CI from repository secrets. The service account key must never be here.
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json

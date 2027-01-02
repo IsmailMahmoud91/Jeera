@@ -235,6 +235,10 @@ export interface ChatRoom {
   subtitle: string;
   lastText?: string;
   lastAt?: number;
+  /** Messages from others since the person last opened it, up to 100. */
+  unread: number;
+  /** No notifications from it. An area's community starts muted, a building's chat does not. */
+  muted: boolean;
 }
 
 export interface ChatMessage {

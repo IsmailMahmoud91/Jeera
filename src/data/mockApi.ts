@@ -17,6 +17,7 @@ const K_BUILDINGS = 'jeera.buildings.added.v1';
 const K_PHONE = 'jeera.mock.phone.v1';
 const K_NAME = 'jeera.mock.name.v1';
 const K_CHAT = 'jeera.mock.chat.v1';
+const K_ROOMS = 'jeera.mock.rooms.v1';
 const DEMO_APPROVE_AFTER_MS = 4000;
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -92,6 +93,12 @@ const SEED_TIME = Date.now();
 /** One line standing for a message, as the real backend writes it. */
 const preview = (m: StoredMessage) =>
   m.deleted ? 'رسالة اتمسحت' : m.audioUri ? 'رسالة صوتية' : m.body || 'صورة';
+
+type RoomState = Record<string, { readAt?: number; muted?: boolean }>;
+const setRoomState = async (roomId: string, change: RoomState[string]) => {
+  const all = await readJson<RoomState>(K_ROOMS, {});
+  await writeJson(K_ROOMS, { ...all, [roomId]: { ...all[roomId], ...change } });
+};
 
 /** Newest first: what this device sent, then the pretend neighbours' lines. */
 const roomMessages = (roomId: string, stored: Record<string, StoredMessage[]>): StoredMessage[] =>
@@ -351,26 +358,51 @@ export const mockApi: JeeraApi = {
     const approved = (await mockApi.listMyRequests()).filter((r) => r.status === 'approved');
     const buildings = await allBuildings();
     const stored = await readJson<Record<string, StoredMessage[]>>(K_CHAT, {});
+    const state = await readJson<RoomState>(K_ROOMS, {});
     const rooms: ChatRoom[] = [];
     for (const request of approved) {
       const b = buildings.find((x) => x.id === request.buildingId);
       if (!b) continue;
-      const own: ChatRoom = {
+      const own: Omit<ChatRoom, 'unread' | 'muted'> = {
         id: `b:${b.id}`,
         kind: 'building',
         buildingId: b.id,
         title: `${b.buildingLabel} · ${b.place}`,
         subtitle: `${b.area} · ${b.city}`,
       };
-      const area: ChatRoom = { id: `a:${b.city}:${b.area}`, kind: 'area', title: `جيران ${b.area === OTHER_AREA ? b.city : b.area}`, subtitle: b.city };
+      const area: typeof own = { id: `a:${b.city}:${b.area}`, kind: 'area', title: `جيران ${b.area === OTHER_AREA ? b.city : b.area}`, subtitle: b.city };
       for (const room of [own, area]) {
         if (rooms.some((r) => r.id === room.id)) continue;
-        const last = roomMessages(room.id, stored).find((m) => !m.deleted);
-        rooms.push({ ...room, lastText: last ? preview(last) : undefined, lastAt: last?.createdAt });
+        const messages = roomMessages(room.id, stored).filter((m) => !m.deleted);
+        const last = messages.at(0);
+        const { readAt = 0, muted = room.kind === 'area' } = state[room.id] ?? {};
+        rooms.push({
+          ...room,
+          unread: messages.filter((m) => !m.mine && m.createdAt > readAt).length,
+          muted,
+          lastText: last ? preview(last) : undefined,
+          lastAt: last?.createdAt,
+        });
       }
     }
     // Building rooms first, then communities, as the real backend orders them.
     return rooms.sort((x, y) => Number(x.kind === 'area') - Number(y.kind === 'area'));
+  },
+
+  async markRoomRead(roomId) {
+    await setRoomState(roomId, { readAt: Date.now() });
+  },
+
+  async setRoomMuted(roomId, muted) {
+    await setRoomState(roomId, { muted });
+  },
+
+  async savePushToken() {
+    // No server to send from in demo mode.
+  },
+
+  async dropPushToken() {
+    // Nothing was saved.
   },
 
   async getChatMessages(roomId, before) {

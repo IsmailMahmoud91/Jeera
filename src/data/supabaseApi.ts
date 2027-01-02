@@ -163,6 +163,8 @@ interface RoomRow {
   subtitle: string;
   last_text: string | null;
   last_at: string | null;
+  unread: number;
+  muted: boolean;
 }
 
 interface MessageRow {
@@ -502,7 +504,29 @@ export const supabaseApi: JeeraApi = {
       subtitle: r.subtitle,
       lastText: r.last_text ?? undefined,
       lastAt: r.last_at ? Date.parse(r.last_at) : undefined,
+      unread: r.unread,
+      muted: r.muted,
     }));
+  },
+
+  async markRoomRead(roomId) {
+    const { error } = await db().rpc('mark_room_read', { p_room: roomId });
+    if (error) fail(error);
+  },
+
+  async setRoomMuted(roomId, muted) {
+    const { error } = await db().rpc('set_room_muted', { p_room: roomId, p_muted: muted });
+    if (error) fail(error);
+  },
+
+  async savePushToken(token, platform) {
+    const { error } = await db().rpc('save_push_token', { p_token: token, p_platform: platform });
+    if (error) fail(error);
+  },
+
+  async dropPushToken(token) {
+    const { error } = await db().rpc('drop_push_token', { p_token: token });
+    if (error) fail(error);
   },
 
   async getChatMessages(roomId, before) {

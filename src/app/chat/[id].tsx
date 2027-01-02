@@ -28,6 +28,8 @@ import { Icon } from '@/components/Icon';
 import { Button, Field, T } from '@/components/ui';
 import { api } from '@/data/api';
 import type { ChatMessage, ChatRoom } from '@/data/types';
+import { setOpenRoom } from '@/push';
+import { refreshUnread } from '@/state/unread';
 import { colors, fonts, radius, toArabicDigits } from '@/theme';
 import { clockTime, dayLabel } from '@/time';
 
@@ -138,11 +140,39 @@ export default function ChatScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!room) return;
+      setOpenRoom(room.id);
       refresh();
       const timer = setInterval(refresh, POLL_MS);
-      return () => clearInterval(timer);
+      return () => {
+        setOpenRoom(null);
+        clearInterval(timer);
+      };
     }, [room, refresh]),
   );
+
+  // What is on screen has been read: note it whenever something newer shows up.
+  const newest = messages?.[0]?.createdAt;
+  useEffect(() => {
+    if (!room || newest === undefined) return;
+    api
+      .markRoomRead(room.id)
+      .then(refreshUnread)
+      .catch(() => undefined);
+  }, [room?.id, newest]);
+
+  const toggleMuted = async () => {
+    if (!room) return;
+    const muted = !room.muted;
+    setRoom({ ...room, muted });
+    setError(null);
+    try {
+      await api.setRoomMuted(room.id, muted);
+      refreshUnread();
+    } catch {
+      setRoom({ ...room, muted: !muted });
+      setError('التغيير ما اتحفظش. اتأكد من النت وجرّب تاني.');
+    }
+  };
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/chats'));
 
@@ -276,13 +306,22 @@ export default function ChatScreen() {
           </Pressable>
           <RoomAvatar kind={room.kind} size={42} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <T weight="semi" size={17} numberOfLines={1}>
+            <T weight="semi" size={16} numberOfLines={2}>
               {room.title}
             </T>
-            <T size={13} color={colors.muted} numberOfLines={1}>
+            <T size={13} color={colors.muted} numberOfLines={2}>
               {room.kind === 'area' ? `كوميونتي المنطقة · ${room.subtitle}` : `شات العمارة · ${room.subtitle}`}
             </T>
           </View>
+          <Pressable
+            accessibilityRole="switch"
+            aria-checked={!room.muted}
+            accessibilityLabel="إشعارات الشات ده"
+            onPress={toggleMuted}
+            style={styles.iconButton}
+          >
+            <Icon name={room.muted ? 'bellOff' : 'bell'} color={room.muted ? colors.muted : colors.primary} />
+          </Pressable>
         </View>
 
         {messages && all.length === 0 ? (

@@ -1,9 +1,12 @@
 import { Tabs } from 'expo-router';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors, fonts } from '@/theme';
+import { refreshUnread, useUnread } from '@/state/unread';
+import { colors, fonts, toArabicDigits } from '@/theme';
 
 function HomeIcon({ color }: { color: ColorValue }) {
   return (
@@ -33,6 +36,17 @@ function BuildingsIcon({ color }: { color: ColorValue }) {
 export default function TabsLayout() {
   // Arabic labels are taller than the default bar allows, so size the bar ourselves.
   const insets = useSafeAreaInsets();
+  const unread = useUnread();
+  // Keep the badge right while the app is open, with or without notifications.
+  useEffect(() => {
+    refreshUnread();
+    const timer = setInterval(() => AppState.currentState === 'active' && refreshUnread(), 60_000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && refreshUnread());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, []);
   return (
     <Tabs
       screenOptions={{
@@ -52,7 +66,13 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="search" options={{ title: 'الرئيسية', tabBarIcon: ({ color }) => <HomeIcon color={color} /> }} />
-      <Tabs.Screen name="chats" options={{ title: 'الشات', tabBarIcon: ({ color }) => <ChatIcon color={color} /> }} />
+      <Tabs.Screen name="chats" options={{
+          title: 'الشات',
+          tabBarIcon: ({ color }) => <ChatIcon color={color} />,
+          tabBarBadge: unread ? (unread > 99 ? '+٩٩' : toArabicDigits(unread)) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.onPrimary, fontFamily: fonts.semi, fontSize: 11 },
+        }}
+      />
       <Tabs.Screen name="groups" options={{ title: 'مجموعاتي', tabBarIcon: ({ color }) => <BuildingsIcon color={color} /> }} />
     </Tabs>
   );

@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 
 import { api } from '@/data/api';
+import { forgetPhone } from '@/push';
+import { setUnreadFrom } from '@/state/unread';
 
 interface Session {
   /** False until the saved session has been read. Do not route before this. */
@@ -47,8 +49,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await forgetPhone();
     await api.signOut();
     setPhone(null);
+    setUnreadFrom([]);
   }, []);
 
   const value = useMemo<Session>(

@@ -49,6 +49,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
 
+      # Notifications need the address of our Firebase project. Without it the APK still builds.
+      - name: Add the Firebase file
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::warning::GOOGLE_SERVICES_JSON is not set, so this APK cannot receive notifications."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          node -e '
+            const f = JSON.parse(require("fs").readFileSync("google-services.json", "utf8"));
+            if (f.private_key) throw new Error("This is the service account key, not google-services.json. Replace the secret, and delete this key in Firebase.");
+            const names = (f.client ?? []).map((c) => c.client_info.android_client_info.package_name);
+            if (!names.includes("app.jeera.mobile")) throw new Error("google-services.json is for " + names + ", not app.jeera.mobile");
+          '
+
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
 
