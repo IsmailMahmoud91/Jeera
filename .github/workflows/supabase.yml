@@ -51,3 +51,21 @@ jobs:
 
       - name: Apply new migrations
         run: supabase db push --remote --yes
+
+      # "Up to date" alone is not proof: compare the files here with what the database recorded.
+      - name: Check every migration is recorded
+        run: |
+          supabase migration list --linked | tee list.txt
+          missing=0
+          for f in supabase/migrations/*.sql; do
+            v=$(basename "$f" | cut -d_ -f1)
+            n=$(grep -o "\b$v\b" list.txt | wc -l)
+            if [ "$n" -lt 2 ]; then echo "::error::Migration $v is not on the database."; missing=1; fi
+          done
+          exit $missing
+
+      # And ask the database itself for what the newest screens read (counts only, no personal data).
+      - name: Check the live catalogue
+        run: |
+          supabase db query --linked "select (select count(*) from public.developers) as developers, (select count(*) from public.developers where aliases <> '') as with_other_names, (select count(*) from public.projects) as projects, (select count(*) from public.buildings where review_status = 'approved') as visible_buildings" \
+            || echo "::warning::Could not read counts with this CLI version."
